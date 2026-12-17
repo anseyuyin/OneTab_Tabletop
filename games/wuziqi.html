@@ -5,282 +5,459 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#171310">
+<meta name="theme-color" content="#0b0907">
 <title>五子棋 3D · OneTab Tabletop</title>
 <style>
+/* ===== 设计变量：墨漆 · 暖木 · 鎏金（竹林庭院夜色） ===== */
+:root {
+  --ink: #0b0907;
+  --ink-2: #15100c;
+  --line: rgba(232, 196, 128, .20);
+  --line-mid: rgba(232, 196, 128, .34);
+  --line-hi: rgba(247, 227, 176, .58);
+  --gold: #e2b878;
+  --gold-hi: #f7e3b0;
+  --gold-deep: #b8853e;
+  --cream: #f4ead6;
+  --muted: rgba(244, 234, 214, .64);
+  --faint: rgba(244, 234, 214, .38);
+  --jade: #8bd9b6;
+  --crimson: #e0695a;
+  --serif: "Songti SC", "STZhongsong", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --glass: linear-gradient(180deg, rgba(28, 22, 16, .82), rgba(14, 11, 8, .84));
+  --shadow-float: 0 16px 42px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 236, 200, .08) inset;
+}
+
 /* ===== 基础 ===== */
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
-  background: #171310; color: #f2e6cf;
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  background: #0b0907; color: var(--cream);
+  font-family: var(--sans);
   -webkit-user-select: none; user-select: none;
+  -webkit-font-smoothing: antialiased;
   touch-action: none;
 }
 #gl { position: fixed; inset: 0; display: block; }
 [hidden] { display: none !important; }
 button { font-family: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid #c8a06a; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 /* ===== 加载页 ===== */
 #loading {
   position: fixed; inset: 0; z-index: 100;
   background:
-    radial-gradient(800px 420px at 50% -8%, rgba(200,160,106,.14), transparent 60%),
-    radial-gradient(700px 400px at 100% 108%, rgba(178,58,46,.16), transparent 60%),
-    #171310;
+    radial-gradient(900px 520px at 50% -6%, rgba(226, 184, 120, .16), transparent 62%),
+    radial-gradient(760px 480px at 100% 106%, rgba(70, 120, 92, .26), transparent 62%),
+    radial-gradient(600px 420px at 0% 100%, rgba(224, 105, 90, .08), transparent 60%),
+    #0b0907;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   transition: opacity .6s ease;
 }
 #loading.hide { opacity: 0; pointer-events: none; }
-.l-stones { display: flex; gap: 18px; font-size: 46px; }
-.l-stones span { animation: floaty 2.2s ease-in-out infinite; }
-.l-stones .sb { color: #2a2624; text-shadow: 0 0 24px rgba(0,0,0,.8); }
-.l-stones .sw { color: #f2ece1; text-shadow: 0 0 24px rgba(242,236,225,.4); animation-delay: .55s; }
-@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.l-stones { display: flex; gap: 20px; }
+.l-stones span {
+  position: relative; display: block; width: 44px; height: 44px; border-radius: 50%;
+  font-size: 0; color: transparent; overflow: hidden;
+  animation: floaty 2.4s ease-in-out infinite;
+}
+.l-stones span::after {
+  content: ""; position: absolute; left: 18%; top: 11%; width: 40%; height: 27%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .5), transparent 70%);
+  transform: rotate(-20deg);
+}
+.l-stones .sb {
+  background: radial-gradient(circle at 34% 28%, #5d6068 0%, #1c1e22 40%, #060708 100%);
+  box-shadow: 0 16px 26px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 255, 255, .16);
+}
+.l-stones .sw {
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f1ebdd 40%, #b9ae98 100%);
+  box-shadow: 0 16px 26px rgba(0, 0, 0, .55), inset 0 1px 1px rgba(255, 255, 255, .7);
+  animation-delay: .55s;
+}
+.l-stones .sw::after { background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .95), transparent 70%); }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-13px); } }
 .l-title {
-  margin-top: 18px; font-size: 34px; font-weight: 700; letter-spacing: 14px; text-indent: 14px;
-  background: linear-gradient(180deg, #f6ecd4, #c8a06a 65%, #9a7443);
+  margin-top: 22px; font-family: var(--serif); font-size: 36px; font-weight: 700;
+  letter-spacing: .34em; text-indent: .34em;
+  background: linear-gradient(180deg, #fdf0cd, #e6c07a 58%, #b8853e);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   opacity: 0; animation: fadein 1s ease .2s forwards;
 }
-.l-sub { margin-top: 8px; font-size: 12px; letter-spacing: 5px; color: #8d7c62; opacity: 0; animation: fadein 1s ease .5s forwards; }
+.l-sub { margin-top: 10px; font-size: 11px; letter-spacing: .5em; text-indent: .5em; color: var(--faint); opacity: 0; animation: fadein 1s ease .5s forwards; }
 @keyframes fadein { to { opacity: 1; } }
-.l-bar { margin-top: 26px; width: 200px; height: 4px; border-radius: 2px; background: rgba(200,160,106,.18); overflow: hidden; }
-.l-bar i { display: block; height: 100%; width: 0; border-radius: 2px;
-  background: linear-gradient(90deg, #9a7443, #c8a06a, #f0dcae); transition: width .3s ease; }
+.l-bar { margin-top: 28px; width: 210px; height: 3px; border-radius: 2px; background: rgba(232, 196, 128, .14); overflow: hidden; }
+.l-bar i {
+  display: block; height: 100%; width: 0; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(184, 133, 62, .4), #f0cf8a, #fdf0cd);
+  box-shadow: 0 0 12px rgba(240, 207, 138, .7);
+  transition: width .3s ease;
+}
 
-/* ===== 顶部信息条 ===== */
+/* ===== 顶部信息条（悬浮玻璃胶囊） ===== */
 #topbar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
-  background: linear-gradient(180deg, rgba(23,19,16,.92), rgba(23,19,16,.55) 78%, transparent);
-  pointer-events: none; font-size: 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  font-size: 13.5px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 8, 6, .72) 0%, rgba(5, 8, 6, .32) 58%, rgba(5, 8, 6, 0) 100%);
 }
 #topbar > * { pointer-events: auto; }
-.tb-side { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.tb-dot { width: 13px; height: 13px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(242,230,207,.25); }
-.tb-dot.black { background: radial-gradient(circle at 35% 30%, #4a4440, #171514 70%); }
-.tb-dot.white { background: radial-gradient(circle at 35% 30%, #fffdf6, #cfc6b4 75%); }
-#tb-turn { font-weight: 700; white-space: nowrap; }
-#tb-turn.breathe { animation: breathe 1.6s ease-in-out infinite; }
-@keyframes breathe { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
-.tb-status { color: #c8a06a; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tb-right { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cbbd9f; white-space: nowrap; }
-.tb-cap { display: inline-flex; align-items: center; gap: 4px; }
-.tb-cap i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-.tb-cap.b i { background: radial-gradient(circle at 35% 30%, #4a4440, #171514 70%); }
-.tb-cap.w i { background: radial-gradient(circle at 35% 30%, #fffdf6, #cfc6b4 75%); }
-.tb-think { display: none; align-items: center; gap: 6px; color: #c8a06a; }
-.tb-think.on { display: inline-flex; animation: breathe 1.2s ease-in-out infinite; }
-.tb-think i { width: 8px; height: 8px; border-radius: 50%; background: #c8a06a; }
+.tb-side, .tb-right {
+  display: flex; align-items: center; gap: 9px; min-width: 0;
+  height: 40px; padding: 0 14px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.tb-dot {
+  width: 15px; height: 15px; border-radius: 50%; flex: none;
+  border: 1.5px solid rgba(247, 227, 176, .72);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+}
+.tb-dot.black { background: radial-gradient(circle at 34% 28%, #6a6058, #2a2521 52%, #0d0b0a); }
+.tb-dot.white { background: radial-gradient(circle at 34% 28%, #ffffff, #efe8d8 55%, #b8ad97); }
+#tb-turn { font-family: var(--serif); font-weight: 700; letter-spacing: 2px; white-space: nowrap; color: var(--cream); }
+#tb-turn.breathe { animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.tb-status { color: var(--muted); font-size: 12px; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-right { font-size: 12.5px; color: var(--muted); white-space: nowrap; gap: 0; padding: 0 4px; }
+.tb-right > * { padding: 0 9px; border-left: 1px solid rgba(232, 196, 128, .16); }
+.tb-right > *:first-child { border-left: none; }
+.tb-right b { color: var(--cream); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tb-cap { display: inline-flex; align-items: center; gap: 5px; }
+.tb-cap i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(247, 227, 176, .45); }
+.tb-cap.b i { background: radial-gradient(circle at 34% 28%, #6a6058, #131416 60%); }
+.tb-cap.w i { background: radial-gradient(circle at 34% 28%, #ffffff, #d5ccb9 75%); }
+.tb-think { display: none; align-items: center; gap: 6px; color: var(--gold); }
+.tb-think.on { display: inline-flex; }
+.tb-think i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: breathe 1s ease-in-out infinite; }
+#tb-round, #tb-time { font-variant-numeric: tabular-nums; }
+#tb-time { color: var(--gold); }
 
 /* ===== 形势估算条 ===== */
 #est-bar {
-  position: fixed; top: calc(40px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  z-index: 19; padding: 4px 14px; border-radius: 999px; font-size: 12px; letter-spacing: 1px;
-  background: rgba(23,19,16,.78); border: 1px solid rgba(200,160,106,.35); color: #e8d9b8;
+  position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 19; padding: 6px 16px; border-radius: 999px; font-size: 12px; letter-spacing: 1px;
+  background: var(--glass); border: 1px solid var(--line-mid); color: var(--gold-hi);
   display: none; white-space: nowrap;
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
 #est-bar.on { display: block; }
 
 /* ===== 打劫提示 ===== */
 #ko-hint {
-  position: fixed; top: calc(72px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  z-index: 19; padding: 5px 16px; border-radius: 8px; font-size: 13px;
-  background: rgba(178,58,46,.88); color: #fdf3ee; display: none; white-space: nowrap;
-  box-shadow: 0 4px 18px rgba(0,0,0,.45);
+  position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 19; padding: 7px 16px; border-radius: 12px; font-size: 12.5px; letter-spacing: .5px;
+  background: rgba(96, 30, 24, .92); border: 1px solid rgba(224, 105, 90, .6); color: #ffe7e0;
+  display: none; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
 }
 #ko-hint.on { display: block; animation: kopulse 1s ease-in-out infinite; }
-@keyframes kopulse { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
+@keyframes kopulse { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
 
 /* ===== 坐席标签（双人） ===== */
 .seat {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 18;
-  font-size: 12px; letter-spacing: 2px; color: #cbbd9f; pointer-events: none;
-  padding: 2px 11px; border-radius: 999px; background: rgba(23,19,16,.42);
-  border: 1px solid rgba(200,160,106,.18); display: none; backdrop-filter: blur(1px);
+  font-size: 12px; letter-spacing: 2px; color: var(--muted); pointer-events: none;
+  padding: 5px 14px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--line); display: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .28);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .seat.on { display: block; }
-.seat.me { color: #f0dcae; border-color: rgba(200,160,106,.55); background: rgba(23,19,16,.58); }
-#seat-top { top: calc(48px + env(safe-area-inset-top)); }
-#seat-bottom { bottom: calc(82px + env(safe-area-inset-bottom)); }
+.seat.me { color: var(--gold-hi); border-color: var(--line-hi); box-shadow: 0 0 0 1px rgba(232, 196, 128, .14), 0 6px 16px rgba(0, 0, 0, .32); }
+#seat-top { top: calc(98px + env(safe-area-inset-top)); }
+#seat-bottom { bottom: calc(92px + env(safe-area-inset-bottom)); }
 .seat.flip { transform: translateX(-50%) rotate(180deg); }
 
-/* ===== 底部操作栏 ===== */
+/* ===== 底部操作栏（悬浮玻璃 Dock） ===== */
 #botbar {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-  display: flex; gap: 8px; justify-content: center; align-items: center;
-  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
-  background: linear-gradient(0deg, rgba(23,19,16,.94), rgba(23,19,16,.5) 75%, transparent);
-  overflow-x: auto; scrollbar-width: none;
+  position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 20; display: flex; align-items: center; justify-content: flex-start; gap: 4px;
+  max-width: calc(100vw - 16px); padding: 6px; border-radius: 19px;
+  background: linear-gradient(180deg, rgba(30, 23, 16, .9), rgba(15, 12, 8, .9));
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 236, 200, .08) inset;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
 #botbar::-webkit-scrollbar { display: none; }
+#botbar > .btn:first-child { margin-left: auto; }
+#botbar > .btn:last-child { margin-right: auto; }
+#botbar .btn { padding: 9px 13px; font-size: 13px; letter-spacing: 1px; border-radius: 13px; }
 
 /* ===== 按钮 ===== */
 .btn {
-  min-height: 44px; min-width: 44px; padding: 9px 16px; border-radius: 12px;
-  border: 1px solid rgba(200,160,106,.4); font-size: 14px; letter-spacing: 1px;
-  color: #f2e6cf; background: linear-gradient(180deg, #3a3129, #241e19);
-  box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-  transition: transform .08s ease, filter .15s ease; flex: none;
+  position: relative; min-height: 44px; min-width: 44px; flex: none; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 16px; border-radius: 12px;
+  border: 1px solid var(--line-mid); font-size: 14px; letter-spacing: 2px; color: var(--cream);
+  background: linear-gradient(180deg, #33281c 0%, #241c12 55%, #1a140d 100%);
+  box-shadow: 0 1px 0 rgba(255, 236, 200, .1) inset, 0 8px 18px rgba(0, 0, 0, .32);
+  transition: transform .12s ease, filter .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
-.btn:hover { filter: brightness(1.14); }
-.btn:active { transform: scale(.95); }
-.btn.gold { background: linear-gradient(180deg, #c8a06a, #8f6a3c); color: #241a10; font-weight: 700; border-color: #e3c48d; }
-.btn.ghost { background: rgba(46,38,30,.55); }
-.btn.danger { border-color: rgba(178,58,46,.7); color: #f0b3a8; background: linear-gradient(180deg, #4a2420, #2a1613); }
-.btn.warn { background: linear-gradient(180deg, #7c5a2a, #4a3418); border-color: #c8a06a; color: #f6ecd4; }
-.btn[disabled] { opacity: .38; pointer-events: none; }
-.btn.tog.on { border-color: #c8a06a; color: #f0dcae; box-shadow: 0 0 10px rgba(200,160,106,.35); }
+.btn.gold {
+  background: linear-gradient(180deg, #f8e4ae 0%, #e8c37c 40%, #c9964a 100%);
+  color: #2b1a07; font-weight: 700; border-color: rgba(255, 244, 214, .8);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 -2px 0 rgba(110, 64, 18, .3) inset, 0 10px 24px rgba(212, 162, 82, .26);
+}
+.btn.ghost { background: rgba(24, 18, 13, .5); border-color: rgba(232, 196, 128, .2); color: #dccbaa; box-shadow: none; }
+.btn.danger { border-color: rgba(217, 88, 74, .5); color: #f4a998; background: linear-gradient(180deg, #3e221d, #261512); }
+.btn.warn { border-color: var(--line-hi); color: var(--gold-hi); background: linear-gradient(180deg, #3a2d1a, #241a0f); }
+.btn[disabled] { opacity: .34; pointer-events: none; filter: saturate(.55); }
+.btn.tog.on {
+  border-color: var(--line-hi); color: var(--gold-hi);
+  background: linear-gradient(180deg, #3b2f1e, #241b10);
+  box-shadow: 0 0 0 1px rgba(232, 196, 128, .22) inset, 0 0 16px rgba(232, 196, 128, .18);
+}
+.btn .ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) {
+  .btn:hover { filter: brightness(1.08); border-color: var(--line-hi); }
+  .btn.gold:hover { filter: brightness(1.04); }
+}
+.btn:active { transform: scale(.96); }
 
 /* ===== 棋谱面板 ===== */
 #score-panel {
-  position: fixed; right: 0; top: 0; bottom: 0; z-index: 30; width: min(280px, 78vw);
-  background: rgba(24,20,16,.96); border-left: 1px solid rgba(200,160,106,.3);
-  transform: translateX(105%); transition: transform .28s ease;
+  position: fixed; right: 0; top: 0; bottom: 0; z-index: 30; width: min(292px, 80vw);
+  background: linear-gradient(180deg, rgba(32, 25, 17, .97), rgba(15, 12, 8, .97));
+  border-left: 1px solid var(--line-mid); box-shadow: -18px 0 46px rgba(0, 0, 0, .5);
+  transform: translateX(105%); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
   display: flex; flex-direction: column;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
 #score-panel.on { transform: translateX(0); }
+@media (min-width: 760px) {
+  #topbar { transition: padding-right .3s cubic-bezier(.2, .8, .2, 1); }
+  body.score-open #topbar { padding-right: calc(min(292px, 80vw) + 16px); }
+}
 #score-head {
   display: flex; align-items: center; justify-content: space-between;
-  padding: calc(10px + env(safe-area-inset-top)) 14px 10px; font-weight: 700; letter-spacing: 2px;
-  border-bottom: 1px solid rgba(200,160,106,.2); color: #e8d9b8;
+  padding: calc(14px + env(safe-area-inset-top)) 12px 12px 18px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif); font-size: 16px; font-weight: 700; letter-spacing: 4px; color: var(--gold);
 }
-#score-head button { background: none; border: none; color: #cbbd9f; font-size: 18px; min-width: 44px; min-height: 44px; }
-#score-list { flex: 1; overflow-y: auto; padding: 8px 10px; }
+#score-head button { background: none; border: none; color: var(--muted); font-size: 15px; min-width: 44px; min-height: 44px; border-radius: 10px; }
+@media (hover: hover) { #score-head button:hover { background: rgba(255, 255, 255, .06); color: var(--cream); } }
+#score-list {
+  flex: 1; overflow-y: auto; padding: 10px 10px 12px;
+  touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
 #score-list::-webkit-scrollbar { width: 6px; }
-#score-list::-webkit-scrollbar-thumb { background: rgba(200,160,106,.35); border-radius: 3px; }
-.mv-row { display: flex; gap: 6px; padding: 5px 8px; border-radius: 8px; font-size: 13px; cursor: pointer; align-items: center; }
-.mv-row:hover { background: rgba(200,160,106,.12); }
-.mv-row.cur { background: rgba(200,160,106,.22); }
-.mv-row .n { width: 34px; color: #8d7c62; flex: none; }
-.mv-row .c { flex: 1; }
-.mv-row .cap { color: #b0785f; font-size: 12px; }
-#score-replay { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid rgba(200,160,106,.2); }
-#score-replay .btn { flex: 1; padding: 8px 4px; font-size: 13px; }
+#score-list::-webkit-scrollbar-thumb { background: rgba(232, 196, 128, .32); border-radius: 3px; }
+.mv-row {
+  display: flex; gap: 8px; padding: 8px 10px; border-radius: 9px; font-size: 12.5px; cursor: pointer;
+  align-items: center; border-left: 2px solid transparent; transition: background .15s ease, border-color .15s ease;
+}
+@media (hover: hover) { .mv-row:hover { background: rgba(232, 196, 128, .09); } }
+.mv-row.cur { background: rgba(232, 196, 128, .15); border-left-color: var(--gold); }
+.mv-row .n { width: 34px; color: var(--faint); flex: none; font-variant-numeric: tabular-nums; }
+.mv-row .c { flex: 1; color: var(--cream); letter-spacing: .5px; }
+.mv-row .cap { color: #e6937a; font-size: 11.5px; }
+.mv-empty { padding: 36px 12px; text-align: center; color: var(--faint); font-size: 12.5px; letter-spacing: 3px; }
+#score-replay { display: flex; gap: 6px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+#score-replay .btn { flex: 1; padding: 8px 4px; font-size: 12.5px; letter-spacing: 0; min-width: 0; }
 
 /* ===== 首页菜单 ===== */
 #home-menu {
   position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 0; pointer-events: none;
+  align-items: center; justify-content: center; padding: 24px 16px; pointer-events: none;
+}
+#home-menu::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(48% 44% at 50% 48%, rgba(8, 7, 5, .66) 0%, rgba(8, 7, 5, .38) 55%, rgba(8, 7, 5, 0) 100%),
+    linear-gradient(180deg, rgba(6, 5, 4, .72) 0%, rgba(6, 5, 4, 0) 24%, rgba(6, 5, 4, 0) 70%, rgba(6, 5, 4, .78) 100%);
 }
 #home-menu > * { pointer-events: auto; }
+.hm-crest { width: 58px; height: 58px; color: var(--gold); margin-bottom: 14px; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .55)); }
+.hm-crest svg { width: 100%; height: 100%; display: block; }
 .hm-title {
-  font-size: clamp(42px, 9vw, 72px); font-weight: 700; letter-spacing: 22px; text-indent: 22px;
-  background: linear-gradient(180deg, #f6ecd4, #c8a06a 62%, #9a7443);
+  font-family: var(--serif); font-weight: 700; font-size: clamp(46px, 8.6vw, 78px); line-height: 1.1;
+  letter-spacing: .26em; text-indent: .26em;
+  background: linear-gradient(180deg, #fdf0cd 0%, #edcd96 44%, #c8965a 74%, #9a7040 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  text-shadow: 0 8px 40px rgba(0,0,0,.5);
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .6));
 }
-.hm-sub { margin: 10px 0 30px; font-size: 13px; letter-spacing: 7px; color: #a08c6c; }
-.hm-btns { display: flex; flex-direction: column; gap: 12px; width: min(300px, 82vw); }
-.hm-btns .btn { width: 100%; font-size: 16px; padding: 12px; }
-.hm-ver { margin-top: 26px; font-size: 11px; letter-spacing: 2px; color: #6f6149; }
+.hm-sub { margin: 12px 0 30px; font-size: 11px; letter-spacing: .4em; text-indent: .4em; color: var(--muted); }
+.hm-btns { display: flex; flex-direction: column; gap: 11px; width: min(310px, 84vw); }
+.hm-btns .btn {
+  width: 100%; min-height: 52px; font-size: 15px; letter-spacing: 3px; border-radius: 14px;
+  background: rgba(18, 15, 11, .58); border-color: rgba(232, 196, 128, .24); color: #e9dcc2;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .3), 0 1px 0 rgba(255, 236, 200, .07) inset;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.hm-btns .btn.gold {
+  background: linear-gradient(180deg, #f8e4ae 0%, #e8c37c 40%, #c9964a 100%);
+  color: #2b1a07; border-color: rgba(255, 244, 214, .8);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 -2px 0 rgba(110, 64, 18, .3) inset, 0 12px 28px rgba(212, 162, 82, .28);
+}
+@media (hover: hover) {
+  .hm-btns .btn:not(.gold):hover { background: rgba(30, 24, 17, .72); border-color: var(--line-hi); color: var(--gold-hi); }
+}
+.hm-ver { margin-top: 28px; font-size: 10.5px; letter-spacing: .26em; text-indent: .26em; color: var(--faint); }
 
 /* ===== 弹窗通用 ===== */
 .overlay {
-  position: fixed; inset: 0; z-index: 60; background: rgba(10,8,6,.62);
-  display: flex; align-items: center; justify-content: center; padding: 12px;
-  backdrop-filter: blur(2px);
+  position: fixed; inset: 0; z-index: 60;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(26, 19, 13, .55), rgba(6, 5, 4, .8));
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  animation: ovIn .18s ease;
 }
+@keyframes ovIn { from { opacity: 0; } to { opacity: 1; } }
 .panel {
-  width: 100%; max-width: 480px; max-height: 88vh; display: flex; flex-direction: column;
-  background: linear-gradient(180deg, #2b241d, #1d1813);
-  border: 1px solid rgba(200,160,106,.45); border-radius: 16px;
-  box-shadow: 0 18px 60px rgba(0,0,0,.6); overflow: hidden;
+  position: relative; width: 100%; max-width: 480px; max-height: 88vh; max-height: 88dvh;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(180deg, #261d14 0%, #17120d 100%);
+  border: 1px solid var(--line-mid); border-radius: 20px;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .65), 0 1px 0 rgba(255, 236, 200, .12) inset;
+  animation: panelIn .22s cubic-bezier(.2, .9, .3, 1);
+}
+@keyframes panelIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.panel::before {
+  content: ""; position: absolute; top: 0; left: 14%; right: 14%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(247, 227, 176, .7), transparent);
 }
 .p-head {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 18px; font-size: 17px; font-weight: 700; letter-spacing: 3px; color: #f0dcae;
-  border-bottom: 1px solid rgba(200,160,106,.25);
+  padding: 16px 12px 14px 20px; border-bottom: 1px solid var(--line);
+  font-family: var(--serif); font-size: 18px; font-weight: 700; letter-spacing: 4px; color: var(--gold);
 }
-.p-head .x { background: none; border: none; color: #cbbd9f; font-size: 20px; min-width: 44px; min-height: 44px; margin: -10px -12px -10px 0; }
-.p-body { padding: 16px 18px; overflow-y: auto; font-size: 14px; line-height: 1.75; }
+.p-head .x { background: none; border: none; color: var(--muted); font-size: 16px; min-width: 44px; min-height: 44px; margin: -8px -4px -8px 0; border-radius: 10px; }
+@media (hover: hover) { .p-head .x:hover { background: rgba(255, 255, 255, .06); color: var(--cream); } }
+.p-body {
+  flex: 1; padding: 16px 20px; overflow-y: auto; font-size: 14px; line-height: 1.85; color: #ddcfb4;
+  touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
 .p-body::-webkit-scrollbar { width: 6px; }
-.p-body::-webkit-scrollbar-thumb { background: rgba(200,160,106,.35); border-radius: 3px; }
-.p-foot { display: flex; gap: 10px; justify-content: flex-end; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(200,160,106,.2); flex-wrap: wrap; }
-.cf-text { text-align: center; padding: 8px 0; }
+.p-body::-webkit-scrollbar-thumb { background: rgba(232, 196, 128, .32); border-radius: 3px; }
+.p-foot {
+  display: flex; gap: 10px; justify-content: flex-end; padding: 14px 20px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line); flex-wrap: wrap;
+}
+.p-foot .btn { flex: 1; }
+.cf-text { text-align: center; padding: 10px 4px; font-size: 14px; line-height: 1.85; }
 
 /* ===== 设置 / 开局表单 ===== */
-.f-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
-.f-row .lb { color: #cbbd9f; letter-spacing: 1px; flex: none; }
+.f-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; flex-wrap: wrap; border-bottom: 1px dashed rgba(232, 196, 128, .12); }
+.f-row:last-of-type { border-bottom: none; }
+.f-row .lb { font-family: var(--serif); color: var(--gold); font-size: 13.5px; letter-spacing: 2px; flex: none; }
 .f-opts { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip {
-  min-height: 44px; padding: 8px 13px; border-radius: 10px; font-size: 13px;
-  border: 1px solid rgba(200,160,106,.35); background: rgba(46,38,30,.5); color: #e8d9b8;
+  min-height: 42px; padding: 8px 14px; border-radius: 999px; font-size: 13px; letter-spacing: .5px;
+  border: 1px solid rgba(232, 196, 128, .22); background: rgba(255, 255, 255, .035); color: #d8c9ac;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
 }
-.chip.on { background: linear-gradient(180deg, #c8a06a, #8f6a3c); color: #241a10; font-weight: 700; border-color: #e3c48d; }
-.chip .bdg { display: inline-block; margin-left: 5px; padding: 1px 7px; border-radius: 999px; font-size: 11px; color: #fff; }
-.f-note { font-size: 12px; color: #8d7c62; line-height: 1.6; padding-top: 6px; }
+@media (hover: hover) { .chip:hover { border-color: var(--line-hi); color: var(--cream); } }
+.chip.on {
+  background: linear-gradient(180deg, #f8e4ae, #d8a45e); color: #2b1a07; font-weight: 700;
+  border-color: rgba(255, 244, 214, .8); box-shadow: 0 4px 12px rgba(212, 162, 82, .22);
+}
+.chip .bdg { display: inline-block; margin-left: 5px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; color: #fff; }
+.f-note { font-size: 12px; color: var(--faint); line-height: 1.75; padding-top: 10px; }
 .lv-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; color: #fff; }
 
 /* ===== 数子面板 ===== */
-.ct-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 10px; }
-.ct-table th, .ct-table td { padding: 7px 8px; text-align: center; border-bottom: 1px solid rgba(200,160,106,.18); }
-.ct-table th { color: #8d7c62; font-weight: 400; font-size: 12px; letter-spacing: 1px; }
-.ct-table td.tot { font-weight: 700; color: #f0dcae; font-size: 16px; }
+.ct-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 12px; }
+.ct-table th, .ct-table td { padding: 8px 8px; text-align: center; border-bottom: 1px solid rgba(232, 196, 128, .14); }
+.ct-table th { color: var(--faint); font-weight: 400; font-size: 12px; letter-spacing: 1px; }
+.ct-table td.tot { font-family: var(--serif); font-weight: 700; color: var(--gold-hi); font-size: 17px; }
 .ct-side { display: inline-flex; align-items: center; gap: 6px; }
-.ct-side i { width: 12px; height: 12px; border-radius: 50%; }
-.ct-side.b i { background: radial-gradient(circle at 35% 30%, #4a4440, #171514 70%); }
-.ct-side.w i { background: radial-gradient(circle at 35% 30%, #fffdf6, #cfc6b4 75%); }
-.ct-dead { font-size: 13px; color: #cbbd9f; padding: 4px 0 8px; line-height: 1.7; }
-.ct-confirm { display: flex; gap: 8px; padding: 6px 0; }
-.ct-confirm .btn { flex: 1; }
-.ct-confirm .btn.done { border-color: #7fa86b; color: #b6d9a5; }
+.ct-side i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(247, 227, 176, .5); }
+.ct-side.b i { background: radial-gradient(circle at 34% 28%, #5d6068, #131416 70%); }
+.ct-side.w i { background: radial-gradient(circle at 34% 28%, #fffdf6, #cfc6b4 75%); }
+.ct-dead { font-size: 13px; color: var(--muted); padding: 4px 0 10px; line-height: 1.75; }
+.ct-confirm { display: flex; gap: 8px; padding: 8px 0 2px; flex-wrap: wrap; }
+.ct-confirm .btn { flex: 1; font-size: 13.5px; letter-spacing: 1px; }
+.ct-confirm .btn.done {
+  border-color: rgba(139, 217, 182, .6); color: var(--jade);
+  background: linear-gradient(180deg, rgba(139, 217, 182, .14), rgba(139, 217, 182, .04)), #16201a;
+}
 
 /* ===== 结算榜 ===== */
-.end-title { text-align: center; font-size: 26px; font-weight: 700; letter-spacing: 6px; padding: 4px 0 12px; }
-.end-title.win-b { color: #e8d9b8; }
-.end-title.win-w { color: #f6f1e4; }
-.end-reason { text-align: center; font-size: 13px; color: #a08c6c; margin-bottom: 10px; }
-.end-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 13px; color: #cbbd9f; padding-top: 10px; }
-.end-stats b { color: #f2e6cf; font-weight: 600; }
+.end-title {
+  text-align: center; font-family: var(--serif); font-size: 28px; font-weight: 700;
+  letter-spacing: 8px; text-indent: 8px; padding: 6px 0 12px;
+}
+.end-title.win-b { color: var(--cream); text-shadow: 0 4px 18px rgba(0, 0, 0, .5); }
+.end-title.win-w {
+  background: linear-gradient(180deg, #fff8e8, #e8c98e);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.end-reason { text-align: center; font-size: 12.5px; letter-spacing: 2px; color: var(--faint); margin-bottom: 12px; }
+.end-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 13px;
+  color: var(--muted); padding: 12px 4px 4px; border-top: 1px solid var(--line);
+}
+.end-stats b { color: var(--cream); font-weight: 600; }
 
 /* ===== 帮助 / 记录 ===== */
-.help-sec { margin-bottom: 14px; }
-.help-sec h3 { font-size: 15px; color: #f0dcae; letter-spacing: 2px; margin-bottom: 6px; }
-.help-sec p { color: #cbbd9f; font-size: 13.5px; }
-.rec-row { display: flex; align-items: center; gap: 8px; padding: 10px 8px; border-radius: 10px; cursor: pointer; font-size: 13px; }
-.rec-row:hover { background: rgba(200,160,106,.12); }
+.help-sec { margin-bottom: 16px; }
+.help-sec h3 { font-family: var(--serif); font-size: 15px; color: var(--gold); letter-spacing: 2px; margin-bottom: 6px; }
+.help-sec p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+.rec-row {
+  display: flex; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 12px;
+  cursor: pointer; font-size: 13px; border: 1px solid transparent;
+  transition: background .15s ease, border-color .15s ease;
+}
+@media (hover: hover) { .rec-row:hover { background: rgba(232, 196, 128, .08); border-color: rgba(232, 196, 128, .16); } }
+.rec-row + .rec-row { margin-top: 2px; }
 .rec-row .rt { flex: 1; min-width: 0; }
-.rec-row .rt .r1 { color: #f2e6cf; }
-.rec-row .rt .r2 { color: #8d7c62; font-size: 12px; margin-top: 2px; }
-.rec-empty { text-align: center; color: #8d7c62; padding: 30px 0; }
+.rec-row .rt .r1 { color: var(--cream); }
+.rec-row .rt .r2 { color: var(--faint); font-size: 12px; margin-top: 3px; }
+.rec-empty { text-align: center; color: var(--faint); padding: 34px 0; letter-spacing: 2px; }
 
 /* ===== Toast ===== */
 #toast {
   position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(14px);
-  z-index: 80; max-width: 86vw; padding: 10px 20px; border-radius: 12px; font-size: 14px;
-  background: rgba(24,20,16,.94); border: 1px solid rgba(200,160,106,.4); color: #f2e6cf;
-  opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
-  text-align: center;
+  z-index: 80; max-width: 86vw; padding: 11px 20px; border-radius: 14px; font-size: 13.5px; letter-spacing: .5px;
+  background: rgba(20, 15, 10, .94); border: 1px solid var(--line-hi); color: var(--gold-hi);
+  opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .22s ease;
+  text-align: center; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ===== 暗角（画质高） ===== */
 #vignette {
   position: fixed; inset: 0; z-index: 5; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, transparent 56%, rgba(8,10,6,.46) 100%);
+  background: radial-gradient(ellipse at 50% 46%, transparent 50%, rgba(3, 6, 4, .62) 100%);
   opacity: .5; transition: opacity .3s ease;
 }
 #vignette.q-low { opacity: .5; }
 #vignette.q-med { opacity: .68; }
-#vignette.q-high { opacity: .88; }
+#vignette.q-high { opacity: .86; }
 
 /* ===== PadNav 光标焦点 ===== */
-.pad-focus { outline: 2px solid #f0dcae !important; outline-offset: 2px; filter: brightness(1.2); }
+.pad-focus { outline: 2px solid var(--gold-hi) !important; outline-offset: 2px; filter: brightness(1.16); }
 
 /* ===== 竖屏适配 ===== */
 @media (orientation: portrait) {
-  #topbar { font-size: 12.5px; }
-  .tb-right { gap: 7px; font-size: 12px; }
-  #botbar { gap: 6px; padding-left: 6px; padding-right: 6px; }
-  #botbar .btn { padding: 8px 11px; font-size: 13px; }
-  .hm-title { letter-spacing: 12px; text-indent: 12px; }
+  #topbar { font-size: 13px; padding-left: 10px; padding-right: 10px; gap: 6px; }
+  .tb-side, .tb-right { height: 38px; padding: 0 11px; gap: 7px; }
+  .tb-right { padding: 0 3px; }
+  .tb-right > * { padding: 0 7px; }
+  #botbar { gap: 2px; padding: 5px; }
+  #botbar .btn { padding: 8px 7px; font-size: 12px; letter-spacing: 0; min-width: 0; }
+  .hm-title { letter-spacing: .2em; text-indent: .2em; }
+  .hm-sub { margin-bottom: 26px; letter-spacing: .3em; text-indent: .3em; }
 }
-@media (max-width: 420px) {
+@media (max-width: 430px) {
   .tb-status { display: none; }
+}
+@media (max-height: 540px) {
+  .hm-crest { display: none; }
+  .hm-title { font-size: 40px; }
+  .hm-sub { margin: 6px 0 16px; }
+  .hm-btns { gap: 8px; }
+  .hm-btns .btn { min-height: 46px; }
+  .hm-ver { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-stones span, .l-title, .l-sub { animation: none; opacity: 1; }
 }
 </style>
 </head>
@@ -291,7 +468,7 @@ button { font-family: inherit; cursor: pointer; }
 <div id="loading">
   <div class="l-stones"><span class="sb">●</span><span class="sw">●</span></div>
   <div class="l-title">五子棋</div>
-  <div class="l-sub">GOMOKU · 3D</div>
+  <div class="l-sub">GOMOKU · 3D · 竹林庭院</div>
   <div class="l-bar"><i id="l-fill"></i></div>
 </div>
 
@@ -332,20 +509,30 @@ button { font-family: inherit; cursor: pointer; }
 </div>
 
 <div id="home-menu" hidden>
+  <div class="hm-crest" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-opacity=".62" stroke-width="1.2"/>
+      <circle cx="32" cy="32" r="24.5" stroke="currentColor" stroke-opacity=".22"/>
+      <circle cx="25.5" cy="28.5" r="9.4" fill="#120d08" stroke="currentColor" stroke-opacity=".78" stroke-width="1.2"/>
+      <circle cx="38.5" cy="36" r="10.4" fill="#f4ead6"/>
+      <ellipse cx="22.6" cy="24.8" rx="2.8" ry="1.5" fill="#fff" fill-opacity=".32" transform="rotate(-24 22.6 24.8)"/>
+      <ellipse cx="34.4" cy="31.5" rx="3.2" ry="1.7" fill="#fff" fill-opacity=".85" transform="rotate(-24 34.4 31.5)"/>
+    </svg>
+  </div>
   <div class="hm-title">五子棋</div>
   <div class="hm-sub">GOMOKU · 3D · 竹林庭院</div>
   <div class="hm-btns">
-    <button class="btn gold" id="hm-ai" type="button">单人对弈（人机）</button>
-    <button class="btn" id="hm-pvp" type="button">双人对弈（同机）</button>
-    <button class="btn ghost" id="hm-continue" type="button" hidden>继续对局</button>
-    <button class="btn ghost" id="hm-help" type="button">玩法说明</button>
-    <button class="btn ghost" id="hm-records" type="button">对局记录</button>
-    <button class="btn ghost" id="hm-settings" type="button">设置</button>
+    <button class="btn gold" id="hm-ai" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx="1"/><path d="M9.5 3.5V7M14.5 3.5V7M9.5 17v3.5M14.5 17v3.5M3.5 9.5H7M3.5 14.5H7M17 9.5h3.5M17 14.5h3.5"/></svg><span>单人对弈（人机）</span></button>
+    <button class="btn" id="hm-pvp" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.5-3.2 2.8-4.9 5.5-4.9s5 1.7 5.5 4.9"/><path d="M16 5.9a2.9 2.9 0 010 5.4M17.3 14.9c2 .5 3.2 2 3.6 4.3"/></svg><span>双人对弈（同机）</span></button>
+    <button class="btn ghost" id="hm-continue" type="button" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8v12.4l10-6.2z"/></svg><span>继续对局</span></button>
+    <button class="btn ghost" id="hm-help" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.8c2.7-1.3 5.4-1.3 8 0 2.6-1.3 5.3-1.3 8 0v12.6c-2.7-1.3-5.4-1.3-8 0-2.6-1.3-5.3-1.3-8 0z"/><path d="M12 5.8v12.6"/></svg><span>玩法说明</span></button>
+    <button class="btn ghost" id="hm-records" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/></svg><span>对局记录</span></button>
+    <button class="btn ghost" id="hm-settings" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M18.2 5.8l-1.8 1.8M7.6 16.4l-1.8 1.8"/></svg><span>设置</span></button>
   </div>
   <div class="hm-ver">OneTab Tabletop · 单文件版</div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* three.js r149 UMD 鍐呰仈锛堜笌 chinese_chess.html 鍚屾簮锛?*/
@@ -358,6 +545,7 @@ button { font-family: inherit; cursor: pointer; }
  * ================================================================ */
 
 var FONT = '"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+var SERIF = '"Songti SC","STZhongsong","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif';
 
 /* localStorage 键 */
 var SAVE_KEY = 'wzq_save_v1';
@@ -865,14 +1053,22 @@ function makeCanvas(w, h) {
 /* 纹理缓存：key = key@WxH；noCache=true 时不缓存 */
 var TEX = new Map();
 function makeTex(key, w, h, fn, noCache) {
-  var k = key + '@' + w + 'x' + h;
+  var k = key + '@' + w + 'x' + h + '@' + DPR;
   if (!noCache && TEX.has(k)) return TEX.get(k);
   var cv = makeCanvas(Math.max(2, Math.round(w * DPR)), Math.max(2, Math.round(h * DPR)));
   var ctx = cv.getContext('2d');
   ctx.scale(DPR, DPR);
   fn(ctx, w, h);
   var t = new THREE.CanvasTexture(cv);
-  t.minFilter = THREE.LinearFilter;
+  /* 颜色贴图按 sRGB 解码（配合 renderer.outputEncoding = sRGBEncoding） */
+  if ('encoding' in t) t.encoding = THREE.sRGBEncoding;
+  if (typeof TEX_ANISO === 'number' && TEX_ANISO > 0) t.anisotropy = TEX_ANISO;
+  if (Math.max(w, h) >= 256) {
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+  } else {
+    t.minFilter = THREE.LinearFilter;
+  }
   t.magFilter = THREE.LinearFilter;
   if (!noCache) TEX.set(k, t);
   return t;
@@ -1117,10 +1313,11 @@ var UI = {
  * 场景层（一）：渲染器 / 光照 / 程序化纹理 / 棋盘棋子建模 / 相机手势
  * ================================================================ */
 
+var TEX_ANISO = 0;            // 各向异性过滤上限（initGL 后按设备能力写入）
 var SceneRoot = {
   renderer: null, scene: null, camera: null,
   boardGroup: null, roomGroup: null, bamboo: null, contact: null,
-  topY: BOARD_TOP, N: 19,
+  envMap: null, topY: BOARD_TOP, N: 19,
   lights: {}
 };
 
@@ -1141,96 +1338,185 @@ function disposeGroup(g) {
   });
 }
 
+/* ---------- 环境反射贴图源：程序化天光 + 暖光斑（equirect） ---------- */
+function envEquirectTex() {
+  var cv = makeCanvas(512, 256), x = cv.getContext('2d');
+  var g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#1a2922');     // 天顶：墨青
+  g.addColorStop(0.32, '#3b4c40');
+  g.addColorStop(0.46, '#b9b596');  // 地平线：薄暮微光
+  g.addColorStop(0.54, '#3f4d3a');
+  g.addColorStop(0.76, '#1c251c');
+  g.addColorStop(1, '#0b100c');     // 地面反光
+  x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+  /* 远竹剪影带：给光滑表面一点环境层次 */
+  for (var i = 0; i < 18; i++) {
+    var sx = i * 30 + 6;
+    x.fillStyle = 'rgba(34,62,42,' + (0.18 + (i % 3) * 0.09).toFixed(2) + ')';
+    x.fillRect(sx, 96 + (i % 4) * 4, 8 + (i % 3) * 3, 62);
+  }
+  function blob(px, py, rx, ry, col) {
+    x.save(); x.translate(px, py); x.scale(1, ry / rx);
+    var rg = x.createRadialGradient(0, 0, 0, 0, 0, rx);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = rg; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore();
+  }
+  blob(366, 68, 84, 46, 'rgba(255,246,222,0.95)');   // 斜阳主高光
+  blob(118, 116, 60, 34, 'rgba(255,186,104,0.75)');  // 石灯笼暖光
+  blob(474, 104, 46, 28, 'rgba(168,204,224,0.42)');  // 冷调天光
+  var t = new THREE.CanvasTexture(cv);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  if ('encoding' in t) t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
 /* ---------- 初始化渲染器 / 相机 / 光照 ---------- */
 function initGL() {
   var canvas = document.getElementById('gl');
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+  /* 物理正确的 sRGB 输出 + ACES 色调映射：木色更润、暗部更有层次 */
+  if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.0;
+  if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
   SceneRoot.renderer = renderer;
+  /* 各向异性过滤：倾斜视角下格线、木纹、竹叶更锐利 */
+  try { TEX_ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) { TEX_ANISO = 0; }
 
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color('#151c14');
-  scene.fog = new THREE.Fog('#151c14', 32, 95);
+  scene.background = new THREE.Color('#0b1310');
+  scene.fog = new THREE.Fog('#0f1a15', 42, 114);
   SceneRoot.scene = scene;
 
-  SceneRoot.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+  SceneRoot.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 280);
   raycaster = new THREE.Raycaster();
   ndc = new THREE.Vector2();
 
-  /* 半球光：天光竹青白 / 地面苔绿 */
-  var hemi = new THREE.HemisphereLight('#eef2da', '#47523f', 0.9);
+  /* 环境反射：给贝壳白子、那智黑子与清漆木盘一层真实高光 */
+  try {
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var eq = envEquirectTex();
+    var rt = pmrem.fromEquirectangular(eq);
+    SceneRoot.envMap = rt.texture;
+    scene.environment = rt.texture;
+    eq.dispose();
+    pmrem.dispose();
+  } catch (e) { SceneRoot.envMap = null; }
+
+  /* 半球光：天色青白 / 地面苔绿（压低，让主光造型） */
+  var hemi = new THREE.HemisphereLight('#dbe6d2', '#1f2b23', 0.42);
   scene.add(hemi);
-  /* 主方向光：斜上方软阴影（normalBias 防阴影闪烁） */
-  var sun = new THREE.DirectionalLight('#fdf3d8', 1.2);
-  sun.position.set(9, 18, 7);
+  /* 主光：斜上方暖色斜阳，投柔和长影 */
+  var sun = new THREE.DirectionalLight('#ffdc9e', 1.62);
+  sun.position.set(12, 17, 9);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.near = 4; sun.shadow.camera.far = 50;
-  sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
-  sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+  sun.shadow.camera.near = 4; sun.shadow.camera.far = 72;
+  sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+  sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.035;
   scene.add(sun);
-  /* 石灯笼：暖色点光，仅氛围 */
-  var lamp = new THREE.PointLight('#ffce8a', 0.75, 30, 1.8);
-  lamp.position.set(-9.5, 3.1, 9.5);
+  /* 石灯笼暖光：仅氛围（位置与石灯笼重合） */
+  var lamp = new THREE.PointLight('#ffb469', 1.3, 30, 2);
+  lamp.position.set(-15.5, 2.15, 14.5);
   scene.add(lamp);
-  /* 冷调补光：无阴影，拉开黑白子层次 */
-  var fill = new THREE.DirectionalLight('#cfe0f5', 0.32);
-  fill.position.set(-11, 10, -8);
+  /* 冷调补光：拉开黑白子与竹林层次 */
+  var fill = new THREE.DirectionalLight('#a9c8dc', 0.32);
+  fill.position.set(-12, 9, -10);
   scene.add(fill);
-  SceneRoot.lights = { hemi: hemi, sun: sun, lamp: lamp, fill: fill };
+  SceneRoot.lights = { hemi: hemi, sun: sun, lamp: lamp, fill: fill, lampBase: 1.3 };
 }
 
 /* ---------- 程序化纹理 ---------- */
-/* 棋盘面：木纹 + 格线 + 星位 + 坐标 */
+function roundRectPath(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+/* 棋盘面：榧木直纹 + 刻线 + 星位 + 坐标 */
 function boardTopTex(N) {
   var px = N >= 19 ? 1400 : 1024;
   return makeTex('board:' + N, px, px, function (ctx, W, H) {
     var cell = W / (N + 1);
-    /* 木底 */
-    var bg = ctx.createLinearGradient(0, 0, W, H * 0.3);
-    bg.addColorStop(0, '#cfa873'); bg.addColorStop(0.5, '#c69c64'); bg.addColorStop(1, '#bd9257');
+    /* 榧木底色：暖蜜色，自左上向右下微暗 */
+    var bg = ctx.createLinearGradient(0, 0, W * 0.85, H);
+    bg.addColorStop(0, '#e8bd84'); bg.addColorStop(0.45, '#dcaa6c'); bg.addColorStop(1, '#cf9a5c');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    /* 木纹条纹（不等宽深浅 + 年轮弧） */
+    /* 中心柔光 + 四角压暗 */
+    var vg = ctx.createRadialGradient(W * 0.46, H * 0.42, W * 0.06, W * 0.5, H * 0.5, W * 0.78);
+    vg.addColorStop(0, 'rgba(255,234,196,0.24)');
+    vg.addColorStop(0.55, 'rgba(255,222,176,0)');
+    vg.addColorStop(1, 'rgba(92,56,22,0.26)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     var seed = 7;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    for (var i = 0; i < 46; i++) {
-      var y0 = rnd() * H, w0 = 2 + rnd() * 14;
-      ctx.fillStyle = 'rgba(' + (rnd() < 0.5 ? '120,84,40' : '232,196,140') + ',' + (0.05 + rnd() * 0.1).toFixed(3) + ')';
-      ctx.fillRect(0, y0, W, w0);
-    }
-    for (var a = 0; a < 7; a++) {
-      ctx.strokeStyle = 'rgba(110,76,36,' + (0.05 + rnd() * 0.06).toFixed(3) + ')';
-      ctx.lineWidth = 1 + rnd() * 2;
+    /* 直纹：横向波浪细线，深浅相间 */
+    for (var i = 0; i < 92; i++) {
+      var y0 = rnd() * H;
+      var amp = 5 + rnd() * 24, ph = rnd() * 6.28, fr = 0.0016 + rnd() * 0.0034;
+      ctx.strokeStyle = rnd() < 0.55
+        ? 'rgba(148,96,42,' + (0.05 + rnd() * 0.13).toFixed(3) + ')'
+        : 'rgba(255,228,180,' + (0.04 + rnd() * 0.1).toFixed(3) + ')';
+      ctx.lineWidth = 0.8 + rnd() * 3.2;
       ctx.beginPath();
-      ctx.arc(rnd() * W, rnd() * H, 40 + rnd() * 180, rnd() * 3, rnd() * 3 + 2);
+      for (var x0 = 0; x0 <= W; x0 += 24) {
+        var yy = y0 + Math.sin(x0 * fr + ph) * amp;
+        if (x0 === 0) ctx.moveTo(x0, yy); else ctx.lineTo(x0, yy);
+      }
+      ctx.stroke();
+    }
+    /* 大半径年轮弧线（很淡） */
+    for (var a = 0; a < 4; a++) {
+      ctx.strokeStyle = 'rgba(146,92,40,' + (0.05 + rnd() * 0.06).toFixed(3) + ')';
+      ctx.lineWidth = 1.2 + rnd() * 2;
+      ctx.beginPath();
+      ctx.arc(rnd() * W, rnd() * H + H * 0.3, W * (0.25 + rnd() * 0.3), 0, Math.PI * 2);
       ctx.stroke();
     }
     /* 细噪点 */
-    for (var n = 0; n < 2600; n++) {
-      ctx.fillStyle = 'rgba(90,60,28,' + (rnd() * 0.08).toFixed(3) + ')';
-      ctx.fillRect(rnd() * W, rnd() * H, 1.4, 1.4);
+    for (var n = 0; n < 2000; n++) {
+      ctx.fillStyle = 'rgba(110,70,30,' + (rnd() * 0.06).toFixed(3) + ')';
+      ctx.fillRect(rnd() * W, rnd() * H, 1.3, 1.3);
     }
-    /* 格线 */
+    /* 四周倒角：内侧高光 + 外沿暗边 */
+    ctx.strokeStyle = 'rgba(255,240,208,0.3)'; ctx.lineWidth = cell * 0.07;
+    ctx.strokeRect(cell * 0.18, cell * 0.18, W - cell * 0.36, H - cell * 0.36);
+    ctx.strokeStyle = 'rgba(82,48,18,0.3)'; ctx.lineWidth = cell * 0.12;
+    ctx.strokeRect(cell * 0.06, cell * 0.06, W - cell * 0.12, H - cell * 0.12);
+    /* 格线（先浅刻高光，再墨线，形成阴刻层次） */
     var m = cell; // 边距 1 格
     var span = W - 2 * m;
-    ctx.strokeStyle = 'rgba(38,26,16,0.92)';
-    ctx.lineWidth = Math.max(1.2, cell * 0.045);
+    var lw = Math.max(1.4, cell * 0.042);
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(255,238,204,0.3)';
+    ctx.lineWidth = lw;
     ctx.beginPath();
     for (var g = 0; g < N; g++) {
       var p = m + span * g / (N - 1);
-      ctx.moveTo(m, p); ctx.lineTo(W - m, p);
-      ctx.moveTo(p, m); ctx.lineTo(p, H - m);
+      ctx.moveTo(m, p + 1.3); ctx.lineTo(W - m, p + 1.3);
+      ctx.moveTo(p + 1.3, m); ctx.lineTo(p + 1.3, H - m);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(42,25,11,0.92)';
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    for (var g2 = 0; g2 < N; g2++) {
+      var p2 = m + span * g2 / (N - 1);
+      ctx.moveTo(m, p2); ctx.lineTo(W - m, p2);
+      ctx.moveTo(p2, m); ctx.lineTo(p2, H - m);
     }
     ctx.stroke();
     /* 外框加粗 */
-    ctx.lineWidth = Math.max(2, cell * 0.07);
+    ctx.lineWidth = Math.max(2.4, cell * 0.075);
     ctx.strokeRect(m, m, span, span);
     /* 星位：19 路 9 个，13 / 9 路 5 个（四角 + 天元） */
     var st = STAR_IDX[N];
@@ -1240,54 +1526,76 @@ function boardTopTex(N) {
     } else {
       starPts = [[st[0], st[0]], [st[0], st[2]], [st[2], st[0]], [st[2], st[2]], [st[1], st[1]]];
     }
-    ctx.fillStyle = 'rgba(38,26,16,0.95)';
     starPts.forEach(function (p) {
       ctx.beginPath();
-      ctx.arc(m + span * p[0] / (N - 1), H - (m + span * p[1] / (N - 1)), cell * 0.09, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(m + span * p[0] / (N - 1) + 1, H - (m + span * p[1] / (N - 1)) + 1.2, cell * 0.1, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,236,200,0.28)'; ctx.fill();
+      ctx.beginPath();
+      ctx.arc(m + span * p[0] / (N - 1), H - (m + span * p[1] / (N - 1)), cell * 0.1, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(40,24,10,0.95)'; ctx.fill();
     });
-    /* 坐标标注（A~T 跳过 I / 1~N） */
-    ctx.fillStyle = 'rgba(60,42,22,0.75)';
-    var fs = cell * 0.34;
-    ctx.font = 'bold ' + fs + 'px ' + FONT;
+    /* 坐标标注（A~T 跳过 I / 1~N，衬线字） */
+    ctx.fillStyle = 'rgba(66,42,18,0.84)';
+    var fs = cell * 0.36;
+    ctx.font = '600 ' + fs + 'px ' + SERIF;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (var c = 0; c < N; c++) {
       var xp = m + span * c / (N - 1);
-      ctx.fillText(COORD_LETTERS[c], xp, m * 0.45);
-      ctx.fillText(COORD_LETTERS[c], xp, H - m * 0.45);
+      ctx.fillText(COORD_LETTERS[c], xp, m * 0.44);
+      ctx.fillText(COORD_LETTERS[c], xp, H - m * 0.44);
       var yp = H - (m + span * c / (N - 1));
       ctx.fillText(String(c + 1), m * 0.42, yp);
       ctx.fillText(String(c + 1), W - m * 0.42, yp);
     }
   });
 }
-/* 棋墩侧面木纹 */
+/* 棋墩侧面木纹（与盘面同色系） */
 function woodSideTex() {
   return makeTex('woodside', 512, 256, function (ctx, W, H) {
     var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#a87f4c'); bg.addColorStop(1, '#7d5a32');
+    bg.addColorStop(0, '#bd8951'); bg.addColorStop(0.5, '#a2703d'); bg.addColorStop(1, '#7d5229');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     var seed = 13;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    for (var i = 0; i < 30; i++) {
-      ctx.fillStyle = 'rgba(70,46,20,' + (0.05 + rnd() * 0.1).toFixed(3) + ')';
-      ctx.fillRect(0, rnd() * H, W, 2 + rnd() * 8);
+    for (var i = 0; i < 26; i++) {
+      ctx.fillStyle = 'rgba(60,34,12,' + (0.05 + rnd() * 0.1).toFixed(3) + ')';
+      ctx.fillRect(0, rnd() * H, W, 1.5 + rnd() * 7);
     }
+    for (var j = 0; j < 10; j++) {
+      ctx.fillStyle = 'rgba(255,222,172,' + (0.03 + rnd() * 0.06).toFixed(3) + ')';
+      ctx.fillRect(0, rnd() * H, W, 1 + rnd() * 3);
+    }
+    /* 上沿倒角高光 / 下沿暗部 */
+    var hl = ctx.createLinearGradient(0, 0, 0, H * 0.16);
+    hl.addColorStop(0, 'rgba(255,238,204,0.42)'); hl.addColorStop(1, 'rgba(255,238,204,0)');
+    ctx.fillStyle = hl; ctx.fillRect(0, 0, W, H * 0.16);
+    var sh = ctx.createLinearGradient(0, H * 0.78, 0, H);
+    sh.addColorStop(0, 'rgba(28,15,5,0)'); sh.addColorStop(1, 'rgba(28,15,5,0.5)');
+    ctx.fillStyle = sh; ctx.fillRect(0, H * 0.78, W, H * 0.22);
   });
 }
-/* 青石面（石桌 / 石凳 / 石灯笼共用） */
+/* 青石面（石桌 / 石凳 / 石灯笼 / 山石共用） */
 function stoneTex() {
   return makeTex('bluestone', 256, 256, function (ctx, W, H) {
-    ctx.fillStyle = '#767c73'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#6b7c76'; ctx.fillRect(0, 0, W, H);
     var seed = 11;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    /* 大块色斑（青苔 / 水渍） */
+    for (var b = 0; b < 10; b++) {
+      ctx.fillStyle = rnd() < 0.5 ? 'rgba(52,66,58,' + (0.06 + rnd() * 0.08).toFixed(3) + ')' : 'rgba(176,190,182,' + (0.05 + rnd() * 0.07).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.ellipse(rnd() * W, rnd() * H, 20 + rnd() * 60, 12 + rnd() * 36, rnd() * 3, 0, 6.283);
+      ctx.fill();
+    }
+    /* 颗粒 */
     for (var i = 0; i < 2400; i++) {
       var g = rnd();
-      ctx.fillStyle = g < 0.5 ? 'rgba(46,52,46,' + (rnd() * 0.2).toFixed(3) + ')' : 'rgba(178,186,174,' + (rnd() * 0.12).toFixed(3) + ')';
+      ctx.fillStyle = g < 0.5 ? 'rgba(42,52,48,' + (rnd() * 0.18).toFixed(3) + ')' : 'rgba(198,210,202,' + (rnd() * 0.12).toFixed(3) + ')';
       ctx.fillRect(rnd() * W, rnd() * H, 1.6, 1.2);
     }
+    /* 石纹裂隙 */
     for (var v = 0; v < 5; v++) {
-      ctx.strokeStyle = 'rgba(70,76,70,' + (0.08 + rnd() * 0.08).toFixed(3) + ')';
+      ctx.strokeStyle = 'rgba(40,50,46,' + (0.1 + rnd() * 0.1).toFixed(3) + ')';
       ctx.lineWidth = 1 + rnd() * 1.5;
       ctx.beginPath();
       var x0 = rnd() * W;
@@ -1297,39 +1605,54 @@ function stoneTex() {
     }
   });
 }
-/* 庭院石板地面 */
+/* 庭院石板地面（错缝条石 + 苔缝） */
 function groundTex() {
   var t = makeTex('courtyard', 512, 512, function (ctx, W, H) {
-    ctx.fillStyle = '#616757'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1a2620'; ctx.fillRect(0, 0, W, H);   // 苔缝底色
     var seed = 17;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    /* 石板 2x2 错缝 */
-    var slab = W / 2;
-    for (var sy = 0; sy < 2; sy++) for (var sx = 0; sx < 2; sx++) {
-      var ox = sx * slab + (sy % 2 ? slab * 0.0 : 0), oy = sy * slab;
-      var g = ctx.createLinearGradient(ox, oy, ox + slab, oy + slab);
-      var base = 98 + ((rnd() * 20) | 0);
-      g.addColorStop(0, 'rgb(' + base + ',' + (base + 5) + ',' + (base - 4) + ')');
-      g.addColorStop(1, 'rgb(' + (base - 14) + ',' + (base - 9) + ',' + (base - 16) + ')');
-      ctx.fillStyle = g;
-      ctx.fillRect(ox + 3, oy + 3, slab - 6, slab - 6);
+    var rows = 2, rh = H / rows;
+    for (var r = 0; r < rows; r++) {
+      var cols = r === 0 ? 2 : 3;
+      var off = r === 0 ? 0 : W / 6;
+      var cw = W / cols;
+      for (var c = -1; c <= cols; c++) {
+        var sx = c * cw + off, sy = r * rh;
+        var base = 66 + (rnd() * 16 | 0);
+        var g = ctx.createLinearGradient(sx, sy, sx + cw, sy + rh);
+        g.addColorStop(0, 'rgb(' + (base + 7) + ',' + (base + 12) + ',' + (base + 6) + ')');
+        g.addColorStop(1, 'rgb(' + (base - 10) + ',' + (base - 5) + ',' + (base - 11) + ')');
+        ctx.fillStyle = g;
+        roundRectPath(ctx, sx + 5, sy + 5, cw - 10, rh - 10, 16);
+        ctx.fill();
+        /* 石面斑驳（裁在石板内） */
+        ctx.save(); roundRectPath(ctx, sx + 5, sy + 5, cw - 10, rh - 10, 16); ctx.clip();
+        for (var k = 0; k < 18; k++) {
+          ctx.fillStyle = rnd() < 0.55
+            ? 'rgba(30, 44, 36,' + (rnd() * 0.16).toFixed(3) + ')'
+            : 'rgba(150, 170, 152,' + (rnd() * 0.1).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.ellipse(sx + rnd() * cw, sy + rnd() * rh, 8 + rnd() * 30, 4 + rnd() * 14, rnd() * 3, 0, 6.283);
+          ctx.fill();
+        }
+        ctx.restore();
+        /* 上缘迎光 / 下缘落影 */
+        ctx.fillStyle = 'rgba(214,226,206,0.1)';
+        ctx.fillRect(sx + 12, sy + 5, cw - 24, 2.5);
+        ctx.fillStyle = 'rgba(6,12,8,0.32)';
+        ctx.fillRect(sx + 12, sy + rh - 12, cw - 24, 5);
+      }
     }
-    /* 砖缝 */
-    ctx.strokeStyle = 'rgba(40,44,38,0.85)'; ctx.lineWidth = 5;
-    for (var i = 0; i <= 2; i++) {
-      ctx.beginPath(); ctx.moveTo(i * slab, 0); ctx.lineTo(i * slab, H); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i * slab); ctx.lineTo(W, i * slab); ctx.stroke();
-    }
-    /* 苔点与尘斑 */
-    for (var n = 0; n < 1600; n++) {
+    /* 苔点 / 尘土 */
+    for (var n = 0; n < 900; n++) {
       var r2 = rnd();
-      ctx.fillStyle = r2 < 0.4 ? 'rgba(86,104,62,' + (rnd() * 0.22).toFixed(3) + ')' : 'rgba(50,54,46,' + (rnd() * 0.14).toFixed(3) + ')';
-      var s = 1 + rnd() * 2.4;
-      ctx.fillRect(rnd() * W, rnd() * H, s, s * 0.7);
+      ctx.fillStyle = r2 < 0.55 ? 'rgba(56, 92, 52,' + (rnd() * 0.26).toFixed(3) + ')' : 'rgba(10, 18, 12,' + (rnd() * 0.24).toFixed(3) + ')';
+      var s = 1 + rnd() * 3;
+      ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, s, 0, 6.283); ctx.fill();
     }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(16, 16);
+  t.repeat.set(22, 22);
   return t;
 }
 /* 接地柔影（径向渐变） */
@@ -1337,16 +1660,30 @@ function contactShadowTex() {
   return makeTex('contact', 256, 256, function (ctx, W, H) {
     ctx.clearRect(0, 0, W, H);
     var grd = ctx.createRadialGradient(W / 2, H / 2, W * 0.06, W / 2, H / 2, W * 0.5);
-    grd.addColorStop(0, 'rgba(8,12,8,0.62)');
-    grd.addColorStop(0.45, 'rgba(8,12,8,0.32)');
-    grd.addColorStop(1, 'rgba(8,12,8,0)');
+    grd.addColorStop(0, 'rgba(4, 8, 6, 0.66)');
+    grd.addColorStop(0.45, 'rgba(4, 8, 6, 0.34)');
+    grd.addColorStop(1, 'rgba(4, 8, 6, 0)');
     ctx.fillStyle = grd;
     ctx.fillRect(0, 0, W, H);
   });
 }
-/* 竹叶（透明背景簇叶） */
+/* 盘底柔影：方形柔边阴影，衬出棋盘悬浮于石桌的体量 */
+function boardShadowTex() {
+  return makeTex('boardshadow', 256, 256, function (ctx, W, H) {
+    ctx.clearRect(0, 0, W, H);
+    var pad = W * 0.16;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
+    ctx.shadowBlur = 26;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    roundRectPath(ctx, pad, pad, W - pad * 2, H - pad * 2, 12);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+/* 竹叶：披针形复叶簇（透明底） */
 function leafTex() {
-  return makeTex('bambooleaf', 128, 128, function (ctx, W, H) {
+  return makeTex('bambooleaf', 256, 256, function (ctx, W, H) {
     ctx.clearRect(0, 0, W, H);
     function leaf(cx, cy, ang, len, wid, color) {
       ctx.save();
@@ -1354,15 +1691,23 @@ function leafTex() {
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(len * 0.4, -wid, len, 0);
-      ctx.quadraticCurveTo(len * 0.4, wid, 0, 0);
+      ctx.quadraticCurveTo(len * 0.42, -wid, len, 0);
+      ctx.quadraticCurveTo(len * 0.42, wid, 0, 0);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(14, 36, 18, 0.35)';
+      ctx.lineWidth = Math.max(1, wid * 0.09);
+      ctx.beginPath(); ctx.moveTo(len * 0.06, 0); ctx.lineTo(len * 0.92, 0); ctx.stroke();
       ctx.restore();
     }
-    var greens = ['#4a7a3a', '#5c8f44', '#3c6b32', '#6da050'];
-    for (var i = 0; i < 7; i++) {
-      leaf(W * 0.2, H * 0.5, -0.9 + i * 0.3, W * (0.55 + (i % 3) * 0.12), 7 + (i % 2) * 3, greens[i % 4]);
+    var greens = ['#3f6f38', '#4f8342', '#5e964c', '#366130', '#6ba455'];
+    for (var i = 0; i < 8; i++) {
+      var ang = -1.52 + i * 0.43 + (i % 2) * 0.09;
+      var len = W * (0.44 + (i % 3) * 0.06);
+      leaf(W * 0.26, H * 0.56, ang, len, 9 + (i % 2) * 3, greens[i % greens.length]);
     }
+    /* 叶柄 */
+    ctx.strokeStyle = '#3c6a34'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(W * 0.05, H * 0.6); ctx.quadraticCurveTo(W * 0.18, H * 0.57, W * 0.32, H * 0.55); ctx.stroke();
   });
 }
 
@@ -1378,37 +1723,44 @@ function stoneAssets(force) {
     STONE_GEO = null; STONE_MAT_W = null; STONE_MAT_B = null;
   }
   var pts = [];
-  var SEG = 18;
+  var SEG = 24;
   for (var i = 0; i <= SEG; i++) {
     var a = -Math.PI / 2 + Math.PI * i / SEG;
     pts.push(new THREE.Vector2(Math.max(0.001, STONE_R * Math.cos(a)), (STONE_H / 2) * Math.sin(a)));
   }
-  STONE_GEO = new THREE.LatheGeometry(pts, 28);
+  STONE_GEO = new THREE.LatheGeometry(pts, 36);
   STONE_GEO.userData = { shared: true };
+  /* 蛤贝白子：温润象牙底 + 极细生长纹 */
   var texW = makeTex('stoneW', 128, 128, function (ctx, W, H) {
-    ctx.fillStyle = '#f2ece1'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#f4eee2'; ctx.fillRect(0, 0, W, H);
     var seed = 3;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    for (var i = 0; i < 260; i++) {
-      ctx.fillStyle = 'rgba(190,178,158,' + (rnd() * 0.16).toFixed(3) + ')';
+    for (var i = 0; i < 26; i++) {
+      ctx.fillStyle = 'rgba(196, 182, 158,' + (0.06 + rnd() * 0.08).toFixed(3) + ')';
+      ctx.fillRect(0, rnd() * H, W, 1 + rnd() * 3);
+    }
+    for (var j = 0; j < 240; j++) {
+      ctx.fillStyle = 'rgba(190, 178, 158,' + (rnd() * 0.12).toFixed(3) + ')';
       ctx.fillRect(rnd() * W, rnd() * H, 1.6, 1.1);
     }
   });
+  /* 那智黑石：墨色底 + 冷灰矿物颗粒 */
   var texB = makeTex('stoneB', 128, 128, function (ctx, W, H) {
-    ctx.fillStyle = '#1b1917'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1a1c20'; ctx.fillRect(0, 0, W, H);
     var seed = 9;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    for (var i = 0; i < 220; i++) {
-      ctx.fillStyle = 'rgba(120,112,104,' + (rnd() * 0.14).toFixed(3) + ')';
+    for (var i = 0; i < 200; i++) {
+      ctx.fillStyle = 'rgba(128, 132, 140,' + (rnd() * 0.16).toFixed(3) + ')';
       ctx.fillRect(rnd() * W, rnd() * H, 1.5, 1);
     }
   });
   STONE_MAT_W = new THREE.MeshPhysicalMaterial({
-    color: COLORS.stoneW, map: texW, roughness: 0.12, metalness: 0,
-    clearcoat: 1.0, clearcoatRoughness: 0.18
+    color: '#ffffff', map: texW, roughness: 0.2, metalness: 0,
+    clearcoat: 1.0, clearcoatRoughness: 0.1, envMapIntensity: 0.9
   });
-  STONE_MAT_B = new THREE.MeshStandardMaterial({
-    color: COLORS.stoneB, map: texB, roughness: 0.22, metalness: 0.05
+  STONE_MAT_B = new THREE.MeshPhysicalMaterial({
+    color: '#ffffff', map: texB, roughness: 0.24, metalness: 0.05,
+    clearcoat: 1.0, clearcoatRoughness: 0.07, envMapIntensity: 1.25
   });
   STONE_MAT_W.userData = { shared: true };
   STONE_MAT_B.userData = { shared: true };
@@ -1514,57 +1866,70 @@ function buildBoardGroup(N) {
   var size = (N - 1) * CELL + BOARD_MARGIN * 2; // 盘面宽
   var half = size / 2;
 
-  /* 石桌：台柱 + 足础 + 方台面 */
+  /* 青石棋桌：台面 + 须弥座压边线脚 + 鼓腹台柱 + 足础 */
   var tableSize = size + 5.4;
-  var stoneM = new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#dfe2db', roughness: 0.82, metalness: 0 });
+  var stoneM = new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#b9c6bf', roughness: 0.86, metalness: 0, envMapIntensity: 0.3 });
   var tableTop = new THREE.Mesh(new THREE.BoxGeometry(tableSize, 0.35, tableSize), stoneM);
   tableTop.position.y = STONE_TABLE_H - 0.175;
   tableTop.castShadow = true;
   tableTop.receiveShadow = true;
   g.add(tableTop);
-  /* 须弥座压边线脚 */
   var lip = new THREE.Mesh(new THREE.BoxGeometry(tableSize + 0.5, 0.18, tableSize + 0.5), stoneM);
   lip.position.y = STONE_TABLE_H - 0.44;
   lip.castShadow = true;
   lip.receiveShadow = true;
   g.add(lip);
+  var lip2 = new THREE.Mesh(new THREE.BoxGeometry(tableSize + 0.22, 0.1, tableSize + 0.22), stoneM);
+  lip2.position.y = STONE_TABLE_H - 0.58;
+  lip2.castShadow = true;
+  lip2.receiveShadow = true;
+  g.add(lip2);
   /* 接地柔影（补足体量感） */
   var contact = new THREE.Mesh(
     new THREE.PlaneGeometry(tableSize * 2.3, tableSize * 2.3),
-    new THREE.MeshBasicMaterial({ map: contactShadowTex(), transparent: true, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: contactShadowTex(), transparent: true, depthWrite: false, opacity: 0.88 })
   );
   contact.rotation.x = -Math.PI / 2;
   contact.position.y = 0.02;
   SceneRoot.contact = contact;
   g.add(contact);
   var pedestal = new THREE.Mesh(
-    new THREE.CylinderGeometry(size * 0.3, size * 0.36, STONE_TABLE_H - 0.35, 10),
+    new THREE.CylinderGeometry(size * 0.3, size * 0.37, STONE_TABLE_H - 0.35, 18),
     stoneM
   );
   pedestal.position.y = (STONE_TABLE_H - 0.35) / 2;
   pedestal.castShadow = true;
   pedestal.receiveShadow = true;
   g.add(pedestal);
-  var foot = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.42, size * 0.46, 0.22, 10), stoneM);
+  var foot = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.42, size * 0.46, 0.22, 18), stoneM);
   foot.position.y = 0.11;
   foot.castShadow = true;
   foot.receiveShadow = true;
   g.add(foot);
 
-  /* 木盘（薄板，置于石桌之上） */
+  /* 盘底柔影（贴石桌台面，衬出木盘厚度） */
+  var boardShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(size + 1.7, size + 1.7),
+    new THREE.MeshBasicMaterial({ map: boardShadowTex(), transparent: true, depthWrite: false, opacity: 0.92 })
+  );
+  boardShadow.rotation.x = -Math.PI / 2;
+  boardShadow.position.y = STONE_TABLE_H + 0.004;
+  g.add(boardShadow);
+
+  /* 榧木盘：盘身（清漆木） */
   var slab = new THREE.Mesh(
     new THREE.BoxGeometry(size, BOARD_H, size),
-    new THREE.MeshStandardMaterial({ map: woodSideTex(), roughness: 0.5, metalness: 0 })
+    new THREE.MeshPhysicalMaterial({ map: woodSideTex(), roughness: 0.46, metalness: 0, clearcoat: 0.36, clearcoatRoughness: 0.3, envMapIntensity: 0.45 })
   );
   slab.position.y = STONE_TABLE_H + BOARD_H / 2;
   slab.castShadow = true;
   slab.receiveShadow = true;
   g.add(slab);
 
-  /* 盘面（木纹 + 格线贴图，留间隙防 z-fighting） */
+  /* 盘面（木纹 + 刻线贴图，留间隙防 z-fighting） */
   var top = new THREE.Mesh(
     new THREE.PlaneGeometry(size - 0.02, size - 0.02),
-    new THREE.MeshStandardMaterial({ map: boardTopTex(N), roughness: 0.5, metalness: 0 })
+    new THREE.MeshPhysicalMaterial({ map: boardTopTex(N), color: '#f6e6ce', roughness: 0.5, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.26, envMapIntensity: 0.5 })
   );
   top.rotation.x = -Math.PI / 2;
   top.position.y = BOARD_TOP + 0.012;
@@ -1577,9 +1942,9 @@ function buildBoardGroup(N) {
     var t = i / 10;
     bowlProfile.push(new THREE.Vector2(0.15 + 0.75 * Math.sin(t * Math.PI * 0.62 + 0.25), t * 0.85));
   }
-  var bowlGeo = new THREE.LatheGeometry(bowlProfile, 24);
-  var lidGeo = new THREE.SphereGeometry(0.8, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2.6);
-  var bowlMat = new THREE.MeshStandardMaterial({ map: woodSideTex(), roughness: 0.45, metalness: 0 });
+  var bowlGeo = new THREE.LatheGeometry(bowlProfile, 32);
+  var lidGeo = new THREE.SphereGeometry(0.8, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.6);
+  var bowlMat = new THREE.MeshPhysicalMaterial({ map: woodSideTex(), color: '#d8b082', roughness: 0.4, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.24, envMapIntensity: 0.5 });
   stoneAssets();
   /* 棋笥按盘面尺寸缩放，保证小盘面时仍完整落在石桌上 */
   var bowlScale = Math.max(0.62, Math.min(1, size / 20));
@@ -1615,61 +1980,86 @@ function buildRoom() {
   var g = new THREE.Group();
   /* 庭院石板地面 */
   var floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(130, 130),
-    new THREE.MeshStandardMaterial({ map: groundTex(), roughness: 0.95, metalness: 0 })
+    new THREE.PlaneGeometry(260, 260),
+    new THREE.MeshStandardMaterial({ map: groundTex(), roughness: 0.93, metalness: 0, envMapIntensity: 0.18 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   g.add(floor);
   /* 竹林（实例化） */
   buildBamboo(g);
+  /* 青石材质（石凳 / 踏石 / 山石 / 石灯笼共用） */
+  var stoneM = new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#b9c6bf', roughness: 0.86, metalness: 0, envMapIntensity: 0.3 });
   /* 石凳一对 */
-  var stoneM = new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#dfe2db', roughness: 0.85, metalness: 0 });
-  [[0, 13.8], [0, -13.8]].forEach(function (p) {
-    var stool = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 0.9, 14), stoneM);
-    stool.position.set(p[0], 0.45, p[1]);
+  [[0, 14.2], [0, -14.2]].forEach(function (p) {
+    var stool = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.14, 0.86, 20), stoneM);
+    stool.position.set(p[0], 0.43, p[1]);
     stool.castShadow = true;
     stool.receiveShadow = true;
     g.add(stool);
-    var cap = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.05, 0.22, 14), stoneM);
-    cap.position.set(p[0], 1.0, p[1]);
+    var cap = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.0, 0.2, 20), stoneM);
+    cap.position.set(p[0], 0.96, p[1]);
     cap.castShadow = true;
     cap.receiveShadow = true;
     g.add(cap);
   });
-  /* 石灯笼 */
+  /* 踏石小径：自石桌近侧伸向镜头 */
+  [[0.5, 13.75, 0.92], [1.35, 15.6, 0.8], [-0.3, 17.5, 0.86], [0.9, 19.6, 0.74], [2.6, 21.4, 0.64]].forEach(function (p, i) {
+    var st = new THREE.Mesh(new THREE.CylinderGeometry(p[2], p[2] * 1.06, 0.1, 9), stoneM);
+    st.position.set(p[0], 0.05, p[1]);
+    st.rotation.y = i * 0.7;
+    st.castShadow = true;
+    st.receiveShadow = true;
+    g.add(st);
+  });
+  /* 山石点缀 */
+  [[-13.6, 9.2, 1.25], [13.4, -10.2, 1.05], [-11.6, -14.2, 0.9]].forEach(function (r, i) {
+    var rock = new THREE.Mesh(new THREE.IcosahedronGeometry(r[2], 1), stoneM);
+    rock.position.set(r[0], r[2] * 0.38, r[1]);
+    rock.scale.set(1.15, 0.72, 0.95);
+    rock.rotation.set(i * 0.6, i * 1.3, 0.2);
+    rock.castShadow = true;
+    rock.receiveShadow = true;
+    g.add(rock);
+  });
+  /* 石灯笼：基座 / 竿 / 中台 / 火袋 / 笠 / 宝顶 */
   var ln = new THREE.Group();
-  var lb = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 1.1), stoneM);
-  lb.position.y = 0.15;
-  var lp = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.5, 8), stoneM);
-  lp.position.y = 1.05;
-  var lh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.6, 0.85), stoneM);
-  lh.position.y = 2.05;
-  var lr = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.55, 4), stoneM);
-  lr.position.y = 2.6;
-  lr.rotation.y = Math.PI / 4;
-  var glow = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.5),
-    new THREE.MeshBasicMaterial({ color: '#ffce8a' }));
-  glow.position.y = 2.05;
-  [lb, lp, lh, lr].forEach(function (m) { m.castShadow = true; m.receiveShadow = true; });
-  ln.add(lb); ln.add(lp); ln.add(lh); ln.add(glow); ln.add(lr);
+  var lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.72, 0.26, 6), stoneM);
+  lBase.position.y = 0.13;
+  var lPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.32, 10), stoneM);
+  lPillar.position.y = 0.92;
+  var lDeck = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.36, 0.2, 6), stoneM);
+  lDeck.position.y = 1.66;
+  var lBox = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.5, 0.62), stoneM);
+  lBox.position.y = 2.02;
+  var lRoof = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.44, 6), stoneM);
+  lRoof.position.y = 2.48;
+  var lTip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), stoneM);
+  lTip.position.y = 2.78;
+  var glow = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.24, 0.66),
+    new THREE.MeshBasicMaterial({ color: '#ffd08f', toneMapped: false }));
+  glow.position.y = 2.02;
+  [lBase, lPillar, lDeck, lBox, lRoof, lTip].forEach(function (m) { m.castShadow = true; m.receiveShadow = true; });
+  ln.add(lBase); ln.add(lPillar); ln.add(lDeck); ln.add(lBox); ln.add(glow); ln.add(lRoof); ln.add(lTip);
   ln.position.set(-15.5, 0, 14.5); // 置于石桌之外，避免与盘面穿模
   g.add(ln);
   return g;
 }
-/* 竹林：簇状分布，竹节 / 竹环 / 竹叶全部实例化 */
+
+/* ---------- 竹林：簇状分布，竹节 / 竹环 / 竹叶全部实例化 ---------- */
 var BAMBOO = null;
 function bambooAssets() {
   if (BAMBOO) return BAMBOO;
-  var segGeo = new THREE.CylinderGeometry(0.085, 0.105, 1, 7);
-  var ringGeo = new THREE.TorusGeometry(0.1, 0.022, 5, 10);
-  var leafGeo = new THREE.PlaneGeometry(1.7, 1.7);
+  var segGeo = new THREE.CylinderGeometry(0.085, 0.112, 1, 8);
+  var ringGeo = new THREE.TorusGeometry(0.108, 0.022, 5, 12);
+  var leafGeo = new THREE.PlaneGeometry(1.85, 1.85);
   [segGeo, ringGeo, leafGeo].forEach(function (g) { g.userData.shared = true; });
-  var segMat = new THREE.MeshStandardMaterial({ color: '#5f8f46', roughness: 0.6, metalness: 0 });
-  var ringMat = new THREE.MeshStandardMaterial({ color: '#3e6630', roughness: 0.7, metalness: 0 });
+  /* 材质底色留白，竹竿色由实例色逐根变化 */
+  var segMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.52, metalness: 0, envMapIntensity: 0.3 });
+  var ringMat = new THREE.MeshStandardMaterial({ color: '#3a5a30', roughness: 0.62, metalness: 0, envMapIntensity: 0.25 });
   var leafMat = new THREE.MeshStandardMaterial({
-    map: leafTex(), transparent: true, alphaTest: 0.45,
-    side: THREE.DoubleSide, roughness: 0.7, metalness: 0
+    map: leafTex(), transparent: true, alphaTest: 0.42,
+    side: THREE.DoubleSide, roughness: 0.62, metalness: 0, envMapIntensity: 0.25
   });
   [segMat, ringMat, leafMat].forEach(function (m) { m.userData.shared = true; });
   BAMBOO = { SEG_H: 1.05, segGeo: segGeo, ringGeo: ringGeo, leafGeo: leafGeo, segMat: segMat, ringMat: ringMat, leafMat: leafMat };
@@ -1679,27 +2069,30 @@ function bambooAssets() {
 function makeBambooSet(stalks, rnd) {
   var A = bambooAssets();
   var g = new THREE.Group();
+  var LEAVES = 15;
   var segCap = 0, ringCap = 0, leafCap = 0;
   stalks.forEach(function (s) {
     s.segs = Math.ceil(s.h / A.SEG_H);
-    segCap += s.segs; ringCap += s.segs - 1; leafCap += 13;
+    segCap += s.segs; ringCap += s.segs - 1; leafCap += LEAVES;
   });
   var segIM = new THREE.InstancedMesh(A.segGeo, A.segMat, segCap);
   var ringIM = new THREE.InstancedMesh(A.ringGeo, A.ringMat, ringCap);
   var leafIM = new THREE.InstancedMesh(A.leafGeo, A.leafMat, leafCap);
   var dummy = new THREE.Object3D();
-  var col = new THREE.Color();
+  var col = new THREE.Color(), leafCol = new THREE.Color();
+  var stalkPalette = ['#6f9d56', '#5c8a49', '#7fae63', '#4f7f40', '#8ab86c'];
   var si = 0, ri = 0, li = 0;
   stalks.forEach(function (s) {
     var lx = Math.cos(s.leanDir) * s.lean, lz = Math.sin(s.leanDir) * s.lean;
-    var shade = 0.85 + rnd() * 0.3;
+    var shade = 0.82 + rnd() * 0.32;
+    var baseCol = stalkPalette[(rnd() * stalkPalette.length) | 0];
     for (var j = 0; j < s.segs; j++) {
       dummy.position.set(s.x + lx * j * A.SEG_H, (j + 0.5) * A.SEG_H, s.z + lz * j * A.SEG_H);
       dummy.rotation.set(lz * 0.6, 0, -lx * 0.6);
       dummy.scale.set(1, A.SEG_H, 1);
       dummy.updateMatrix();
       segIM.setMatrixAt(si, dummy.matrix);
-      col.set('#5f8f46').multiplyScalar(shade);
+      col.set(baseCol).multiplyScalar(shade);
       segIM.setColorAt(si, col);
       si++;
       if (j > 0) {
@@ -1711,16 +2104,22 @@ function makeBambooSet(stalks, rnd) {
         ri++;
       }
     }
-    for (var lf = 0; lf < 13; lf++) {
-      var high = lf < 9; // 9 片顶部冠叶 + 4 片低处侧叶（收拢在竹竿附近）
+    /* 叶簇：上部冠叶 + 中段侧叶，微微下垂 */
+    for (var lf = 0; lf < LEAVES; lf++) {
+      var high = lf < 11;
+      var ly = high ? (s.h - rnd() * 2.5) : s.h * (0.32 + rnd() * 0.3);
+      var spread = high ? 1.25 : 1.6;
       dummy.position.set(
-        s.x + lx * s.h + (rnd() - 0.5) * (high ? 1.2 : 1.5),
-        high ? s.h - rnd() * 2.2 : s.h * (0.25 + rnd() * 0.32),
-        s.z + lz * s.h + (rnd() - 0.5) * (high ? 1.2 : 1.5));
-      dummy.rotation.set(rnd() * 1.1 - 0.55, rnd() * Math.PI * 2, rnd() * 1.1 - 0.55);
-      dummy.scale.setScalar((high ? 0.9 : 0.7) + rnd() * 0.6);
+        s.x + lx * ly + (rnd() - 0.5) * spread,
+        ly + (rnd() - 0.5) * 0.4,
+        s.z + lz * ly + (rnd() - 0.5) * spread);
+      dummy.rotation.set(-0.65 + rnd() * 0.75, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.9);
+      dummy.scale.setScalar((high ? 0.76 : 0.6) + rnd() * 0.5);
       dummy.updateMatrix();
       leafIM.setMatrixAt(li, dummy.matrix);
+      var b = 0.7 + rnd() * 0.4;
+      leafCol.setRGB(b, b * 0.98 + 0.02, b * 0.94);
+      leafIM.setColorAt(li, leafCol);
       li++;
     }
   });
@@ -1728,6 +2127,7 @@ function makeBambooSet(stalks, rnd) {
   ringIM.instanceMatrix.needsUpdate = true;
   leafIM.instanceMatrix.needsUpdate = true;
   if (segIM.instanceColor) segIM.instanceColor.needsUpdate = true;
+  if (leafIM.instanceColor) leafIM.instanceColor.needsUpdate = true;
   g.add(segIM); g.add(ringIM); g.add(leafIM);
   return g;
 }
@@ -1736,29 +2136,29 @@ function buildBamboo(parent) {
   var seed = 23;
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
   var near = [], far = [];
-  /* 近景竹丛 */
-  for (var c = 0; c < 7; c++) {
-    var ang = (c / 7) * Math.PI * 2 + rnd() * 0.5;
-    var rad = 15.5 + rnd() * 5.5;
+  /* 近景竹丛：沿石桌外围成环，留下近侧踏石小径的缺口 */
+  for (var c = 0; c < 8; c++) {
+    var ang = (c / 8) * Math.PI * 2 + 0.28 + rnd() * 0.3;
+    var rad = 14.4 + rnd() * 4.2;
     var cx = Math.cos(ang) * rad, cz = Math.sin(ang) * rad;
     var n = 4 + ((rnd() * 4) | 0);
     for (var i = 0; i < n; i++) {
       near.push({
-        x: cx + (rnd() - 0.5) * 2.4, z: cz + (rnd() - 0.5) * 2.4,
-        h: 6 + rnd() * 3.5, lean: (rnd() - 0.5) * 0.12, leanDir: rnd() * Math.PI * 2
+        x: cx + (rnd() - 0.5) * 2.2, z: cz + (rnd() - 0.5) * 2.2,
+        h: 6.4 + rnd() * 4.2, lean: (rnd() - 0.5) * 0.12, leanDir: rnd() * Math.PI * 2
       });
     }
   }
   /* 远景竹丛：更高更密，借雾形成层次 */
-  for (var c2 = 0; c2 < 9; c2++) {
-    var ang2 = (c2 / 9) * Math.PI * 2 + 0.32 + rnd() * 0.4;
-    var rad2 = 25 + rnd() * 10;
+  for (var c2 = 0; c2 < 10; c2++) {
+    var ang2 = (c2 / 10) * Math.PI * 2 + 0.32 + rnd() * 0.3;
+    var rad2 = 24 + rnd() * 10;
     var cx2 = Math.cos(ang2) * rad2, cz2 = Math.sin(ang2) * rad2;
     var n2 = 5 + ((rnd() * 5) | 0);
     for (var j2 = 0; j2 < n2; j2++) {
       far.push({
-        x: cx2 + (rnd() - 0.5) * 3.2, z: cz2 + (rnd() - 0.5) * 3.2,
-        h: 9 + rnd() * 4.5, lean: (rnd() - 0.5) * 0.16, leanDir: rnd() * Math.PI * 2
+        x: cx2 + (rnd() - 0.5) * 3.0, z: cz2 + (rnd() - 0.5) * 3.0,
+        h: 9 + rnd() * 4.5, lean: (rnd() - 0.5) * 0.15, leanDir: rnd() * Math.PI * 2
       });
     }
   }
@@ -1770,11 +2170,18 @@ function buildBamboo(parent) {
 }
 
 /* ---------- 相机控制与手势 ---------- */
+var GAME_PITCH = 1.17;   // 对局俯角 ≈ 67°：看得清交叉点，也露出盘厚 / 棋子厚度 / 庭院纵深
+var HOME_PITCH = 1.0;    // 首页俯角 ≈ 57°：环绕镜头更显空间
+var PVP_PITCH = Math.PI / 2 - 0.001; // 双人同机对战：正俯视（双方隔桌对坐，视角不偏袒任何一方）
+function pitchForScreen(name) {
+  if (name !== 'game') return HOME_PITCH;
+  return G.mode === 'pvp' ? PVP_PITCH : GAME_PITCH;
+}
 var CamCtl = {
-  yaw: 0,           // 相对基准的水平偏转（限位 ±35°）
+  yaw: 0,           // 相对基准的水平偏转
   baseYaw: 0,       // 基准朝向（人机执白时整体旋转 π，对局中不再随回合变化）
   zoom: 1,          // 0.6 ~ 2.4
-  pitch: Math.PI / 2,  // 俯角 = 90°（严格正俯视）
+  pitch: HOME_PITCH, // 俯角（自水平面起算）
   dist: 30,
   target: new THREE.Vector3(0, BOARD_TOP, 0),
   update: function () {
@@ -1786,9 +2193,9 @@ var CamCtl = {
       CamCtl.target.y + sp * d,
       CamCtl.target.z + Math.cos(y) * cp * d
     );
-    /* 正俯视时视线与默认 up(0,1,0) 平行会让 lookAt 退化；
-       显式给出屏幕上方朝向（随 yaw 旋转），保证朝向与棋盘方位正确 */
-    SceneRoot.camera.up.set(-Math.sin(y) * sp, cp, -Math.cos(y) * sp);
+    /* 倾斜视角下 up 用世界 Y；正俯视（sp≈1）时 lookAt 退化，给显式屏幕上方朝向兜底 */
+    if (sp > 0.9999) SceneRoot.camera.up.set(-Math.sin(y) * sp, cp, -Math.cos(y) * sp);
+    else SceneRoot.camera.up.set(0, 1, 0);
     SceneRoot.camera.lookAt(CamCtl.target);
   },
   reset: function () {
@@ -1804,30 +2211,74 @@ function fitCamera() {
   var w = window.innerWidth, h = window.innerHeight;
   var cam = SceneRoot.camera;
   cam.aspect = w / h;
+  if (cam.clearViewOffset) cam.clearViewOffset();
+  cam.updateProjectionMatrix();
+
   var N = SceneRoot.N;
-  /* 需完整可见的范围：棋盘面 + 石桌露边 */
-  var face = (N - 1) * CELL + BOARD_MARGIN * 2 + 1.2;
-  var vfov = cam.fov * Math.PI / 180;
-  var halfV = Math.tan(vfov / 2);
-  /* 为顶栏 / 底部操作栏预留空间，避免棋盘压到 UI 之下 */
-  var padTop = 46, padBot = 76;
-  var availRatio = Math.max(0.55, 1 - (padTop + padBot) / h);
-  /* 正俯视：屏幕纵向对应棋盘纵深（受俯角压缩），横向对应棋盘宽度 */
-  var dW = (face / 2) / (halfV * cam.aspect * 0.94);
-  var dH = (face * Math.sin(CamCtl.pitch) / 2) / (halfV * availRatio * 0.94);
-  CamCtl.dist = Math.max(dW, dH);
-  /* 上下留白不等，注视点略向近侧平移使棋盘居中于可用区 */
+  var isGame = G.screen === 'game';
+  /* 需完整可见的范围：棋盘盘面外沿（略留余量） */
+  var face = (N - 1) * CELL + BOARD_MARGIN * 2 + 0.7;
+  var halfFace = face / 2;
+  /* 对局时为顶栏 / 底部 Dock 让位；首页作为背景可铺满 */
+  var padTop = isGame ? 56 : 26;
+  var padBot = isGame ? 100 : 26;
+  var padSide = isGame ? Math.max(12, w * 0.03) : Math.max(16, w * 0.05);
+
+  /* 盘面四角（含棋子高度，斜视时近端不被裁切） */
+  var corners = [];
+  [-1, 1].forEach(function (sx) {
+    [-1, 1].forEach(function (sz) {
+      corners.push(new THREE.Vector3(sx * halfFace, BOARD_TOP, sz * halfFace));
+      corners.push(new THREE.Vector3(sx * halfFace, BOARD_TOP + STONE_H, sz * halfFace));
+    });
+  });
   CamCtl.target.set(0, BOARD_TOP, 0);
-  CamCtl.target.z = ((padBot - padTop) / 2 / h) * (2 * halfV * CamCtl.dist) / Math.sin(CamCtl.pitch);
-  /* 触屏小屏：保证相邻交叉点屏幕间距 ≥ 22px，不足则提示可放大 */
+  var v = new THREE.Vector3();
+  function boundsAt(dist) {
+    CamCtl.dist = dist;
+    CamCtl.update();
+    cam.updateMatrixWorld(true);
+    var b = { minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9 };
+    for (var i = 0; i < corners.length; i++) {
+      v.copy(corners[i]).project(cam);
+      if (v.x < b.minX) b.minX = v.x;
+      if (v.x > b.maxX) b.maxX = v.x;
+      if (v.y < b.minY) b.minY = v.y;
+      if (v.y > b.maxY) b.maxY = v.y;
+    }
+    return b;
+  }
+  var limX = 1 - 2 * padSide / w;
+  var limYBot = -1 + 2 * Math.min(padBot, h * 0.24) / h;
+  var limYTop = 1 - 2 * Math.min(padTop, h * 0.16) / h;
+  var limYH = limYTop - limYBot;
+  /* 二分求「恰好装进可用区」的最近相机距离 */
+  var lo = 4, hi = 360, best = 360, b = null;
+  for (var it = 0; it < 30; it++) {
+    var mid = (lo + hi) / 2;
+    b = boundsAt(mid);
+    if (b.maxX - b.minX <= limX * 2 && b.maxY - b.minY <= limYH) { best = mid; hi = mid; }
+    else lo = mid;
+  }
+  b = boundsAt(best);
+  CamCtl.dist = best;
+  /* 透视下盘面呈梯形，投影中心略偏：用视口偏移把棋盘对齐到可用区正中 */
+  var cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
+  var wantCy = (limYTop + limYBot) / 2;
+  var offX = cx / 2 * w;
+  var offY = (wantCy - cy) / 2 * h;
+  if (cam.setViewOffset && (Math.abs(offX) > 0.5 || Math.abs(offY) > 0.5)) {
+    cam.setViewOffset(w, h, Math.round(offX), Math.round(offY), w, h);
+  }
   cam.updateProjectionMatrix();
   CamCtl.update();
-  if ('ontouchstart' in window && N >= 15) {
-    var pxPerCell = Math.min(w, h) * 0.9 / (face / Math.min(CamCtl.zoom, 1));
-    if (pxPerCell < 22) UI.toast('盘面较小，可双指放大后落子', 2600);
+  /* 触屏小屏：相邻交叉点屏幕间距不足则提示可放大 */
+  var pxPerCell = (b.maxX - b.minX) * w / 2 / (N - 1);
+  if ('ontouchstart' in window && G.screen === 'game' && pxPerCell < 22) {
+    UI.toast('盘面较小，可双指放大后落子', 2600);
   }
 }
-/* 手势：单指旋转（±35°）/ 双指捏合 / 双击复位 / 滚轮缩放；点击分发 */
+/* 手势：双指捏合 / 双击复位 / 滚轮缩放；点击分发 */
 function bindGestures(canvas) {
   var pts = new Map();
   var downPos = null, downTime = 0, moved = false, pinchD0 = 0, zoom0 = 1;
@@ -1887,8 +2338,8 @@ function bindGestures(canvas) {
 /* 画质档预设：渲染倍率 / 阴影 / 场景细节 */
 var QUALITY = {
   low: {
-    key: 'low', label: '低', desc: '省电流畅：渲染倍率 1.25×、硬阴影 1024、关闭远景与接地影、无补光',
-    dpr: 1.25, shadow: 1024, soft: false, lamp: false, fill: 0.18, contact: false, farBamboo: false, vignette: 'q-low'
+    key: 'low', label: '低', desc: '省电流畅：渲染倍率 1.25×、硬阴影 1024、关闭远景与接地影、弱补光',
+    dpr: 1.25, shadow: 1024, soft: false, lamp: false, fill: 0.2, contact: false, farBamboo: false, vignette: 'q-low'
   },
   med: {
     key: 'med', label: '中', desc: '均衡（默认）：渲染倍率 1.6×、软阴影 1024~2048、完整场景与补光',
@@ -1896,7 +2347,7 @@ var QUALITY = {
   },
   high: {
     key: 'high', label: '高', desc: '画质优先：渲染倍率 2×、软阴影 2048、完整场景与更强暗角',
-    dpr: 2, shadow: 2048, soft: true, lamp: true, fill: 0.34, contact: true, farBamboo: true, vignette: 'q-high'
+    dpr: 2, shadow: 2048, soft: true, lamp: true, fill: 0.36, contact: true, farBamboo: true, vignette: 'q-high'
   }
 };
 /* 首次运行时按设备能力挑默认档位 */
@@ -2204,6 +2655,12 @@ function syncScorePanel() {
   list.innerHTML = '';
   var hist = G.game ? G.game.history : [];
   var upto = G.phase === 'replay' && G.replay ? G.replay.idx : hist.length;
+  if (!hist.length) {
+    var em = document.createElement('div');
+    em.className = 'mv-empty';
+    em.textContent = '尚无落子';
+    list.appendChild(em);
+  }
   hist.forEach(function (mv, i) {
     var row = document.createElement('div');
     row.className = 'mv-row' + (i === upto - 1 ? ' cur' : '');
@@ -2219,6 +2676,7 @@ function toggleScorePanel(on) {
   var p = document.getElementById('score-panel');
   var show = on === undefined ? !p.classList.contains('on') : on;
   p.classList.toggle('on', show);
+  document.body.classList.toggle('score-open', show);
   if (show) syncScorePanel();
 }
 
@@ -2349,6 +2807,9 @@ function showScreen(name) {
     document.getElementById('hm-continue').hidden = !loadSave();
     enterHomeScene();
   }
+  /* 俯角随场景切换：对局更接近俯视便于落子，首页更低更显庭院空间 */
+  CamCtl.pitch = pitchForScreen(name);
+  if (SceneRoot.boardGroup) fitCamera();
   syncTopbar();
 }
 
@@ -2955,6 +3416,12 @@ function animate(t) {
     if (_secAcc >= 1) { _secAcc = 0; document.getElementById('tb-time').textContent = fmtTime(G.elapsed); }
   }
   PadNav.poll(t);
+  /* 石灯笼火苗轻颤（微幅呼吸） */
+  var lampL = SceneRoot.lights && SceneRoot.lights.lamp;
+  if (lampL && lampL.visible) {
+    var fk = 0.5 + 0.5 * Math.sin(t * 0.0047) * Math.sin(t * 0.0131 + 1.7);
+    lampL.intensity = (SceneRoot.lights.lampBase || 1.3) * (0.88 + 0.2 * fk);
+  }
   SceneRoot.renderer.render(SceneRoot.scene, SceneRoot.camera);
 }
 
