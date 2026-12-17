@@ -94,26 +94,32 @@
 
 ### 4.1 棋盘
 
-- 棋盘面：Canvas 绘制木纹 + 格线 + 九宫斜线 + 炮/兵位十字标记 + 楚河汉界四字，`MeshStandardMaterial`（roughness 0.55）。
-- 深色木质外框 + 四角装饰柱；棋盘面接收棋子投影。
+- 棋盘面：1280×1419 Canvas 绘制暖蜜色木纹（宽色带 + 波纹年轮 + 细丝 + 颗粒）+ 墨线双框 + 九宫斜线 + 炮/兵位十字标记 + 楷体阴刻「楚河 汉界」，`MeshStandardMaterial`（roughness 0.58），WebGL2 下开启 mipmap + anisotropy 8。
+- 木框：`ExtrudeGeometry` 圆角倒角红木环（深红木纹）+ 顶面黄铜嵌线（`roundRectRingGeo` 环带，`emissive` 提亮）；下方深色木托底座 + 投影。
+- 桌垫：墨绿毛毡圆角桌垫（`#2f443b` + 毛毡颗粒纹理）+ 黄铜细边；再往下是深胡桃木桌面（`tableTex` 平铺）、暖色光池（`AdditiveBlending`）与桌面暗角（`vignetteTex`）。
+- 灯光：暖色半球光 + 主方向光（`(-5.5, 11, 3.5)`，PCFSoft 阴影）+ 冷色补光 + 暖轮廓光；底部 PostFX（ACES 类影调 + 微弱 Bloom + 暗角 + 轻微暖调），阈值 0.9 只让金线与高光泛光。
 
 ### 4.2 棋子
 
-- `LatheGeometry` 车削圆饼鼓形（顶平、侧微弧、底收边），32 枚共用同一剖面。
-- 顶面贴图按「阵营 + 字」缓存：红方 `#b3241c` 底 + 白描边 + 阴刻字；黑方 `#1d1d1d` 底同款。
-- 直径 0.85 格、厚 0.24 格；将/帅使用独立材质实例以支持将军红色脉冲。
+- `LatheGeometry` 车削圆饼鼓形，剖面带「底收边 → 鼓腹 → 圆肩 → 顶部小台阶」，48 段；32 枚共用同一剖面（`userData.shared`）。
+- 顶面贴图（256px，按「阵营 + 字」缓存）：红方胭脂红径向渐变漆面（`#cc5043 → #5b0f0b`），黑方墨漆（`#6d6359 → #110f0d`）；左上柔光 + 弧形高光 + 内阴影 + 金线双圈（0.80 / 0.695 半径）；楷体阴刻字（深色落影 + 高光边 + 描粗主色，红方 `#fbeed6` / 黑方 `#f0dcb2`）。
+- 侧面贴图 256×48 深色漆木环带 + 两道金线；roughness 顶 0.36 / 侧 0.42。
+- 尺寸：半径 0.44 格、高 0.252 格、顶面半径 0.358 格；将/帅使用独立材质实例以支持将军红色脉冲。
+- 被吃子托盘槽位：`(±5.55, -3.6)` 起两列、行距 0.62、缩至 0.82，落在毛毡左右留白上；窄屏（≤900px）不摆 3D 托盘，改用 `#tray-hud` 胶囊（`红取 卒 | 黑取 炮`）。
 
 ### 4.3 界面元素
 
 | 元素 | 说明 |
 |---|---|
-| 选中光晕 | 棋子下方呼吸光环（opacity 0.75±0.25） |
-| 落点标记 | 合法空位金绿圆盘 / 吃子位红色圆盘 |
-| 上一步标记 | 起止两格方框（蓝灰 = 起，金 = 止） |
+| 选中标记 | 金色呼吸环（size 1.36）+ 选中棋子抬升 0.075，呼吸 opacity 0.78±0.22 |
+| 落点标记 | 翠绿发光圆点（`mkDotMarker('mv')`，size 0.82）；吃子位为包住目标棋子的红环（size 1.32，呼吸 opacity 0.74±0.26） |
+| 敌方预览 | 蓝灰小圆点（`mkDotMarker('pv')`，size 0.5） |
+| 上一步标记 | 圆角四角括号：起 = 蓝灰、止 = 金色（size 1.10） |
+| 提示标记 | 翠绿括号 + 淡绿底（size 1.12，呼吸 opacity 0.62±0.38，约 2.6s 自动消失） |
 | 将军脉冲 | 被将军方将/帅红色发光脉冲 + 信息条「将军！」 |
-| 被吃子托盘 | 棋盘左右两侧，陈列双方战利品 |
-| 提示标记 | 绿色方框标出推荐着法起止格（约 2.6s 自动消失） |
+| 被吃子托盘 | 宽屏：毛毡左右两侧 3D 托盘子；窄屏：底部 Dock 上方 `#tray-hud` 胶囊 |
 | 3D 光标 | 手柄 / 键盘导航用的金色方框光标 |
+| 首页 | 宽屏左侧品牌 + 主/次按钮，右侧环绕旋转的 3D 棋盘；窄屏 / 竖屏为「品牌 / 棋盘 / 菜单」三段式 |
 
 ---
 
@@ -133,7 +139,8 @@
 
 ### 5.2 技术要点
 
-- **真 3D**：`PerspectiveCamera` + `HemisphereLight` / `DirectionalLight`（PCFSoft 阴影，低端 1024 / 桌面 2048）+ `MeshStandardMaterial`；`fitCamera()` 按视口宽高比自动调 FOV 与距离，竖屏放大 FOV 让棋盘竖放占满。
+- **真 3D**：`PerspectiveCamera` + `HemisphereLight` / `DirectionalLight`（PCFSoft 阴影，低端 1024 / 桌面 2048）+ `MeshStandardMaterial`；`fitCamera()` 按视口宽高比自动调 FOV 与距离，竖屏放大 FOV 让棋盘竖放占满。相机取景改为「先求机位距离，再沿相机 right/up 轴平移视点（`orbitShift`）」把棋盘中心放到 `camFreeRect` 可用区正中；首页环绕按 8 个方位角取最坏占用，用「等效圆柱」保证旋转全程不越界。
+- **视觉体系「墨漆 · 暖木 · 鎏金」**：深墨底（`#080605`）+ 鎏金强调（`#e6c07a`）+ 米白正文（`#f4ead6`）+ 朱砂 / 翠玉点缀；标题与按钮用衬线（Noto Serif SC / Songti），棋盘文字与品牌副标用楷体（KaiTi / STKaiti）。HUD 为悬浮玻璃胶囊（`backdrop-filter`），底部为 6 键图标 Dock。
 - **规则内核纯逻辑**：数据层 + 规则引擎 + AI 不依赖 DOM / Three.js，Node 可直接提取单测（`tests/chinese_chess_rules.test.js`，17 项断言全绿）。
 - **AI 不卡帧**：搜索内每 512 节点检查时限，迭代加深每层之间让帧，任何单次同步阻塞 ≤110ms；思考延时 260+lv×220+(1~3s 随机) 节奏与项目惯例一致。
 - **纹理与资源管理**：`TEX` Map 缓存（key 带尺寸）、共享棋子几何与材质（`userData.shared` 跳过逐件 dispose）、场景重建 `TEX.clear()` + `disposeMats()`。
@@ -143,17 +150,14 @@
 ### 5.3 构建与测试
 
 ```bash
-# 单文件校验（语法 + 外链负面清单 + 体积）
-node dev/check_single_file.js games/chinese_chess.html
+# 语法校验（Node 逐个 new Function 检查所有 <script> 块）
+node -e 'const fs=require("fs");const h=fs.readFileSync("games/chinese_chess.html","utf8");const re=/<script[^>]*>([\s\S]*?)<\/script>/gi;let m;while((m=re.exec(h))){if(m[1].trim())new Function(m[1]);}console.log("JS syntax OK")'
 
 # 规则内核单测
 node --test tests/chinese_chess_rules.test.js
-
-# 端到端冒烟（需本机 Chrome + playwright-core）
-node dev/smoke_chinese_chess.js
 ```
 
-无构建步骤；浏览器直接打开 `games/chinese_chess.html` 即玩。
+无构建步骤；浏览器直接打开 `games/chinese_chess.html` 即玩。视觉验收用无头 Edge（CDP）在 1440×900 / 1280×800 / 900×700 / 844×390 / 390×844 / 360×740 下截图核对。
 
 ---
 
@@ -162,3 +166,4 @@ node dev/smoke_chinese_chess.js
 | 版本 | 日期 | 内容 |
 |---|---|---|
 | 1.0.0 | 2026-09-14 | 首版发布：完整规则（蹩马腿 / 塞象眼 / 炮架 / 照面 / 将死 / 困毙 / 三次重复与长将 / 60 回合限着）、中文纵线记谱、真 3D 棋盘棋子（LatheGeometry + PCF 阴影 + PBR）、四档 AI（迭代加深 + 置换表 + 静态搜索，异步让帧）、单/双人模式、悔棋 / 提示 / 记谱面板 / 回放、存档续局与 50 条对局记录、WebAudio 合成音效、手柄键盘导航、移动端竖屏适配。 |
+| 1.1.0 | 2026-12-17 | 视觉重做「墨漆 · 暖木 · 鎏金」：样式层整体重写（玻璃胶囊 HUD + 图标 Dock + 玻璃拟态弹窗 + 新首页布局）；首页桌面分栏 / 竖屏三段式；棋盘重做（倒角红木框 + 黄铜嵌线 + 墨绿毛毡垫 + 暗角光池 + 1280 木纹盘面）；车削棋子新剖面 + 漆面金线楷体字；标记重做（金环抬子 / 翠绿落点 / 红环吃子 / 四角括号）；相机可用区居中 + 环绕取景；后处理校准（Bloom 0.13 / 暗角 0.34 / SSAO 分档默认）；窄屏吃子胶囊 `#tray-hud`；横屏矮视口紧凑栏。 |
