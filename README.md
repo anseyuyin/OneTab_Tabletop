@@ -29,7 +29,7 @@
 
 ## 游戏目录 Games
 
-当前收录：**3 款成品** + **1 款设计中**。
+当前收录：**4 款成品**（更多游戏可在游戏菜单中浏览）。
 
 ### 📋 游戏菜单 Game Menu
 
@@ -71,11 +71,18 @@
 - **对局体验**：幽灵子预览与合法提示、最后一手朱红标记、打劫脉冲提示、提子飞子动画、形势判断估算、手数数字片（最近 80 手）、棋谱面板与逐步回放、数子面板实时目数、断点续局、50 条对局记录、手柄键盘导航。
 - **画质三档**：低（渲染倍率 1.25× / 1024 硬阴影 / 精简远景，省电流畅）、中（1.6× / 2048 软阴影，默认均衡）、高（2× / 软阴影 / 完整细节），首次运行按设备自动选档，对局中切换不丢子。
 
-### 🚧 灵石争锋 Spirit Stone Clash（设计中）
+### ✅ 灵石争锋 Spirit Stone Clash
 
-> 设计文档：`docs/spirit_stone_clash/conceptual design.md`
+> `games/spirit_stone_clash.html`（约 1.5 MB，单文件 · 内联 Three.js r149 + 10 张内嵌仙侠立绘）
 
-《荣光宝石商》的修仙主题变体：五行灵石取代宝石、功法 / 法宝 / 道场取代发展卡、渡劫飞升取代声望获胜。目前处于概念设计阶段，尚未实现。
+《荣光宝石商》的修仙主题姊妹作，规则与数值逐条对齐：2~4 人同设备轮流问道，采五行灵石、修 90 张道法卡、结仙缘，道行先达 15 引动飞升天劫。
+
+- **五行灵石**：庚金（菱形）/ 癸水（水滴）/ 甲木（叶）/ 离火（焰）/ 玄土（方印）+ 混沌元石；令牌带汉字、形状、纹样，不必只靠颜色辨识。
+- **90 张道法卡**：凡阶功法 40 / 玄阶法宝 30 / 天阶神通 20（《诛仙剑阵》《太阿神剑》《玄黄息壤》…）；每张含品阶卡框、道行、提供灵脉与费用点。
+- **10 位仙门尊使**：复用母本立绘并新增名号铭牌（丹枫元君、春霆真君、金阙道主…），每位 +3 道行。
+- **完整数字版体验**：四边道席、费用明细预览、盲拓查看、尊使择一、飞升榜结算、封存续局、对局记录、内置五卷规则卷宗、WebAudio 合成音效。
+- **演道傀儡**：四档人机（简单 / 普通 / 困难 / 噩梦），可任意席位混搭真人；可选变体「五行夺灵」默认关闭。
+- **测试**：`node --test tests/spirit_stone_clash_rules.test.js`（数据 / 文档 parity、规则内核、单文件校验）。
 
 ---
 
@@ -90,6 +97,7 @@ games/game_index.html
 
 # 或直接双击任意单文件游戏游玩
 games/glory_&_gems.html
+games/spirit_stone_clash.html
 games/chinese_chess.html
 games/weiqi.html
 ```
@@ -106,6 +114,7 @@ OneTab_Tabletop/
 │   ├── game_index.html         # 游戏菜单（所有游戏的统一入口）
 │   ├── glory_&_gems.html       # 《荣光宝石商》单文件成品
 │   ├── chinese_chess.html      # 《中国象棋 3D》单文件成品
+│   ├── spirit_stone_clash.html  # 《灵石争锋》单文件成品
 │   └── weiqi.html              # 《围棋 3D》单文件成品
 ├── docs/                       # 设计文档
 │   ├── glory_&_gems/           # 《荣光宝石商》概念设计与规则说明
@@ -124,6 +133,7 @@ OneTab_Tabletop/
 │   ├── seat_colors.test.js
 │   ├── ai_difficulty.test.js
 │   ├── chinese_chess_rules.test.js
+│   ├── spirit_stone_clash_rules.test.js
 │   └── weiqi_rules.test.js
 ├── tools/                      # 单文件辅助工具（零依赖）
 │   ├── image-base64-converter.html  # 图片 ⇄ Base64 互转（拖拽批量 / JSON 批量加载）
