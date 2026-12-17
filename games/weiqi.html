@@ -299,6 +299,25 @@ button { font-family: inherit; cursor: pointer; }
 }
 .hm-ver { margin-top: 28px; font-size: 10.5px; letter-spacing: .26em; text-indent: .26em; color: var(--faint); }
 
+/* ===== 首页全屏按钮（仅首页可见；进入 / 退出两态） ===== */
+.hm-fs {
+  position: absolute; top: calc(16px + env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+  z-index: 2; display: inline-flex; align-items: center; gap: 7px;
+  min-height: 44px; padding: 0 16px 0 13px; border-radius: 999px; cursor: pointer;
+  font-size: 13px; letter-spacing: 2px; color: #e9dcc2;
+  background: rgba(18, 15, 11, .58); border: 1px solid rgba(232, 196, 128, .3);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 236, 200, .08) inset;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: border-color .15s ease, color .15s ease, background .15s ease, transform .12s ease;
+}
+.hm-fs svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hm-fs .ic-exit { display: none; }
+.hm-fs.on .ic-enter { display: none; }
+.hm-fs.on .ic-exit { display: block; }
+.hm-fs.on { color: var(--gold-hi); border-color: var(--line-hi); background: rgba(46, 35, 21, .68); }
+.hm-fs:active { transform: scale(.95); }
+@media (hover: hover) { .hm-fs:hover { color: var(--gold-hi); border-color: var(--line-hi); background: rgba(32, 25, 17, .74); } }
+
 /* ===== 弹窗通用 ===== */
 .overlay {
   position: fixed; inset: 0; z-index: 60;
@@ -538,6 +557,11 @@ button { font-family: inherit; cursor: pointer; }
     <button class="btn ghost" id="hm-settings" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M18.2 5.8l-1.8 1.8M7.6 16.4l-1.8 1.8"/></svg><span>设置</span></button>
   </div>
   <div class="hm-ver">OneTab Tabletop · 单文件版</div>
+  <button id="hm-fullscreen" class="hm-fs" type="button" aria-label="进入全屏" aria-pressed="false">
+    <svg class="ic-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <svg class="ic-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    <span>全屏</span>
+  </button>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -3391,6 +3415,7 @@ function showScreen(name) {
   if (name === 'home') {
     document.getElementById('hm-continue').hidden = !loadSave();
     enterHomeScene();
+    syncFullscreenBtn();
   }
   /* 俯角随场景切换：对局更接近俯视便于落子，首页更低更显庭院空间 */
   CamCtl.pitch = pitchForScreen(name);
@@ -4175,6 +4200,69 @@ function dispatchHover(clientX, clientY) {
   showGhost(g.x, g.y, G.game.turn, trial.ok);
 }
 
+/* ---------- 首页全屏（桌面 + 移动端浏览器，全前缀兼容） ---------- */
+function isFullscreenActive() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+            document.mozFullScreenElement || document.msFullscreenElement);
+}
+function isStandaloneDisplay() {
+  try {
+    return !!(window.navigator.standalone ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+  } catch (e) { return false; }
+}
+function fsUnavailable() {
+  if (isStandaloneDisplay()) { UI.toast('当前已是全屏显示'); return; }
+  var ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    UI.toast('iOS 浏览器不支持网页全屏 · 点「分享 → 添加到主屏幕」后打开即可全屏', 4200);
+  } else if (/MicroMessenger|QQ\//i.test(ua)) {
+    UI.toast('当前浏览器限制了网页全屏 · 可点右上角「···」在浏览器中打开', 3800);
+  } else {
+    UI.toast('当前浏览器不支持网页全屏 · 可尝试添加到主屏幕后打开', 3400);
+  }
+}
+function requestAppFullscreen() {
+  var el = document.documentElement;
+  var fn = el.requestFullscreen || el.webkitRequestFullscreen ||
+           el.mozRequestFullScreen || el.msRequestFullscreen;
+  if (!fn) { fsUnavailable(); return; }
+  try {
+    var p = fn.call(el);
+    if (p && typeof p.catch === 'function') p.catch(function () { fsUnavailable(); });
+  } catch (e) { fsUnavailable(); }
+}
+function exitAppFullscreen() {
+  var fn = document.exitFullscreen || document.webkitExitFullscreen ||
+           document.mozCancelFullScreen || document.msExitFullscreen;
+  if (!fn) return;
+  try {
+    var p = fn.call(document);
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+  } catch (e) { /* 静默 */ }
+}
+function toggleAppFullscreen() {
+  if (isFullscreenActive()) { exitAppFullscreen(); return; }
+  if (isStandaloneDisplay()) { UI.toast('当前已是全屏显示'); return; }
+  requestAppFullscreen();
+}
+function syncFullscreenBtn() {
+  var b = document.getElementById('hm-fullscreen');
+  if (!b) return;
+  var on = isFullscreenActive();
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', on ? '退出全屏' : '进入全屏');
+  b.querySelector('span').textContent = on ? '退出全屏' : '全屏';
+}
+function initFullscreenEvents() {
+  ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange']
+    .forEach(function (n) { document.addEventListener(n, syncFullscreenBtn, false); });
+  ['fullscreenerror', 'webkitfullscreenerror']
+    .forEach(function (n) { document.addEventListener(n, fsUnavailable, false); });
+  syncFullscreenBtn();
+}
+
 /* ---------- 按钮接线 ---------- */
 function wireButtons() {
   function on(id, fn) { document.getElementById(id).addEventListener('click', function () { unlockAudio(); playSfx('tap'); fn(); }); }
@@ -4189,6 +4277,7 @@ function wireButtons() {
   on('hm-help', openHelpModal);
   on('hm-records', openRecordsModal);
   on('hm-settings', openSettingsModal);
+  on('hm-fullscreen', toggleAppFullscreen);
   /* 操作栏 */
   on('bb-undo', doUndo);
   on('bb-pass', doPass);
@@ -4291,6 +4380,7 @@ function initApp() {
   rebuildBoardScene(19);
   bindGestures(SceneRoot.renderer.domElement);
   wireButtons();
+  initFullscreenEvents();
   bindResize();
   onResize();
   applyQuality(G.settings.quality);

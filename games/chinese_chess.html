@@ -378,6 +378,28 @@ button { font-family: inherit; cursor: pointer; background: none; border: none; 
 @media (hover: hover) { .hm-links button:hover { color: var(--gold-hi); border-color: var(--line-mid); background: rgba(32,24,16,.72); } }
 .hm-ver { position: absolute; right: clamp(22px, 4.6vw, 68px); bottom: calc(14px + env(safe-area-inset-bottom)); font-size: 10px; color: rgba(244,234,214,.3); letter-spacing: 1.5px; }
 
+/* ===== 首页全屏按钮（仅首页可见；进入 / 退出两态） ===== */
+.hm-fs {
+  position: absolute; top: calc(18px + env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right));
+  z-index: 2; display: inline-flex; align-items: center; gap: 7px;
+  min-height: 44px; padding: 0 16px 0 13px; border-radius: 999px; cursor: pointer;
+  font-size: 13px; letter-spacing: 2px; color: #e9dcc2;
+  background: rgba(18, 15, 11, .58); border: 1px solid rgba(232, 196, 128, .3);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 236, 200, .08) inset;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: border-color .15s ease, color .15s ease, background .15s ease, transform .12s ease;
+}
+.hm-fs svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hm-fs .ic-exit { display: none; }
+.hm-fs.on .ic-enter { display: none; }
+.hm-fs.on .ic-exit { display: block; }
+.hm-fs.on { color: var(--gold-hi); border-color: var(--line-hi); background: rgba(46, 35, 21, .68); }
+.hm-fs:active { transform: scale(.95); }
+@media (hover: hover) { .hm-fs:hover { color: var(--gold-hi); border-color: var(--line-hi); background: rgba(32, 25, 17, .74); } }
+@media (max-width: 600px) {
+  .hm-fs { top: calc(12px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); min-height: 42px; padding: 0 13px 0 10px; font-size: 12px; }
+}
+
 /* ===== 结算 ===== */
 .end-wrap { text-align: center; padding: 6px 0 2px; }
 .end-crest {
@@ -573,6 +595,11 @@ button { font-family: inherit; cursor: pointer; background: none; border: none; 
     </div>
   </div>
   <div class="hm-ver">OneTab Tabletop · 单文件版</div>
+  <button id="hm-fullscreen" class="hm-fs" type="button" aria-label="进入全屏" aria-pressed="false">
+    <svg class="ic-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <svg class="ic-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    <span>全屏</span>
+  </button>
 </div>
 
 <div id="toast"></div>
@@ -1722,7 +1749,8 @@ function initRenderer() {
   setDPR(Math.min(window.devicePixelRatio || 1, 2));
   SceneRoot.scene = new THREE.Scene();
   SceneRoot.scene.background = new THREE.Color(0x080605);
-  SceneRoot.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  // 近裁剪面由 0.1 提到 0.5：机位距棋盘约 12~24，余量充足，深度缓冲精度提升 5 倍，抑制远景共面闪烁
+  SceneRoot.camera = new THREE.PerspectiveCamera(45, 1, 0.5, 100);
   SceneRoot.target = new THREE.Vector3(0, 0, 0.55);   // 视点初值，实际位置由 fitCamera 按可用区域自动求解
 
   // 光照：暖色主光（左上投影）+ 半球环境 + 冷色轮廓补光（右后）+ 暖色回弹（右前）
@@ -2236,16 +2264,23 @@ function buildBoard() {
   table.receiveShadow = true;
   g.add(table);
   // 桌面暗角（只压暗桌面，位于桌垫之下；平面铺大避免看到矩形边缘）
+  // polygonOffset：与桌面仅相差 0.0006，靠深度偏移而非贴近距避免远端 z-fighting 条带 / 闪烁
   var vig = new THREE.Mesh(
     new THREE.PlaneGeometry(92, 92),
-    new THREE.MeshBasicMaterial({ map: vignetteTex(), transparent: true, depthWrite: false })
+    new THREE.MeshBasicMaterial({
+      map: vignetteTex(), transparent: true, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
+    })
   );
   vig.rotation.x = -Math.PI / 2; vig.position.y = -0.3394; vig.renderOrder = 1;
   g.add(vig);
   // 暖色光池（加法混合，棋盘周围透出暖光）
   var pool = new THREE.Mesh(
     new THREE.PlaneGeometry(36, 36),
-    new THREE.MeshBasicMaterial({ map: lightPoolTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+    new THREE.MeshBasicMaterial({
+      map: lightPoolTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5
+    })
   );
   pool.rotation.x = -Math.PI / 2; pool.position.y = -0.3388; pool.renderOrder = 2;
   g.add(pool);
@@ -2260,7 +2295,10 @@ function buildBoard() {
   var brassMat = new THREE.MeshStandardMaterial({
     color: 0xd2a862, roughness: 0.34, metalness: 0.3, emissive: 0x2c1d08, emissiveIntensity: 0.55
   });
-  var matEdge = new THREE.Mesh(roundRectRingGeo(6.58, 5.90, 0.46, 6.55, 5.87, 0.44), brassMat);
+  // 桌垫黄铜细边：与桌垫仅差 0.0008，单独用深度偏移避免远端 z-fighting
+  var edgeMat = brassMat.clone();
+  edgeMat.polygonOffset = true; edgeMat.polygonOffsetFactor = -2; edgeMat.polygonOffsetUnits = -2;
+  var matEdge = new THREE.Mesh(roundRectRingGeo(6.58, 5.90, 0.46, 6.55, 5.87, 0.44), edgeMat);
   matEdge.rotation.x = -Math.PI / 2; matEdge.position.y = -0.3342;
   g.add(matEdge);
 
@@ -2718,6 +2756,7 @@ function showScreen(name) {
     document.getElementById('tray-hud').classList.remove('on');
     UI.setThinking(false);
   }
+  if (name === 'home') syncFullscreenBtn();
 }
 
 /* ---------- 加载页 ---------- */
@@ -4300,6 +4339,69 @@ function animate(t) {
   }
 }
 
+/* ---------- 首页全屏（桌面 + 移动端浏览器，全前缀兼容） ---------- */
+function isFullscreenActive() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+            document.mozFullScreenElement || document.msFullscreenElement);
+}
+function isStandaloneDisplay() {
+  try {
+    return !!(window.navigator.standalone ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+  } catch (e) { return false; }
+}
+function fsUnavailable() {
+  if (isStandaloneDisplay()) { UI.toast('当前已是全屏显示'); return; }
+  var ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    UI.toast('iOS 浏览器不支持网页全屏 · 点「分享 → 添加到主屏幕」后打开即可全屏', 4200);
+  } else if (/MicroMessenger|QQ\//i.test(ua)) {
+    UI.toast('当前浏览器限制了网页全屏 · 可点右上角「···」在浏览器中打开', 3800);
+  } else {
+    UI.toast('当前浏览器不支持网页全屏 · 可尝试添加到主屏幕后打开', 3400);
+  }
+}
+function requestAppFullscreen() {
+  var el = document.documentElement;
+  var fn = el.requestFullscreen || el.webkitRequestFullscreen ||
+           el.mozRequestFullScreen || el.msRequestFullscreen;
+  if (!fn) { fsUnavailable(); return; }
+  try {
+    var p = fn.call(el);
+    if (p && typeof p.catch === 'function') p.catch(function () { fsUnavailable(); });
+  } catch (e) { fsUnavailable(); }
+}
+function exitAppFullscreen() {
+  var fn = document.exitFullscreen || document.webkitExitFullscreen ||
+           document.mozCancelFullScreen || document.msExitFullscreen;
+  if (!fn) return;
+  try {
+    var p = fn.call(document);
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+  } catch (e) { /* 静默 */ }
+}
+function toggleAppFullscreen() {
+  if (isFullscreenActive()) { exitAppFullscreen(); return; }
+  if (isStandaloneDisplay()) { UI.toast('当前已是全屏显示'); return; }
+  requestAppFullscreen();
+}
+function syncFullscreenBtn() {
+  var b = document.getElementById('hm-fullscreen');
+  if (!b) return;
+  var on = isFullscreenActive();
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', on ? '退出全屏' : '进入全屏');
+  b.querySelector('span').textContent = on ? '退出全屏' : '全屏';
+}
+function initFullscreenEvents() {
+  ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange']
+    .forEach(function (n) { document.addEventListener(n, syncFullscreenBtn, false); });
+  ['fullscreenerror', 'webkitfullscreenerror']
+    .forEach(function (n) { document.addEventListener(n, fsUnavailable, false); });
+  syncFullscreenBtn();
+}
+
 function wireButtons() {
   function on(id, fn) { document.getElementById(id).addEventListener('click', function () { unlockAudio(); fn(); }); }
   on('hm-ai', function () { playSfx('tap'); AISetupModal.open(); });
@@ -4308,6 +4410,7 @@ function wireButtons() {
   on('hm-help', function () { playSfx('tap'); HelpModal.open(); });
   on('hm-records', function () { playSfx('tap'); RecordModal.open(); });
   on('hm-quality', function () { playSfx('tap'); QualityModal.open(); });
+  on('hm-fullscreen', function () { playSfx('tap'); toggleAppFullscreen(); });
   on('bb-undo', function () { GameScreen.undo(); });
   on('bb-hint', function () { GameScreen.hint(); });
   on('bb-resign', function () { GameScreen.resign(); });
@@ -4350,6 +4453,7 @@ function initApp() {
   document.addEventListener('keydown', function (e) { PadNav.onKey(e); });
 
   wireButtons();
+  initFullscreenEvents();
   Loading.set(0.7);
 
   // 尺寸变化：200ms 防抖；系统旋转多等 250ms
