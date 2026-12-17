@@ -41,36 +41,39 @@
     position: fixed; inset: 0; z-index: 999;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     background:
-      radial-gradient(1100px 620px at 50% -12%, rgba(63,127,212,0.20), transparent 62%),
+      radial-gradient(900px 520px at 50% 18%, rgba(245,205,110,0.14), transparent 62%),
+      radial-gradient(1100px 620px at 50% -12%, rgba(63,127,212,0.22), transparent 62%),
       radial-gradient(820px 460px at 88% 112%, rgba(240,201,60,0.10), transparent 60%),
       radial-gradient(760px 480px at 8% 108%, rgba(70,96,150,0.28), transparent 62%),
-      #0c111e;
+      #0a0f1c;
     color: #f5d76e;
     font-size: 18px; letter-spacing: 3px;
     transition: opacity .55s ease;
   }
   #loading .gem {
-    font-size: 46px; margin-bottom: 16px;
-    filter: drop-shadow(0 0 20px rgba(245,215,110,0.55));
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 18px rgba(245,205,110,0.55)) drop-shadow(0 6px 10px rgba(0,0,0,0.45));
     animation: gemFloat 2.4s ease-in-out infinite;
   }
+  #loading .gem svg { display: block; }
   #loading .l-title {
-    font-size: 24px; letter-spacing: 10px; color: #f2d989;
-    text-shadow: 0 0 24px rgba(245,215,110,0.35);
+    font-size: 26px; font-weight: bold; letter-spacing: 10px; color: #f6dd95;
+    text-shadow: 0 0 24px rgba(245,205,110,0.4), 0 2px 4px rgba(0,0,0,0.5);
     animation: fadeInDown 1s ease both;
   }
   #loading .sub {
-    color: rgba(255,255,255,.42); font-size: 12px; letter-spacing: 6px;
+    color: rgba(255,255,255,.46); font-size: 12px; letter-spacing: 6px;
     margin-top: 12px; animation: fadeIn 1.2s .25s ease both;
   }
   #loading .l-bar {
-    width: 180px; height: 2px; margin-top: 28px; border-radius: 2px;
+    width: 190px; height: 2px; margin-top: 30px; border-radius: 2px;
     background: rgba(255,255,255,0.10); overflow: hidden;
     animation: fadeIn 1s .4s ease both;
   }
   #loading .l-bar-fill {
     width: 38%; height: 100%; border-radius: 2px;
-    background: linear-gradient(90deg, rgba(240,201,60,0.2), #f5d76e, rgba(240,201,60,0.2));
+    background: linear-gradient(90deg, rgba(240,201,60,0.1), #ffe39a, rgba(240,201,60,0.1));
+    box-shadow: 0 0 10px rgba(245,205,110,0.7);
     animation: barSlide 1.4s ease-in-out infinite;
   }
   @keyframes gemFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.06); } }
@@ -82,117 +85,143 @@
   #help-overlay, #record-overlay, #ai-overlay {
     position: fixed; inset: 0; z-index: 9999;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(5,8,14,0.72);
+    background: rgba(4,8,16,0.78);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
   }
   #help-panel, #record-panel, #ai-panel {
     display: flex; flex-direction: column;
     width: 660px; max-width: 94vw;
     max-height: 82vh; max-height: 82dvh;
-    background: #1d2637; border: 2px solid #3d4f75; border-radius: 14px;
-    color: #dfe8f8; box-shadow: 0 12px 44px rgba(0,0,0,.55);
+    background: linear-gradient(180deg, #1f2e50 0%, #152240 42%, #0d1628 100%);
+    border: 1px solid rgba(246,216,120,0.45);
+    border-radius: 18px;
+    color: #dfe8f8;
+    box-shadow: 0 20px 64px rgba(0,0,0,.68), inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(0,0,0,.4);
     overflow: hidden;
   }
   #ai-panel { width: 520px; max-width: 94vw; }
   #help-head, #record-head, #ai-head {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px 10px; border-bottom: 1px solid rgba(61,79,117,.6);
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid rgba(246,216,120,0.18);
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0));
     flex-shrink: 0;
   }
-  #help-head .t, #record-head .t, #ai-head .t { font-size: 17px; font-weight: bold; color: #f5d76e; letter-spacing: 3px; }
+  #help-head .t, #record-head .t, #ai-head .t { font-size: 18px; font-weight: bold; color: #f8df8e; letter-spacing: 4px; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
   #help-close, #record-close, #ai-close {
     width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-    background: #2c3a56; border: 1.5px solid #3d4f75; color: #cfd8e8;
-    font-size: 14px; line-height: 1; padding: 0; flex-shrink: 0;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(246,216,120,0.38); color: #f0d998;
+    font-size: 13px; line-height: 1; padding: 0; flex-shrink: 0;
+    transition: background .15s ease, border-color .15s ease;
   }
-  #help-close:active, #record-close:active, #ai-close:active { background: #3a465e; }
+  #help-close:hover, #record-close:hover, #ai-close:hover { background: rgba(246,216,120,0.16); border-color: rgba(246,216,120,0.7); }
+  #help-close:active, #record-close:active, #ai-close:active { background: rgba(246,216,120,0.28); }
   #help-scroll, #record-scroll, #ai-body {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: 14px 16px 18px; touch-action: pan-y;
+    padding: 16px 18px 20px; touch-action: pan-y;
     overscroll-behavior: contain;
   }
-  #help-scroll::-webkit-scrollbar, #record-scroll::-webkit-scrollbar { width: 8px; }
-  #help-scroll::-webkit-scrollbar-thumb, #record-scroll::-webkit-scrollbar-thumb { background: #3d4f75; border-radius: 4px; }
-  #help-scroll::-webkit-scrollbar-track, #record-scroll::-webkit-scrollbar-track { background: transparent; }
+  #help-scroll::-webkit-scrollbar, #record-scroll::-webkit-scrollbar, #ai-body::-webkit-scrollbar { width: 8px; }
+  #help-scroll::-webkit-scrollbar-thumb, #record-scroll::-webkit-scrollbar-thumb, #ai-body::-webkit-scrollbar-thumb { background: rgba(246,216,120,0.35); border-radius: 4px; }
+  #help-scroll::-webkit-scrollbar-track, #record-scroll::-webkit-scrollbar-track, #ai-body::-webkit-scrollbar-track { background: transparent; }
   /* ===== 人机对战设置弹窗：人数选择 + 方位操作员配置 ===== */
-  .ai-sec { margin-bottom: 14px; }
+  .ai-sec { margin-bottom: 16px; }
   .ai-sec h3 {
-    margin: 0 0 10px; font-size: 14px; color: #f5d76e; font-weight: bold;
-    border-left: 3px solid #3f7fd4; padding-left: 8px;
+    margin: 0 0 10px; font-size: 14px; color: #f8df8e; font-weight: bold;
+    border-left: 3px solid #e8bd55; padding-left: 9px; letter-spacing: 1px;
   }
   .ai-num-row { display: flex; gap: 10px; justify-content: center; }
   .ai-num-btn {
-    flex: 1; max-width: 110px; padding: 10px 0; border-radius: 10px; cursor: pointer;
-    background: #2c3a56; border: 1.5px solid #3d4f75; color: #dfe8f8;
+    flex: 1; max-width: 112px; padding: 11px 0; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(180deg, #26385e, #13203a);
+    border: 1px solid rgba(160,186,230,0.28); color: #dfe9fb;
     font-size: 14px; font-weight: bold; letter-spacing: 2px; font-family: inherit;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 6px rgba(0,0,0,0.3);
+    transition: filter .15s ease, border-color .15s ease;
   }
-  .ai-num-btn.sel { background: #1f4e8a; border-color: #3aa0ff; color: #fff; box-shadow: 0 0 12px rgba(58,160,255,0.4); }
+  .ai-num-btn.sel {
+    background: linear-gradient(180deg, #3a7be0, #1c4692);
+    border-color: #7cbcff; color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 0 16px rgba(80,160,255,0.5);
+  }
   .ai-dir-grid {
     position: relative; width: 300px; max-width: 100%; height: 220px; margin: 0 auto;
-    background: #182238; border: 1px solid #31405f; border-radius: 12px;
+    background: rgba(8,14,26,0.6);
+    border: 1px solid rgba(246,216,120,0.2); border-radius: 14px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.4);
   }
   .ai-dir-btn {
-    position: absolute; width: 118px; padding: 10px 0; border-radius: 10px; cursor: pointer;
-    background: #2c3a56; border: 1.5px solid #3d4f75; color: #dfe8f8;
+    position: absolute; width: 118px; padding: 10px 0; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(180deg, #26385e, #13203a);
+    border: 1px solid rgba(160,186,230,0.28); color: #dfe9fb;
     font-size: 13px; font-weight: bold; letter-spacing: 1px; text-align: center; font-family: inherit;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 6px rgba(0,0,0,0.3);
+    transition: filter .15s ease;
   }
-  .ai-dir-btn .d { display: block; font-size: 12px; letter-spacing: 2px; margin-bottom: 3px; color: #9fb2cc; }
+  .ai-dir-btn .d { display: block; font-size: 12px; letter-spacing: 2px; margin-bottom: 3px; color: #a9bcd8; }
   .ai-dir-btn .d .seat-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; box-shadow: 0 0 0 2px rgba(255,255,255,0.35); }
-  .ai-dir-btn.simple { background: #1e6f4c; border-color: #35c98a; color: #eafff4; box-shadow: 0 0 10px rgba(53,201,138,0.35); }
+  .ai-dir-btn.simple { background: linear-gradient(180deg, #1f7553, #0d3d2b); border-color: #35c98a; color: #eafff4; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 12px rgba(53,201,138,0.3); }
   .ai-dir-btn.simple .d { color: #b9f0d8; }
-  .ai-dir-btn.normal { background: #8a6d1d; border-color: #e0b33c; color: #fff6dd; box-shadow: 0 0 10px rgba(224,179,60,0.35); }
+  .ai-dir-btn.normal { background: linear-gradient(180deg, #7a5d16, #3d2c06); border-color: #e0b33c; color: #fff6dd; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 12px rgba(224,179,60,0.3); }
   .ai-dir-btn.normal .d { color: #f3dd9a; }
-  .ai-dir-btn.hard { background: #7a3140; border-color: #e0566e; color: #ffeef1; box-shadow: 0 0 10px rgba(224,86,110,0.35); }
+  .ai-dir-btn.hard { background: linear-gradient(180deg, #73293a, #3b1420); border-color: #e0566e; color: #ffeef1; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 12px rgba(224,86,110,0.3); }
   .ai-dir-btn.hard .d { color: #f6b7c2; }
-.ai-dir-btn.hell { background: #3a1d3f; border-color: #b26ae0; color: #f6eaff; box-shadow: 0 0 12px rgba(178,106,224,0.5); }
-.ai-dir-btn.hell .d { color: #d9b3f0; }
+  .ai-dir-btn.hell { background: linear-gradient(180deg, #44205a, #1f0e2e); border-color: #b26ae0; color: #f6eaff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px rgba(178,106,224,0.45); }
+  .ai-dir-btn.hell .d { color: #d9b3f0; }
   .ai-dir-btn.disabled { opacity: 0.3; cursor: not-allowed; filter: grayscale(0.6); }
   .ai-dir-btn:active:not(.disabled) { filter: brightness(1.25); }
-  #ai-foot { flex-shrink: 0; padding: 12px 16px 16px; text-align: center; border-top: 1px solid rgba(61,79,117,.6); }
+  #ai-foot { flex-shrink: 0; padding: 12px 16px 18px; text-align: center; border-top: 1px solid rgba(246,216,120,0.18); }
   #ai-start {
-    padding: 10px 44px; border-radius: 20px; border: none; cursor: pointer;
-    background: linear-gradient(180deg, #5f9ef0, #2a56a8);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 10px rgba(0,0,0,0.35);
-    color: #fff; font-size: 15px; letter-spacing: 6px; font-family: inherit;
+    padding: 11px 46px; border-radius: 22px; cursor: pointer;
+    border: 1px solid rgba(92,56,8,0.85);
+    background: linear-gradient(180deg, #ffe390, #c98a1e);
+    box-shadow: inset 0 1px 0 rgba(255,250,230,0.6), 0 4px 16px rgba(0,0,0,0.45), 0 0 18px rgba(245,205,110,0.25);
+    color: #3b2406; font-size: 15px; font-weight: bold; letter-spacing: 6px; font-family: inherit;
   }
-  #ai-start:active { filter: brightness(1.2); }
+  #ai-start:active { filter: brightness(1.1); }
   .help-sec { margin-bottom: 18px; }
   .help-sec h3 {
-    margin: 0 0 10px; font-size: 15px; color: #f5d76e; font-weight: bold;
-    border-left: 3px solid #3f7fd4; padding-left: 8px;
+    margin: 0 0 10px; font-size: 15px; color: #f8df8e; font-weight: bold; letter-spacing: 1px;
+    border-left: 3px solid #e8bd55; padding-left: 9px;
   }
   .help-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
   .help-step {
     flex: 1 1 130px; min-width: 130px; box-sizing: border-box;
-    background: #26324a; border: 1px solid #3d4f75; border-radius: 10px;
-    padding: 9px 11px;
+    background: linear-gradient(180deg, #223458, #131f38);
+    border: 1px solid rgba(246,216,120,0.18); border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    padding: 10px 12px;
   }
-  .help-step .n { font-size: 11px; color: #7fa5e0; font-weight: bold; letter-spacing: 1px; }
-  .help-step .s { font-size: 13.5px; font-weight: bold; color: #eaf1ff; margin: 2px 0 4px; }
-  .help-step .d { font-size: 12px; color: rgba(223,232,248,.78); line-height: 1.55; }
-  .help-arrow { align-self: center; color: #f5d76e; font-size: 16px; flex-shrink: 0; }
+  .help-step .n { font-size: 11px; color: #e8bd55; font-weight: bold; letter-spacing: 1px; }
+  .help-step .s { font-size: 13.5px; font-weight: bold; color: #f2f6ff; margin: 2px 0 4px; }
+  .help-step .d { font-size: 12px; color: rgba(214,226,246,.8); line-height: 1.55; }
+  .help-arrow { align-self: center; color: #f0cc6a; font-size: 16px; flex-shrink: 0; }
   .help-item {
     display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
-    background: #26324a; border: 1px solid #3d4f75; border-radius: 10px;
+    background: linear-gradient(180deg, #223458, #131f38);
+    border: 1px solid rgba(246,216,120,0.16); border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
     padding: 10px 12px; margin-bottom: 8px;
   }
   .help-item .pic { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-  .help-item .pic canvas { display: block; max-width: 100%; height: auto; border-radius: 6px; }
-  .help-item .tx { flex: 1 1 200px; min-width: 200px; font-size: 12.5px; color: rgba(223,232,248,.86); line-height: 1.65; }
-  .help-item .tx b { color: #f5d76e; font-weight: bold; }
-  .help-rules { font-size: 13px; color: rgba(223,232,248,.88); line-height: 1.7; }
+  .help-item .pic canvas { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+  .help-item .tx { flex: 1 1 200px; min-width: 200px; font-size: 12.5px; color: rgba(214,226,246,.88); line-height: 1.65; }
+  .help-item .tx b { color: #f8df8e; font-weight: bold; }
+  .help-rules { font-size: 13px; color: rgba(214,226,246,.9); line-height: 1.7; }
   .help-rules p { margin: 0 0 6px; }
   .help-rules ul { margin: 2px 0 0; padding-left: 18px; }
   .help-rules li { margin-bottom: 5px; }
-  .help-rules b { color: #f5d76e; }
-  #help-foot, #record-foot { flex-shrink: 0; padding: 12px 16px 16px; text-align: center; border-top: 1px solid rgba(61,79,117,.6); }
+  .help-rules b { color: #f8df8e; }
+  #help-foot, #record-foot { flex-shrink: 0; padding: 12px 16px 18px; text-align: center; border-top: 1px solid rgba(246,216,120,0.18); }
   #help-gotit, #record-gotit {
-    padding: 9px 36px; border-radius: 20px; border: none; cursor: pointer;
-    background: linear-gradient(180deg, #5f9ef0, #2a56a8);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 10px rgba(0,0,0,0.35);
-    color: #fff; font-size: 14px; letter-spacing: 4px;
+    padding: 10px 40px; border-radius: 22px; cursor: pointer;
+    border: 1px solid rgba(92,56,8,0.85);
+    background: linear-gradient(180deg, #ffe390, #c98a1e);
+    box-shadow: inset 0 1px 0 rgba(255,250,230,0.6), 0 4px 16px rgba(0,0,0,0.45), 0 0 18px rgba(245,205,110,0.25);
+    color: #3b2406; font-size: 14px; font-weight: bold; letter-spacing: 5px; font-family: inherit;
   }
-  #help-gotit:active, #record-gotit:active { background: linear-gradient(180deg, #2c5588, #1d3a66); }
+  #help-gotit:active, #record-gotit:active { filter: brightness(0.92); }
 
   /* ===== 对局记录弹窗：记录列表样式 ===== */
   #record-panel {
@@ -201,43 +230,49 @@
   #record-scroll {
     overflow-y: auto;                      /* 记录多时出现纵向滑动条 */
     scrollbar-width: thin;
-    scrollbar-color: #5a6f96 rgba(255,255,255,0.05);
+    scrollbar-color: rgba(246,216,120,0.4) rgba(255,255,255,0.04);
   }
   #record-scroll::-webkit-scrollbar { width: 10px; }
-  #record-scroll::-webkit-scrollbar-thumb { background: #5a6f96; border-radius: 5px; border: 2px solid #1d2637; }
-  #record-scroll::-webkit-scrollbar-thumb:hover { background: #6b82a8; }
+  #record-scroll::-webkit-scrollbar-thumb { background: rgba(246,216,120,0.35); border-radius: 5px; border: 2px solid #141f38; }
+  #record-scroll::-webkit-scrollbar-thumb:hover { background: rgba(246,216,120,0.55); }
   #record-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); }
   #record-clear {
-    padding: 8px 20px; border-radius: 18px; cursor: pointer;
-    border: 1.5px solid #8a4a4a;
-    background: linear-gradient(180deg, #5a3030, #3a1f22); color: #f2b8b8;
+    padding: 9px 22px; border-radius: 20px; cursor: pointer;
+    border: 1px solid rgba(224,86,110,0.6);
+    background: linear-gradient(180deg, #5e2a36, #38161f); color: #ffc9d2;
     font-size: 13px; letter-spacing: 2px; margin-right: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
   }
-  #record-clear:active { background: linear-gradient(180deg, #462626, #2c1818); }
-  .rec-empty { text-align: center; color: rgba(223,232,248,.6); font-size: 14px; padding: 30px 0; letter-spacing: 2px; }
+  #record-clear:active { filter: brightness(1.2); }
+  .rec-empty { text-align: center; color: rgba(200,216,240,.62); font-size: 14px; padding: 32px 0; letter-spacing: 2px; }
   .rec-card {
-    background: #26324a; border: 1px solid #3d4f75; border-radius: 10px;
-    padding: 10px 12px; margin-bottom: 10px;
+    background: linear-gradient(180deg, #223458, #131f38);
+    border: 1px solid rgba(246,216,120,0.16); border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
+    padding: 11px 13px; margin-bottom: 10px;
   }
   .rec-head {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 12px;
-    font-size: 12px; color: rgba(223,232,248,.75); margin-bottom: 8px;
-    border-bottom: 1px dashed rgba(61,79,117,.6); padding-bottom: 6px;
+    font-size: 12px; color: rgba(196,212,238,.78); margin-bottom: 8px;
+    border-bottom: 1px dashed rgba(246,216,120,0.22); padding-bottom: 6px;
   }
   .rec-row {
     display: flex; align-items: center; gap: 10px;
-    padding: 5px 8px; border-radius: 7px; font-size: 13px; color: #dfe8f8;
+    padding: 5px 8px; border-radius: 8px; font-size: 13px; color: #e2eafa;
   }
-  .rec-row.rec-win { background: rgba(245,215,110,0.16); border: 1px solid rgba(245,215,110,0.5); color: #f5d76e; font-weight: bold; }
+  .rec-row.rec-win {
+    background: linear-gradient(90deg, rgba(245,205,100,0.24), rgba(245,205,100,0.1));
+    border: 1px solid rgba(246,216,120,0.55); color: #ffe187; font-weight: bold;
+  }
   .rec-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 6px rgba(255,255,255,0.25); }
   .rec-name { flex: 1 1 auto; min-width: 0; }
-  .rec-num { flex-shrink: 0; font-size: 12px; color: rgba(223,232,248,.8); }
-  .rec-win .rec-num { color: #f5d76e; }
-  .rec-star { flex-shrink: 0; color: #f5d76e; font-size: 15px; }
+  .rec-num { flex-shrink: 0; font-size: 12px; color: rgba(200,216,240,.85); }
+  .rec-win .rec-num { color: #ffe187; }
+  .rec-star { flex-shrink: 0; color: #f8d772; font-size: 15px; }
 </style>
 </head>
 <body>
-<div id="loading"><div class="gem">💎</div><div class="l-title">荣光宝石商</div><div class="sub">S P L E N D O R</div><div class="l-bar"><div class="l-bar-fill"></div></div></div>
+<div id="loading"><div class="gem"><svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true"><defs><linearGradient id="lgg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7dc"/><stop offset=".45" stop-color="#f6cf5c"/><stop offset="1" stop-color="#b0761a"/></linearGradient><linearGradient id="lgg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#e2aa3a"/></linearGradient></defs><polygon points="20,6 44,6 58,22 32,58 6,22" fill="url(#lgg1)" stroke="#8a5f12" stroke-width="1.6" stroke-linejoin="round"/><polygon points="20,6 44,6 38,22 26,22" fill="url(#lgg2)" opacity=".92"/><polygon points="6,22 26,22 32,58" fill="#ffffff" opacity=".22"/><polygon points="38,22 58,22 32,58" fill="#000000" opacity=".16"/><polygon points="26,22 38,22 32,58" fill="url(#lgg2)" opacity=".6"/><path d="M20 6 L26 22 M44 6 L38 22" stroke="#8a5f12" stroke-width=".9" opacity=".5" fill="none"/><path d="M6 22 L26 22 M38 22 L58 22" stroke="#8a5f12" stroke-width=".9" opacity=".5" fill="none"/></svg></div><div class="l-title">荣光宝石商</div><div class="sub">S P L E N D O R</div><div class="l-bar"><div class="l-bar-fill"></div></div></div>
 <script>
 /**
  * @license
@@ -272,13 +307,13 @@ const GAME_VERSION = 'v 1.2.1';
 // ============================================================
 const COLORS = ['W', 'B', 'G', 'R', 'K'];
 const COLOR_INFO = {
-  W: { name: '钻石',  zh: '白', gem: '#f2f4f6', gemDark: '#c3cad2', stroke: '#9aa4ae', c1: '#dbe0e6', c2: '#f8fafc', hex: '#eef1f4', dark: '#8a939e', onChip: '#4a5560' },
-  B: { name: '蓝宝石', zh: '蓝', gem: '#3f7fd4', gemDark: '#1c4f96', stroke: '#163d75', c1: '#2f5d9e', c2: '#8ab8ec', hex: '#cfe3f7', dark: '#2c5588', onChip: '#ffffff' },
-  G: { name: '祖母绿', zh: '绿', gem: '#2fae5f', gemDark: '#157a3e', stroke: '#0f5c2e', c1: '#238a68', c2: '#86dcae', hex: '#d8f0d8', dark: '#1f6b41', onChip: '#ffffff' },
-  R: { name: '红宝石', zh: '红', gem: '#e04a3a', gemDark: '#a92d20', stroke: '#822417', c1: '#a83a2c', c2: '#f0937f', hex: '#f8d8d0', dark: '#8f3320', onChip: '#ffffff' },
-  K: { name: '黑曜石', zh: '黑', gem: '#4d4d5c', gemDark: '#23232e', stroke: '#14141c', c1: '#32323e', c2: '#7c7c8a', hex: '#e0e0e4', dark: '#26262e', onChip: '#ffffff' },
+  W: { name: '钻石',  zh: '白', gem: '#f4f7fb', gemDark: '#b9c4d3', stroke: '#8291a3', c1: '#a8b8cc', c2: '#eff4fa', hex: '#eef1f4', dark: '#8a939e', onChip: '#3d4856' },
+  B: { name: '蓝宝石', zh: '蓝', gem: '#4489e2', gemDark: '#1a4590', stroke: '#10336e', c1: '#1c4b94', c2: '#5e9ce8', hex: '#cfe3f7', dark: '#2c5588', onChip: '#ffffff' },
+  G: { name: '祖母绿', zh: '绿', gem: '#27b06c', gemDark: '#0f6e47', stroke: '#0a5135', c1: '#0d6650', c2: '#46c18c', hex: '#d8f0d8', dark: '#1f6b41', onChip: '#ffffff' },
+  R: { name: '红宝石', zh: '红', gem: '#e8544b', gemDark: '#a52a33', stroke: '#7a1a22', c1: '#8a2438', c2: '#e86f63', hex: '#f8d8d0', dark: '#8f3320', onChip: '#ffffff' },
+  K: { name: '黑曜石', zh: '黑', gem: '#565672', gemDark: '#242431', stroke: '#13131c', c1: '#262635', c2: '#65657c', hex: '#e0e0e4', dark: '#26262e', onChip: '#ffffff' },
 };
-const GOLD_INFO = { name: '黄金', zh: '金', gem: '#f0c93c', gemDark: '#c79a1e', stroke: '#8f6f1d', c1: '#c79a1e', c2: '#f7e9b8', hex: '#f7e9b8', dark: '#b8912c', onChip: '#5a4308' };
+const GOLD_INFO = { name: '黄金', zh: '金', gem: '#f6cc4a', gemDark: '#bf8c14', stroke: '#7d5a0c', c1: '#a57512', c2: '#fae6ac', hex: '#f7e9b8', dark: '#b8912c', onChip: '#4a3206' };
 
 // 牌组：每张牌 [tier, points, provide, costW, costB, costG, costR, costK]
 // tier 1-3；points 分值；provide 提供资源色；cost 依次为 白蓝绿红黑 的需求数
@@ -965,11 +1000,12 @@ function text(ctx, str, x, y, size, color, align, bold, stroke) {
 }
 
 // ---------- 宝石形状 ----------
-// 画一个宝石（圆片样式，用于筹码）
+// 画一个宝石（圆片样式，用于筹码）：左上受光径向渐变 + 深色外圈 + 底部反光弧 + 椭圆高光 + 亮点
 function drawGemChip(ctx, cx, cy, r, hex, dark, stroke) {
-  var g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+  var g = ctx.createRadialGradient(cx - r * 0.36, cy - r * 0.42, r * 0.08, cx + r * 0.06, cy + r * 0.1, r * 1.12);
   g.addColorStop(0, '#ffffff');
-  g.addColorStop(0.35, hex);
+  g.addColorStop(0.26, hex);
+  g.addColorStop(0.82, hex);
   g.addColorStop(1, dark);
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -978,11 +1014,53 @@ function drawGemChip(ctx, cx, cy, r, hex, dark, stroke) {
   ctx.lineWidth = Math.max(1.2, r * 0.16);
   ctx.strokeStyle = stroke;
   ctx.stroke();
+  // 底部反光弧（通透质感）
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.72, Math.PI * 0.16, Math.PI * 0.84);
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = Math.max(1, r * 0.1);
+  ctx.stroke();
   // 高光
   ctx.beginPath();
-  ctx.ellipse(cx - r * 0.3, cy - r * 0.35, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.ellipse(cx - r * 0.32, cy - r * 0.36, r * 0.3, r * 0.16, -0.62, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
   ctx.fill();
+  // 顶部小亮点
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.16, cy - r * 0.52, r * 0.07, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fill();
+}
+
+// 十字星芒高光（四角主星 + 斜向小星 + 中心光点，用于首页宝石装饰）
+function drawSparkle(ctx, cx, cy, r, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha === undefined ? 0.85 : alpha;
+  var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 0.45);
+  g.addColorStop(0, 'rgba(255,255,255,0.95)');
+  g.addColorStop(0.5, 'rgba(255,250,230,0.4)');
+  g.addColorStop(1, 'rgba(255,250,230,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.45, 0, Math.PI * 2);
+  ctx.fill();
+  for (var k = 0; k < 2; k++) {
+    var rs = k === 0 ? r : r * 0.5;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(k * Math.PI / 4);
+    ctx.fillStyle = 'rgba(255,255,255,' + (k === 0 ? 0.92 : 0.55) + ')';
+    ctx.beginPath();
+    ctx.moveTo(0, -rs);
+    ctx.quadraticCurveTo(rs * 0.1, -rs * 0.1, rs, 0);
+    ctx.quadraticCurveTo(rs * 0.1, rs * 0.1, 0, rs);
+    ctx.quadraticCurveTo(-rs * 0.1, rs * 0.1, -rs, 0);
+    ctx.quadraticCurveTo(-rs * 0.1, -rs * 0.1, 0, -rs);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 // 中华传统菱格纹：双层菱形 + 中心菱花平铺底纹（低透明度装饰，不干扰对局内容）
@@ -1510,49 +1588,93 @@ function gemTex(colorKey, size) {
   });
 }
 
-// 牌面纹理（设计图：资源色渐变底 + 左上金色大分值 + 左下 2 列圆形成本筹码）
+// 牌面纹理：资源色渐变底 + 金色细框 + 宝石剪影水印 + 左上金色大分值 + 左下 2 列成本筹码
 function cardTex(card, w, h) {
   return makeTex('card' + card.uid, w, h, function (ctx, W, H) {
     var info = COLOR_INFO[card.provide];
-    // 底色：提供资源的颜色渐变（顶深 → 底浅）
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    var rad = Math.min(8, W * 0.12);
+    ctx.save();
+    rr(ctx, 0, 0, W, H, rad);
+    ctx.clip();
+    // 1) 底色：斜向渐变（左上深 → 右下浅，模拟受光）
+    var bg = ctx.createLinearGradient(0, 0, W * 0.45, H);
     bg.addColorStop(0, info.c1);
+    bg.addColorStop(0.52, shadeColor(info.c1, 1.06));
     bg.addColorStop(1, info.c2);
     ctx.fillStyle = bg;
-    rr(ctx, 0, 0, W, H, Math.min(8, W * 0.12));
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-    rr(ctx, 1, 1, W - 2, H - 2, Math.min(7, W * 0.11));
+    ctx.fillRect(0, 0, W, H);
+    // 2) 右侧宝石剪影水印（白卡用灰蓝水印，其余用柔白高光）
+    ctx.save();
+    ctx.globalAlpha = card.provide === 'W' ? 0.5 : 0.28;
+    drawGemChip(ctx, W * 0.68, H * 0.4, H * 0.24,
+      card.provide === 'W' ? info.gemDark : '#ffffff',
+      card.provide === 'W' ? info.stroke : info.c2,
+      card.provide === 'W' ? info.stroke : info.gem);
+    ctx.restore();
+    // 3) 顶部内高光 + 底部压暗（体积感）
+    var hl = ctx.createLinearGradient(0, 0, 0, H * 0.42);
+    hl.addColorStop(0, 'rgba(255,255,255,0.20)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hl;
+    ctx.fillRect(0, 0, W, H * 0.42);
+    var sh = ctx.createLinearGradient(0, H * 0.55, 0, H);
+    sh.addColorStop(0, 'rgba(0,0,0,0)');
+    sh.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(0, H * 0.55, W, H * 0.45);
+    ctx.restore();
+    // 4) 金色细框（外亮内暗的双线）
+    ctx.lineWidth = Math.max(1.2, W * 0.022);
+    ctx.strokeStyle = 'rgba(255,240,200,0.85)';
+    rr(ctx, 0.8, 0.8, W - 1.6, H - 1.6, rad);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    rr(ctx, 1.8, 1.8, W - 3.6, H - 3.6, Math.max(2, rad - 1));
     ctx.stroke();
 
-    // 装饰：右侧半透明大宝石剪影
-    ctx.save();
-    ctx.globalAlpha = 0.35;
-    drawGemChip(ctx, W * 0.68, H * 0.4, H * 0.2, info.gem, info.gemDark, info.stroke);
-    ctx.restore();
-
-    // 左上角：大分值（金色描边字）
+    // 5) 左上角：大分值（金色渐变 + 深棕描边）
     if (card.points > 0) {
-      text(ctx, '' + card.points, W * 0.16, H * 0.15, Math.max(15, W * 0.4), '#ffd94d', 'center', true, 'rgba(90,60,0,0.65)');
+      var pfs = Math.max(15, W * 0.37);
+      var px = W * 0.21, py = H * 0.155;
+      ctx.save();
+      ctx.font = 'bold ' + pfs + 'px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(2, pfs * 0.16);
+      ctx.strokeStyle = 'rgba(58,34,4,0.9)';
+      ctx.strokeText('' + card.points, px, py);
+      var pg = ctx.createLinearGradient(0, py - pfs * 0.46, 0, py + pfs * 0.46);
+      pg.addColorStop(0, '#fff8dc');
+      pg.addColorStop(0.42, '#ffd968');
+      pg.addColorStop(1, '#dfa22a');
+      ctx.fillStyle = pg;
+      ctx.fillText('' + card.points, px, py);
+      ctx.restore();
     }
 
-    // 左下：成本（2 列网格，圆形筹码 + 数字）
+    // 6) 左下：成本（2 列网格，圆形筹码 + 数字）
     var items = [];
     for (var c = 0; c < 5; c++) if (card.cost[c] > 0) items.push(c);
     var cr = Math.min(W * 0.15, H * 0.105);
-    var padB = H * 0.07, padL = W * 0.08;
+    var padB = H * 0.07, padL = W * 0.085;
     items.forEach(function (ci, idx) {
       var col = idx % 2, row = Math.floor(idx / 2);
       var cx = padL + cr + col * (cr * 2 + W * 0.05);
       var cy = H - padB - cr - row * (cr * 2 + H * 0.045);
       var cinfo = COLOR_INFO[COLORS[ci]];
+      // 筹码投影
+      ctx.beginPath();
+      ctx.arc(cx, cy + cr * 0.14, cr * 1.02, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fill();
       drawGemChip(ctx, cx, cy, cr, cinfo.gem, cinfo.gemDark, cinfo.stroke);
-      text(ctx, '' + card.cost[ci], cx, cy + 0.5, cr * 1.05, cinfo.onChip, 'center', true, cinfo.onChip === '#ffffff' ? 'rgba(0,0,0,0.35)' : null);
+      text(ctx, '' + card.cost[ci], cx, cy + 0.5, cr * 1.0, cinfo.onChip, 'center', true, cinfo.onChip === '#ffffff' ? 'rgba(0,0,0,0.4)' : null);
     });
 
-    // 表面光泽覆盖层（半透明，压在全部内容之上，塑造卡面光感与质感）
-    drawCardOverlayFx(ctx, W, H, Math.min(8, W * 0.12), OVERLAY_PARAMS.dev);
+    // 7) 表面光泽覆盖层（半透明，压在全部内容之上，塑造卡面光感与质感）
+    drawCardOverlayFx(ctx, W, H, rad, OVERLAY_PARAMS.dev);
   });
 }
 
@@ -1566,10 +1688,12 @@ function nobleImgAt(i) {
   var im = new Image();
   NOBLE_IMG_OBJ[i] = im;
   im.onload = function () {
+    // 先清旧缓存并刷新场景网格，再触发回调（回调中重绘帮助页会重建贵族卡纹理，
+    // 若顺序反过来会取到图片未就绪时缓存的旧纹理）
+    refreshNobleTex(i);
     var cbs = NOBLE_IMG_PENDING[i] || [];
     NOBLE_IMG_PENDING[i] = [];
     cbs.forEach(function (f) { try { f(); } catch (e) {} });
-    refreshNobleTex(i);   // 场景/帮助页中的贵族卡纹理重新生成
   };
   im.src = NOBLE_IMG[i];
   return im;
@@ -1597,84 +1721,183 @@ function refreshNobleTex(i) {
   }
 }
 
-// 贵族卡纹理（设计图：米白底 + 左列资源需求方块 + 右下金色大分值；可配 base64 背景插画）
+// 贵族卡纹理：插画底 + 左侧深色玻璃承托条上的需求方块 + 右下金环分值徽章 + 金色细框
 function nobleTex(noble, w, h) {
   return makeTex('noble' + noble.uid, w, h, function (ctx, W, H) {
     var idx = parseInt(noble.uid.slice(1), 10);   // uid: 'N' + NOBLE_DEFS 下标
     var bgImg = nobleImgAt(idx);
     var imgReady = bgImg && bgImg.complete && bgImg.naturalWidth > 0;
+    var rad = Math.min(8, W * 0.12);
+    ctx.save();
+    rr(ctx, 0, 0, W, H, rad);
+    ctx.clip();
     if (imgReady) {
-      // 背景插画：铺满整卡（圆角裁剪，需求方块与 3 分叠加在上层）
-      ctx.save();
-      rr(ctx, 0, 0, W, H, Math.min(8, W * 0.12));
-      ctx.clip();
+      // 背景插画：铺满整卡（圆角裁剪，需求方块与分值徽章叠加在上层）
       ctx.drawImage(bgImg, 0, 0, W, H);
-      ctx.restore();
+      // 暗角：压暗四周与左下，让需求方块与分值徽章更醒目
+      var vg = ctx.createRadialGradient(W * 0.56, H * 0.4, Math.min(W, H) * 0.22, W * 0.56, H * 0.4, Math.max(W, H) * 0.8);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(8,6,14,0.4)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
     } else {
-      // 未提供图片 / 未加载完：原米白渐变底
+      // 未提供图片 / 未加载完：米白渐变底
       var bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#fdfdf7');
-      bg.addColorStop(1, '#f2ead6');
+      bg.addColorStop(0, '#fdfcf6');
+      bg.addColorStop(1, '#ece1c8');
       ctx.fillStyle = bg;
-      rr(ctx, 0, 0, W, H, Math.min(8, W * 0.12));
-      ctx.fill();
+      ctx.fillRect(0, 0, W, H);
     }
-    // 无卡面边线（设计去掉了外框描边，仅保留圆角底色）
+    ctx.restore();
 
-    // 左列：需求方块（资源色渐变 + 数量）
+    // 左列：需求方块（资源色渐变 + 数量），外承深色玻璃竖条提升可读性
     var items = [];
     for (var c = 0; c < 5; c++) if (noble.req[c] > 0) items.push(c);
-    // 方块统一大小：≈卡宽 28%（2 项/3 项贵族卡一致），以卡高为硬上限保证 3 个方块不溢出
     var sgap = 3;
-    var ss = Math.min(W * 0.28, (H - 2 * sgap) / 3);
+    var ss = Math.min(W * 0.26, (H - 2 * sgap) / 3);
     var totalH = items.length * ss + (items.length - 1) * sgap;
     var y0 = (H - totalH) / 2;
+    var stripPad = Math.max(2.5, ss * 0.17);
+    rr(ctx, W * 0.09 - stripPad, y0 - stripPad, ss + stripPad * 2, totalH + stripPad * 2, Math.max(4, ss * 0.32));
+    ctx.fillStyle = imgReady ? 'rgba(10,12,22,0.58)' : 'rgba(40,50,74,0.14)';
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = imgReady ? 'rgba(255,236,180,0.4)' : 'rgba(160,130,60,0.35)';
+    ctx.stroke();
     items.forEach(function (ci, idx) {
       var cinfo = COLOR_INFO[COLORS[ci]];
       var x = W * 0.09, y = y0 + idx * (ss + sgap);
       var g2 = ctx.createLinearGradient(0, y, 0, y + ss);
-      g2.addColorStop(0, cinfo.gem);
+      g2.addColorStop(0, shadeColor(cinfo.gem, 1.14));
+      g2.addColorStop(0.45, cinfo.gem);
       g2.addColorStop(1, cinfo.gemDark);
       ctx.fillStyle = g2;
-      rr(ctx, x, y, ss, ss, ss * 0.22);
+      rr(ctx, x, y, ss, ss, ss * 0.24);
       ctx.fill();
-      ctx.lineWidth = 1;
+      // 顶部玻璃高光
+      var hg2 = ctx.createLinearGradient(0, y, 0, y + ss * 0.5);
+      hg2.addColorStop(0, 'rgba(255,255,255,0.36)');
+      hg2.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hg2;
+      rr(ctx, x + 1, y + 1, ss - 2, ss * 0.5, ss * 0.22);
+      ctx.fill();
+      ctx.lineWidth = 1.2;
       ctx.strokeStyle = cinfo.stroke;
-      rr(ctx, x + 0.5, y + 0.5, ss - 1, ss - 1, ss * 0.2);
+      rr(ctx, x + 0.6, y + 0.6, ss - 1.2, ss - 1.2, ss * 0.22);
       ctx.stroke();
-      text(ctx, '' + noble.req[ci], x + ss / 2, y + ss / 2 + 0.5, ss * 0.52, cinfo.onChip, 'center', true, cinfo.onChip === '#ffffff' ? 'rgba(0,0,0,0.3)' : null);
+      text(ctx, '' + noble.req[ci], x + ss / 2, y + ss / 2 + 0.5, ss * 0.54, cinfo.onChip, 'center', true, cinfo.onChip === '#ffffff' ? 'rgba(0,0,0,0.35)' : null);
     });
 
-    // 右下角：大分值（金色）
-    text(ctx, '3', W * 0.74, H * 0.74, Math.max(14, W * 0.42), '#f2c93c', 'center', true, 'rgba(120,90,10,0.5)');
+    // 右下角：金色分值徽章（深底圆 + 金环 + 金色数字）
+    var br = Math.max(10, W * 0.185);
+    var bx = W * 0.75, by = H * 0.75;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    var bgrad = ctx.createLinearGradient(0, by - br, 0, by + br);
+    bgrad.addColorStop(0, '#3d2f14');
+    bgrad.addColorStop(1, '#171106');
+    ctx.fillStyle = bgrad;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, br * 0.14);
+    ctx.strokeStyle = '#f2cc5e';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(bx, by, br * 0.8, 0, Math.PI * 2);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,240,190,0.4)';
+    ctx.stroke();
+    text(ctx, '3', bx, by + 0.5, Math.max(12, br * 1.3), '#ffe07a', 'center', true, 'rgba(56,34,4,0.85)');
+
+    // 金色细框（盖在插画之上，统一卡牌家族观感；外亮内暗双线）
+    ctx.lineWidth = Math.max(1.4, W * 0.026);
+    ctx.strokeStyle = 'rgba(255,235,180,0.9)';
+    rr(ctx, 0.8, 0.8, W - 1.6, H - 1.6, rad);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+    rr(ctx, 1.9, 1.9, W - 3.8, H - 3.8, Math.max(2, rad - 1));
+    ctx.stroke();
 
     // 表面光泽覆盖层（半透明，压在全部内容之上，塑造卡面光感与质感）
-    drawCardOverlayFx(ctx, W, H, Math.min(8, W * 0.12), OVERLAY_PARAMS.noble);
+    drawCardOverlayFx(ctx, W, H, rad, OVERLAY_PARAMS.noble);
   });
 }
 
-// 牌背纹理（牌堆）
+// 牌背纹理（牌堆）：深色宝石底 + 中心受光暗角 + 金边菱形徽章 + 罗马数字 + 金色双线框
 function cardBackTex(tier, w, h) {
-  var colors = { 1: '#7fae5e', 2: '#5e8fae', 3: '#9a6fc0' };
-  var col = colors[tier];
+  var themes = {
+    1: { top: '#0c4d38', bot: '#1b8459' },
+    2: { top: '#123a74', bot: '#2762b4' },
+    3: { top: '#3a1c68', bot: '#673cb0' },
+  };
+  var th = themes[tier] || themes[1];
   return makeTex('back' + tier, w, h, function (ctx, W, H) {
-    ctx.fillStyle = col;
-    rr(ctx, 0, 0, W, H, Math.min(7, W * 0.1));
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-    rr(ctx, 2, 2, W - 4, H - 4, Math.min(6, W * 0.09));
-    ctx.stroke();
-    // 中央菱形宝石剪影
+    var rad = Math.min(8, W * 0.12);
     ctx.save();
-    ctx.translate(W / 2, H / 2);
+    rr(ctx, 0, 0, W, H, rad);
+    ctx.clip();
+    // 底色：对角渐变
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, th.top);
+    g.addColorStop(1, th.bot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    // 中心受光 + 四周压暗
+    var rg = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, Math.max(W, H) * 0.72);
+    rg.addColorStop(0, 'rgba(255,255,255,0.18)');
+    rg.addColorStop(0.55, 'rgba(255,255,255,0.02)');
+    rg.addColorStop(1, 'rgba(0,0,0,0.32)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+    // 菱形暗纹（围绕中心的大菱形细线）
+    ctx.strokeStyle = 'rgba(255,236,190,0.2)';
+    ctx.lineWidth = 1;
+    [0.56, 0.4].forEach(function (s) {
+      var hx = W * s, hy = W * s;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, H / 2 - hy);
+      ctx.lineTo(W / 2 + hx, H / 2);
+      ctx.lineTo(W / 2, H / 2 + hy);
+      ctx.lineTo(W / 2 - hx, H / 2);
+      ctx.closePath();
+      ctx.stroke();
+    });
+    // 中心菱形金徽章（上半部略高，给下方数量数字留空间）
+    var cyB = H * 0.4;
+    var ds = W * 0.33;
+    ctx.save();
+    ctx.translate(W / 2, cyB);
     ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.fillRect(-W * 0.16, -W * 0.16, W * 0.32, W * 0.32);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    rr(ctx, -ds / 2 + 1.5, -ds / 2 + 1.5, ds, ds, ds * 0.18);
+    ctx.fill();
+    var dg = ctx.createLinearGradient(-ds / 2, -ds / 2, ds / 2, ds / 2);
+    dg.addColorStop(0, '#fff0bc');
+    dg.addColorStop(0.45, '#eec25a');
+    dg.addColorStop(1, '#a8781f');
+    ctx.fillStyle = dg;
+    rr(ctx, -ds / 2, -ds / 2, ds, ds, ds * 0.18);
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,248,220,0.75)';
+    rr(ctx, -ds / 2 + 0.9, -ds / 2 + 0.9, ds - 1.8, ds - 1.8, ds * 0.16);
+    ctx.stroke();
     ctx.restore();
-    text(ctx, tier === 1 ? 'I' : tier === 2 ? 'II' : 'III', W / 2, H / 2, Math.max(11, W * 0.3), 'rgba(255,255,255,0.9)', 'center');
+    // 罗马数字（深棕金，压在徽章上）
+    text(ctx, tier === 1 ? 'I' : tier === 2 ? 'II' : 'III', W / 2, cyB + 0.5, Math.max(10, W * 0.24), '#4a2e08', 'center', true, 'rgba(255,244,208,0.5)');
+    // 金色双线框
+    var inset = W * 0.055;
+    ctx.lineWidth = Math.max(1.4, W * 0.028);
+    ctx.strokeStyle = 'rgba(255,236,186,0.85)';
+    rr(ctx, inset, inset, W - inset * 2, H - inset * 2, rad * 0.8);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,236,186,0.32)';
+    rr(ctx, inset * 2, inset * 2, W - inset * 4, H - inset * 4, rad * 0.6);
+    ctx.stroke();
+    ctx.restore();
     // 表面光泽覆盖层（半透明，压在全部内容之上，塑造卡面光感与质感）
-    drawCardOverlayFx(ctx, W, H, Math.min(7, W * 0.1), OVERLAY_PARAMS.dev);
+    drawCardOverlayFx(ctx, W, H, rad, OVERLAY_PARAMS.dev);
   });
 }
 
@@ -1702,26 +1925,34 @@ function btnTex(label, w, h, style) {
   var border = style.border || '#2c5588';
   var sub = style.sub || '';
   return makeTex('btn' + label + (style.key || ''), w, h, function (ctx, W, H) {
-    var r = Math.min(10, H * 0.28);
-    // 主体渐变（由 bg 派生：顶部亮 18%、底部暗 18%，保留原透明度如暂停按钮）
+    var r = Math.min(12, H * 0.32);
+    // 主体渐变（由 bg 派生：顶部亮 22% → 中部原色 → 底部暗 22%，保留原透明度如暂停按钮）
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, shadeColor(bg, 1.18));
-    g.addColorStop(1, shadeColor(bg, 0.82));
+    g.addColorStop(0, shadeColor(bg, 1.22));
+    g.addColorStop(0.5, bg);
+    g.addColorStop(1, shadeColor(bg, 0.78));
     ctx.fillStyle = g;
     rr(ctx, 0, 0, W, H, r);
     ctx.fill();
-    // 顶部内侧高光（中间亮两侧暗，营造弧面）
-    var hg = ctx.createLinearGradient(0, 0, W, 0);
-    hg.addColorStop(0, 'rgba(255,255,255,0.04)');
-    hg.addColorStop(0.5, 'rgba(255,255,255,0.22)');
-    hg.addColorStop(1, 'rgba(255,255,255,0.04)');
+    // 顶部柔光（上亮下消，营造弧面受光）
+    var hg = ctx.createLinearGradient(0, 0, 0, H * 0.52);
+    hg.addColorStop(0, 'rgba(255,255,255,0.24)');
+    hg.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = hg;
-    rr(ctx, 0, 0, W, Math.min(12, H * 0.38), r);
+    rr(ctx, 0, 0, W, H * 0.52, r);
     ctx.fill();
+    // 顶部边缘亮线（玻璃质感）
+    ctx.beginPath();
+    ctx.moveTo(r, 1.7);
+    ctx.lineTo(W - r, 1.7);
+    ctx.strokeStyle = 'rgba(255,255,255,0.36)';
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
     // 底部投影渐隐（落地感）
-    var sg = ctx.createLinearGradient(0, H * 0.82, 0, H);
+    var sg = ctx.createLinearGradient(0, H * 0.8, 0, H);
     sg.addColorStop(0, 'rgba(0,0,0,0)');
-    sg.addColorStop(1, 'rgba(0,0,0,0.26)');
+    sg.addColorStop(1, 'rgba(0,0,0,0.3)');
     ctx.fillStyle = sg;
     rr(ctx, 0, H * 0.8, W, H * 0.2, r);
     ctx.fill();
@@ -1734,9 +1965,9 @@ function btnTex(label, w, h, style) {
     var fs = Math.min(Math.max(10, H * 0.36), (W * 0.94) / Math.max(1, label.length));
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowColor = 'rgba(0,0,0,0.42)';
     ctx.shadowBlur = 3;
-    ctx.shadowOffsetY = 1;
+    ctx.shadowOffsetY = 1.2;
     if (sub) {
       ctx.font = 'bold ' + fs + 'px ' + FONT;
       ctx.fillStyle = fg;
@@ -1760,7 +1991,7 @@ function luxeBtnTex(label, w, h, style) {
   var fg = style.fg || '#ffffff';
   var border = style.border || 'rgba(0,0,0,0.35)';
   return makeTex('lbtn' + label + (style.key || ''), w, h, function (ctx, W, H) {
-    var r = Math.min(12, H * 0.32);
+    var r = Math.min(14, H * 0.34);
     // 主体渐变（亮 → 暗，模拟受光面）
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, c1);
@@ -1768,18 +1999,25 @@ function luxeBtnTex(label, w, h, style) {
     ctx.fillStyle = g;
     rr(ctx, 0, 0, W, H, r);
     ctx.fill();
-    // 顶部内侧高光（中间亮两侧暗，营造弧面）
-    var hg = ctx.createLinearGradient(0, 0, W, 0);
-    hg.addColorStop(0, 'rgba(255,255,255,0.05)');
-    hg.addColorStop(0.5, 'rgba(255,255,255,0.26)');
-    hg.addColorStop(1, 'rgba(255,255,255,0.05)');
+    // 顶部柔光（上亮下消，营造弧面受光）
+    var hg = ctx.createLinearGradient(0, 0, 0, H * 0.52);
+    hg.addColorStop(0, 'rgba(255,255,255,0.26)');
+    hg.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = hg;
-    rr(ctx, 0, 0, W, Math.min(12, H * 0.38), r);
+    rr(ctx, 0, 0, W, H * 0.52, r);
     ctx.fill();
+    // 顶部边缘亮线（玻璃质感）
+    ctx.beginPath();
+    ctx.moveTo(r, 1.7);
+    ctx.lineTo(W - r, 1.7);
+    ctx.strokeStyle = style.topLine || 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
     // 底部投影渐隐（落地感）
-    var sg = ctx.createLinearGradient(0, H * 0.82, 0, H);
+    var sg = ctx.createLinearGradient(0, H * 0.8, 0, H);
     sg.addColorStop(0, 'rgba(0,0,0,0)');
-    sg.addColorStop(1, 'rgba(0,0,0,0.28)');
+    sg.addColorStop(1, 'rgba(0,0,0,0.32)');
     ctx.fillStyle = sg;
     rr(ctx, 0, H * 0.8, W, H * 0.2, r);
     ctx.fill();
@@ -1793,9 +2031,9 @@ function luxeBtnTex(label, w, h, style) {
     ctx.font = 'bold ' + fs + 'px ' + FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowColor = style.textShadow || 'rgba(0,0,0,0.4)';
     ctx.shadowBlur = 3;
-    ctx.shadowOffsetY = 1;
+    ctx.shadowOffsetY = 1.2;
     ctx.fillStyle = fg;
     ctx.fillText(label, W / 2, H / 2 + 1);
   });
@@ -1818,39 +2056,59 @@ function homeTitleTex(str, w, h, size) {
   return makeTex('htitle' + str + size, w, h, function (ctx, W, H) {
     var ty = H * 0.42;   // 文字中心（下方留白给装饰线）
     ctx.save();
-    ctx.shadowColor = 'rgba(245,215,110,0.5)';
-    ctx.shadowBlur = 26;
-    var tg = ctx.createLinearGradient(0, ty - size * 0.5, 0, ty + size * 0.5);
-    tg.addColorStop(0, '#fdf4d2');
-    tg.addColorStop(0.4, '#f5d76e');
-    tg.addColorStop(0.78, '#dcaa3c');
-    tg.addColorStop(1, '#b98a24');
     ctx.font = 'bold ' + size + 'px ' + FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = tg;
+    // ① 底层：暖金光晕（大范围柔光，烘托金属标题）
+    ctx.shadowColor = 'rgba(245,200,90,0.55)';
+    ctx.shadowBlur = 30;
+    ctx.fillStyle = '#f5d76e';
     ctx.fillText(str, W / 2, ty);
-    // 顶部细高光描边（金属质感；先清掉柔光 shadow，避免描边带硬投影）
+    // ② 投影：向下偏移的暗金影，让文字浮出纸面
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = Math.max(2, size * 0.055);
+    ctx.fillStyle = 'rgba(120,78,18,0.9)';
+    ctx.fillText(str, W / 2, ty);
+    // ③ 主体：五段金色渐变（顶亮 → 中段暖金 → 底暗金）
     ctx.shadowColor = 'rgba(0,0,0,0)';
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
-    ctx.strokeStyle = 'rgba(255,250,225,0.35)';
+    var tg = ctx.createLinearGradient(0, ty - size * 0.5, 0, ty + size * 0.5);
+    tg.addColorStop(0, '#fffbe8');
+    tg.addColorStop(0.32, '#ffe492');
+    tg.addColorStop(0.6, '#f4c954');
+    tg.addColorStop(0.84, '#d99a2e');
+    tg.addColorStop(1, '#b07a20');
+    ctx.fillStyle = tg;
+    ctx.fillText(str, W / 2, ty);
+    // ④ 顶部细高光描边（金属棱线）
+    ctx.strokeStyle = 'rgba(255,252,232,0.42)';
     ctx.lineWidth = 1.2;
     ctx.strokeText(str, W / 2, ty);
     ctx.restore();
-    // 底部装饰：左右金线 + 中央菱形
+    // 底部装饰：左右渐隐金线 + 中央菱形 + 两侧小菱形点
     var ly = H * 0.9;
-    var lw2 = W * 0.22;
-    ctx.strokeStyle = 'rgba(220,170,60,0.5)';
-    ctx.lineWidth = 1;
+    var lw2 = W * 0.24;
+    var lgL = ctx.createLinearGradient(W / 2 - lw2 - 14, 0, W / 2 - 10, 0);
+    lgL.addColorStop(0, 'rgba(220,170,60,0)');
+    lgL.addColorStop(1, 'rgba(240,200,100,0.85)');
+    ctx.strokeStyle = lgL;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(W / 2 - lw2 - 12, ly);
+    ctx.moveTo(W / 2 - lw2 - 14, ly);
     ctx.lineTo(W / 2 - 10, ly);
-    ctx.moveTo(W / 2 + 10, ly);
-    ctx.lineTo(W / 2 + lw2 + 12, ly);
     ctx.stroke();
-    var ds = Math.max(3, size * 0.07);
-    ctx.fillStyle = 'rgba(240,201,60,0.9)';
+    var lgR = ctx.createLinearGradient(W / 2 + 10, 0, W / 2 + lw2 + 14, 0);
+    lgR.addColorStop(0, 'rgba(240,200,100,0.85)');
+    lgR.addColorStop(1, 'rgba(220,170,60,0)');
+    ctx.strokeStyle = lgR;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 + 10, ly);
+    ctx.lineTo(W / 2 + lw2 + 14, ly);
+    ctx.stroke();
+    var ds = Math.max(3.5, size * 0.085);
+    ctx.fillStyle = 'rgba(248,214,110,0.95)';
     ctx.beginPath();
     ctx.moveTo(W / 2, ly - ds);
     ctx.lineTo(W / 2 + ds, ly);
@@ -1858,6 +2116,17 @@ function homeTitleTex(str, w, h, size) {
     ctx.lineTo(W / 2 - ds, ly);
     ctx.closePath();
     ctx.fill();
+    // 主菱形两侧小点
+    ctx.fillStyle = 'rgba(240,201,60,0.6)';
+    [W / 2 - ds * 2.6, W / 2 + ds * 2.6].forEach(function (cx2) {
+      ctx.beginPath();
+      ctx.moveTo(cx2, ly - ds * 0.36);
+      ctx.lineTo(cx2 + ds * 0.36, ly);
+      ctx.lineTo(cx2, ly + ds * 0.36);
+      ctx.lineTo(cx2 - ds * 0.36, ly);
+      ctx.closePath();
+      ctx.fill();
+    });
   });
 }
 
@@ -1912,18 +2181,18 @@ function homeTagTex(str, w, h, size) {
 
 // 发光描边纹理（内部透明，四边发光）
 function glowTex(w, h, color) {
-  var col = color === 'blue' ? '#3aa0ff' : color === 'gold' ? '#ffd75e' : '#35e06a';
+  var col = color === 'blue' ? '#4aa3ff' : color === 'gold' ? '#ffd968' : '#3fe089';
   return makeTex('glow' + color, w, h, function (ctx, W, H) {
     ctx.shadowColor = col;
-    ctx.shadowBlur = Math.min(6, W * 0.07);
-    ctx.lineWidth = Math.max(1.2, W * 0.022);
+    ctx.shadowBlur = Math.min(7, W * 0.08);
+    ctx.lineWidth = Math.max(1.2, W * 0.02);
     ctx.strokeStyle = col;
-    rr(ctx, W * 0.09, H * 0.09, W * 0.82, H * 0.82, Math.min(10, W * 0.12));
+    rr(ctx, W * 0.09, H * 0.09, W * 0.82, H * 0.82, Math.min(11, W * 0.12));
     ctx.stroke();
     // 第二层加强（细描边，仅强化边缘清晰度）
     ctx.shadowBlur = Math.min(2, W * 0.03);
     ctx.lineWidth = Math.max(0.7, W * 0.012);
-    rr(ctx, W * 0.09, H * 0.09, W * 0.82, H * 0.82, Math.min(10, W * 0.12));
+    rr(ctx, W * 0.09, H * 0.09, W * 0.82, H * 0.82, Math.min(11, W * 0.12));
     ctx.stroke();
   });
 }
@@ -2034,7 +2303,7 @@ function hitTest(wx, wy) {
 
 // 发光管理：为某 key 设置/清除发光（rot：发光矩形绕中心旋转角，用于旋转的操作栏按钮）
 // expand：光晕外扩（每侧 px），默认 6 保持原样；重叠排列的元素（如面板保留牌）传 0，避免光框画到相邻元素上
-var GLOW_COLOR = { green: '#35e06a', blue: '#3aa0ff', gold: '#ffd75e' };
+var GLOW_COLOR = { green: '#3fe089', blue: '#4aa3ff', gold: '#ffd968' };
 function setGlow(key, color, x, y, w, h, z, rot, expand) {
   var g = SceneRoot.glows.get(key);
   if (!color) {
@@ -2866,69 +3135,115 @@ function drawPanelContent(ctx, CW, CH, p, pi, isCurrent) {
   var pad = Math.max(5, CH * 0.07);
   var midY = CH * 0.52;
 
-  // 底板：灰色圆角条
+  // 底板：深蓝玻璃（上亮下暗）+ 主题色底部柔光 + 顶部内高光 + 金色细描边；当前玩家金色描边 + 外发光
+  var padR = Math.min(14, CH * 0.3);
+  var trgb = gemHexToRgb(p.theme.hex);
+  var rgbaT = function (a) { return 'rgba(' + trgb[0] + ',' + trgb[1] + ',' + trgb[2] + ',' + a + ')'; };
   var bg = ctx.createLinearGradient(0, 0, 0, CH);
-  bg.addColorStop(0, 'rgba(148,152,162,0.66)');
-  bg.addColorStop(1, 'rgba(104,108,120,0.66)');
+  bg.addColorStop(0, 'rgba(50,70,116,0.96)');
+  bg.addColorStop(0.45, 'rgba(30,46,80,0.96)');
+  bg.addColorStop(1, 'rgba(16,25,46,0.97)');
   ctx.fillStyle = bg;
-  rr(ctx, 1, 1, CW - 2, CH - 2, Math.min(10, CH * 0.24));
+  rr(ctx, 1, 1, CW - 2, CH - 2, padR);
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-  rr(ctx, 1.5, 1.5, CW - 3, CH - 3, Math.min(9, CH * 0.22));
-  ctx.stroke();
-  // 底部主题色细条 + 当前玩家金色描边
-  ctx.fillStyle = p.theme.hex;
-  ctx.globalAlpha = 0.9;
-  rr(ctx, 6, CH - 4.5, CW - 12, 2.5, 1.2);
+  // 内部叠加：主题色底部柔光 + 顶部内高光（裁切在圆角内）
+  ctx.save();
+  rr(ctx, 1, 1, CW - 2, CH - 2, padR);
+  ctx.clip();
+  var tgl = ctx.createLinearGradient(0, CH * 0.55, 0, CH);
+  tgl.addColorStop(0, rgbaT(0));
+  tgl.addColorStop(1, rgbaT(0.22));
+  ctx.fillStyle = tgl;
+  ctx.fillRect(0, CH * 0.55, CW, CH * 0.45);
+  var hl = ctx.createLinearGradient(0, 0, 0, Math.min(26, CH * 0.32));
+  hl.addColorStop(0, 'rgba(255,255,255,0.1)');
+  hl.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hl;
+  ctx.fillRect(0, 0, CW, Math.min(26, CH * 0.32));
+  ctx.restore();
+  // 底部主题色光条（两端渐隐）
+  var barX = Math.max(10, CW * 0.06);
+  var barH2 = Math.max(2.5, CH * 0.04);
+  var barY = CH - barH2 - 3;
+  var tgb = ctx.createLinearGradient(barX, 0, CW - barX, 0);
+  tgb.addColorStop(0, rgbaT(0));
+  tgb.addColorStop(0.5, rgbaT(0.95));
+  tgb.addColorStop(1, rgbaT(0));
+  ctx.fillStyle = tgb;
+  rr(ctx, barX, barY, CW - barX * 2, barH2, barH2 / 2);
   ctx.fill();
-  ctx.globalAlpha = 1;
+  // 描边：当前玩家金色外发光 + 双层金线；其余玩家淡金细线
   if (isCurrent) {
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#f5d76e';
-    rr(ctx, 2.5, 2.5, CW - 5, CH - 5, Math.min(9, CH * 0.22));
+    ctx.save();
+    ctx.shadowColor = 'rgba(246,208,110,0.7)';
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(250,222,132,0.98)';
+    rr(ctx, 1.5, 1.5, CW - 3, CH - 3, padR);
+    ctx.stroke();
+    ctx.restore();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(246,216,120,0.34)';
+    rr(ctx, 4.5, 4.5, CW - 9, CH - 9, Math.max(2, padR - 3));
+    ctx.stroke();
+  } else {
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(246,216,120,0.42)';
+    rr(ctx, 1, 1, CW - 2, CH - 2, padR);
     ctx.stroke();
   }
 
-  // 回合徽章：金色菱形 + 当前记分（贴左上角，内缩避免贴边裁剪；玩家身份由主题色区分）
+  // 回合徽章：金色菱形（投影 + 三段渐变 + 亮线）+ 当前记分（贴左上角，内缩避免贴边裁剪）
   var db = CH * 0.30 * 0.7;   // 等比缩小 30%
   var bcx = pad + db * 0.95, bcy = CH * 0.36;
   ctx.save();
   ctx.translate(bcx, bcy);
   ctx.rotate(Math.PI / 4);
-  var dg = ctx.createLinearGradient(-db, -db, db, db);
-  dg.addColorStop(0, '#f2b845');
-  dg.addColorStop(1, '#b97814');
-  ctx.fillStyle = dg;
   var ds = db * 0.78;
+  // 投影
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  rr(ctx, -ds + 2, -ds + 2, ds * 2, ds * 2, ds * 0.3);
+  ctx.fill();
+  var dg = ctx.createLinearGradient(-ds, -ds, ds, ds);
+  dg.addColorStop(0, '#ffe9a6');
+  dg.addColorStop(0.45, '#f0bf4a');
+  dg.addColorStop(1, '#b07814');
+  ctx.fillStyle = dg;
   rr(ctx, -ds, -ds, ds * 2, ds * 2, ds * 0.3);
   ctx.fill();
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#8a5c10';
+  ctx.strokeStyle = 'rgba(255,246,214,0.75)';
+  rr(ctx, -ds + 0.9, -ds + 0.9, ds * 2 - 1.8, ds * 2 - 1.8, ds * 0.28);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(104,68,8,0.7)';
   rr(ctx, -ds, -ds, ds * 2, ds * 2, ds * 0.3);
   ctx.stroke();
   ctx.restore();
-  text(ctx, '' + p.score, bcx, bcy + 1, Math.max(15, db * 0.88), '#ffffff', 'center', true, 'rgba(70,42,0,0.55)');   // 白色分数 + 暖棕细描边，衬亮金菱形底（高对比、干净）
+  text(ctx, '' + p.score, bcx, bcy + 1, Math.max(15, db * 0.88), '#fffdf2', 'center', true, 'rgba(74,44,0,0.8)');
 
-  // 资源圆：当前资源总数 / 持有上限，斜线分隔（每位玩家能同时持有的宝石含黄金上限为 10）
+  // 资源圆：当前资源总数 / 持有上限（深蓝玻璃圆 + 金色细线 + 斜线分隔）
   var gemTotalMax = GEM_TOTAL_MAX;
   var scr = CH * 0.27 * 0.6;  // 等比缩小 40%
   var ccx = bcx + db * 0.9 + scr + 5, ccy = midY;
+  var cg = ctx.createRadialGradient(ccx - scr * 0.3, ccy - scr * 0.35, 0, ccx, ccy, scr);
+  cg.addColorStop(0, '#31456e');
+  cg.addColorStop(1, '#121b30');
   ctx.beginPath();
   ctx.arc(ccx, ccy, scr, 0, Math.PI * 2);
-  ctx.fillStyle = '#e9ebee';
+  ctx.fillStyle = cg;
   ctx.fill();
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#9aa0a8';
+  ctx.strokeStyle = 'rgba(246,216,120,0.6)';
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(ccx - scr * 0.62, ccy + scr * 0.62);
-  ctx.lineTo(ccx + scr * 0.62, ccy - scr * 0.62);
-  ctx.strokeStyle = '#c9a227';
+  ctx.moveTo(ccx - scr * 0.6, ccy + scr * 0.6);
+  ctx.lineTo(ccx + scr * 0.6, ccy - scr * 0.6);
+  ctx.strokeStyle = 'rgba(246,216,120,0.6)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  text(ctx, '' + playerGemTotal(p), ccx - scr * 0.32, ccy - scr * 0.32, scr * 0.64, '#3c4048', 'center');
-  text(ctx, '' + gemTotalMax, ccx + scr * 0.38, ccy + scr * 0.38, scr * 0.48, '#8a6d1d', 'center');
+  text(ctx, '' + playerGemTotal(p), ccx - scr * 0.32, ccy - scr * 0.32, scr * 0.64, '#ffe6a0', 'center');
+  text(ctx, '' + gemTotalMax, ccx + scr * 0.38, ccy + scr * 0.38, scr * 0.48, 'rgba(200,214,238,0.85)', 'center');
 
   // 保留牌区（右端：等比缩放、错位排列；盲保留自牌堆的牌以卡背示人，展示区保留显示真实牌面；点击可在购买模式下选中购买）
   // 牌面等比放大（宽度上限 62 ≈ 原 24 的 2.6 倍；高度约束牌高 ≤ 面板高的 90%）；窄面板按剩余空间自适应压缩，避免与资源槽重叠
@@ -2951,33 +3266,53 @@ function drawPanelContent(ctx, CW, CH, p, pi, isCurrent) {
   ss = Math.max(18, ss);
   var sgap = ss * 0.14;
 
-  // 5 色资源槽：大数 = 矿卡数，圆形筹码角标 = 宝石数（与发展卡兑换成本同款：各资源不同色 + 计数）
+  // 5 色资源槽：大数 = 矿卡数，圆形筹码角标 = 宝石数（立体玻璃方块 + 投影 + 顶部高光）
   for (var i = 0; i < 5; i++) {
     var c = COLORS[i], info = COLOR_INFO[c];
     var sx0 = x0 + i * (ss + sgap);
     var scx = sx0 + ss / 2;
+    // 槽位投影
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    rr(ctx, sx0 + 0.5, midY - ss / 2 + 1.6, ss, ss, ss * 0.24);
+    ctx.fill();
     var sg = ctx.createLinearGradient(0, midY - ss / 2, 0, midY + ss / 2);
-    sg.addColorStop(0, info.gem);
+    sg.addColorStop(0, shadeColor(info.gem, 1.12));
+    sg.addColorStop(0.45, info.gem);
     sg.addColorStop(1, info.gemDark);
     ctx.fillStyle = sg;
-    rr(ctx, sx0, midY - ss / 2, ss, ss, ss * 0.22);
+    rr(ctx, sx0, midY - ss / 2, ss, ss, ss * 0.24);
     ctx.fill();
-    ctx.lineWidth = 1;
+    // 顶部玻璃高光
+    var shl = ctx.createLinearGradient(0, midY - ss / 2, 0, midY);
+    shl.addColorStop(0, 'rgba(255,255,255,0.34)');
+    shl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = shl;
+    rr(ctx, sx0 + 1, midY - ss / 2 + 1, ss - 2, ss * 0.48, ss * 0.22);
+    ctx.fill();
+    ctx.lineWidth = 1.2;
     ctx.strokeStyle = info.stroke;
-    rr(ctx, sx0 + 0.5, midY - ss / 2 + 0.5, ss - 1, ss - 1, ss * 0.2);
+    rr(ctx, sx0 + 0.6, midY - ss / 2 + 0.6, ss - 1.2, ss - 1.2, ss * 0.22);
     ctx.stroke();
-    text(ctx, '' + p.cards[c], scx - ss * 0.08, midY - ss * 0.12, ss * 0.44, info.onChip, 'center', true, info.onChip === '#ffffff' ? 'rgba(0,0,0,0.3)' : null);
-    // 宝石数角标：圆形筹码（资源色渐变 + 描边 + 高光，与右侧黄金筹码同尺寸 gr）
+    text(ctx, '' + p.cards[c], scx - ss * 0.08, midY - ss * 0.12, ss * 0.44, info.onChip, 'center', true, info.onChip === '#ffffff' ? 'rgba(0,0,0,0.35)' : null);
+    // 宝石数角标：圆形筹码（投影 + 资源色渐变 + 描边 + 高光，与右侧黄金筹码同尺寸 gr）
     var br = gr;
     var ocx = scx + ss * 0.3, ocy = midY + ss * 0.34;
+    ctx.beginPath();
+    ctx.arc(ocx, ocy + br * 0.14, br * 1.02, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.fill();
     drawGemChip(ctx, ocx, ocy, br, info.gem, info.gemDark, info.stroke);
-    text(ctx, '' + p.gems[c], ocx, ocy + 0.5, br * 0.95, info.onChip, 'center', true, info.onChip === '#ffffff' ? 'rgba(0,0,0,0.35)' : null);
+    text(ctx, '' + p.gems[c], ocx, ocy + 0.5, br * 0.95, info.onChip, 'center', true, info.onChip === '#ffffff' ? 'rgba(0,0,0,0.4)' : null);
   }
 
   // 黄金筹码
   var gcx = x0 + 5 * (ss + sgap) + gr + 2;
+  ctx.beginPath();
+  ctx.arc(gcx, midY + gr * 0.14, gr * 1.02, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.fill();
   drawGemChip(ctx, gcx, midY, gr, GOLD_INFO.gem, GOLD_INFO.gemDark, GOLD_INFO.stroke);
-  text(ctx, '' + p.gold, gcx, midY + 0.5, gr * 0.95, '#ffffff', 'center', true, 'rgba(0,0,0,0.35)');
+  text(ctx, '' + p.gold, gcx, midY + 0.5, gr * 0.95, '#ffffff', 'center', true, 'rgba(0,0,0,0.4)');
 
   // 保留牌（等比缩放，右端错位排列：第 0 张最左，最新保留的最右完整可见；牌堆盲保留 = 卡背，展示区保留 = 真实牌面）
   if (showN) {
@@ -2997,7 +3332,12 @@ function drawPanelContent(ctx, CW, CH, p, pi, isCurrent) {
       }
       // 盲保留（牌堆取牌）默认背面示人；玩家点「查看」后该玩家的背面牌以正面示人
       var ctex = (r2.faceDown && !viewFace) ? cardBackTex(r2.card.tier, rw, rh) : cardTex(r2.card, rw, rh);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 1.5;
       ctx.drawImage(ctex.image, bx2, by2, rw, rh);
+      ctx.restore();
       rcCards.push({ cx: bx2 + rw / 2, cy: midY, w: rw, h: rh, uid: r2.card.uid, visCx: visCx2, visW: visW2 });
     }
   }
@@ -3070,18 +3410,26 @@ var Home = {
   build: function () {
     var W = R.W, H = R.H;
     var bg = makeTex('hbg', W, H, function (ctx, w, h) {
-      // 深蓝黑渐变基底（比旧版更深更沉，衬托金色 UI）
+      // 1) 深蓝黑渐变基底
       var g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#0d1424');
-      g.addColorStop(0.5, '#16203a');
-      g.addColorStop(1, '#0a0e1a');
+      g.addColorStop(0, '#0b1222');
+      g.addColorStop(0.45, '#14213c');
+      g.addColorStop(1, '#080d18');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
-      // 氛围光晕：顶部暖金 + 左下冷蓝 + 右下暗紫（低透明度，营造空间纵深）
+      // 2) 中央聚光（标题与主按钮背后的柔光，聚焦视线）
+      var cx = w * 0.5, cy = h * 0.36, cr = Math.max(w, h) * 0.56;
+      var spot = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+      spot.addColorStop(0, 'rgba(78,120,205,0.26)');
+      spot.addColorStop(0.5, 'rgba(56,88,150,0.12)');
+      spot.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, w, h);
+      // 3) 氛围光晕：顶部暖金 + 左下冷蓝 + 右下暗紫（低透明度，营造空间纵深）
       var glows = [
-        [w * 0.5, h * 0.14, Math.max(w, h) * 0.48, 'rgba(240,201,60,0.10)'],
-        [w * 0.05, h * 0.92, Math.max(w, h) * 0.42, 'rgba(63,127,212,0.13)'],
-        [w * 0.97, h * 0.74, Math.max(w, h) * 0.44, 'rgba(96,64,160,0.10)'],
+        [w * 0.5, h * 0.1, Math.max(w, h) * 0.44, 'rgba(240,201,60,0.12)'],
+        [w * 0.04, h * 0.94, Math.max(w, h) * 0.42, 'rgba(63,127,212,0.14)'],
+        [w * 0.97, h * 0.78, Math.max(w, h) * 0.44, 'rgba(118,74,188,0.12)'],
       ];
       glows.forEach(function (gp) {
         var gg = ctx.createRadialGradient(gp[0], gp[1], 0, gp[0], gp[1], gp[2]);
@@ -3090,21 +3438,25 @@ var Home = {
         ctx.fillStyle = gg;
         ctx.fillRect(0, 0, w, h);
       });
-      // 底部渐深（视觉重心下沉）
+      // 4) 菱格纹（中央清晰、四周渐隐）+ 底部渐深（视觉重心下沉）
+      drawRhombusPattern(ctx, w, h, 0.085);
+      var fade = ctx.createRadialGradient(cx, h * 0.45, Math.min(w, h) * 0.2, cx, h * 0.45, Math.max(w, h) * 0.68);
+      fade.addColorStop(0, 'rgba(8,12,22,0)');
+      fade.addColorStop(0.6, 'rgba(8,12,22,0.42)');
+      fade.addColorStop(1, 'rgba(6,9,16,0.86)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, w, h);
       var dg = ctx.createLinearGradient(0, h * 0.72, 0, h);
       dg.addColorStop(0, 'rgba(0,0,0,0)');
       dg.addColorStop(1, 'rgba(0,0,0,0.42)');
       ctx.fillStyle = dg;
       ctx.fillRect(0, 0, w, h);
-      // 极淡菱格纹（呼应对局桌面织锦底纹）
-      drawRhombusPattern(ctx, w, h, 0.05);
-      // 精致宝石装饰：刻面宝石（与游戏内资源堆同款渲染引擎）+ 同色系光晕，避开中央 UI 竖列
+      // 5) 精致宝石装饰：刻面宝石（与游戏内资源堆同款渲染引擎）+ 同色系光晕 + 十字星芒，避开中央 UI 竖列
       var gems = [
-        { x: w * 0.09, y: h * 0.7, r: Math.min(30, w * 0.055), key: 'B' },
-        { x: w * 0.92, y: h * 0.66, r: Math.min(26, w * 0.05), key: 'Y' },
-        { x: w * 0.08, y: h * 0.3, r: Math.min(20, w * 0.038), key: 'G' },
-        { x: w * 0.91, y: h * 0.24, r: Math.min(24, w * 0.045), key: 'R' },
-        { x: w * 0.5, y: h * 0.07, r: Math.min(15, w * 0.028), key: 'K' },
+        { x: w * 0.1, y: h * 0.68, r: Math.min(38, w * 0.066), key: 'B' },
+        { x: w * 0.9, y: h * 0.44, r: Math.min(33, w * 0.058), key: 'Y' },
+        { x: w * 0.09, y: h * 0.27, r: Math.min(25, w * 0.044), key: 'G' },
+        { x: w * 0.91, y: h * 0.24, r: Math.min(27, w * 0.048), key: 'R' },
       ];
       gems.forEach(function (gp) {
         var P = GEM_CUT_PARAMS[gp.key];
@@ -3113,23 +3465,27 @@ var Home = {
         var rgb = gemHexToRgb(info.gem);
         ctx.save();
         // 同色系柔和光晕：范围更大、强度更低，深色背景下衬托刻面宝石
-        var haloR = gp.r * 3.6;
+        var haloR = gp.r * 3.4;
         var halo = ctx.createRadialGradient(gp.x, gp.y, 0, gp.x, gp.y, haloR);
-        halo.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.16)');
-        halo.addColorStop(0.55, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.055)');
+        halo.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.22)');
+        halo.addColorStop(0.5, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.07)');
         halo.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
-        ctx.globalAlpha = 0.9;
         ctx.fillStyle = halo;
         ctx.fillRect(gp.x - haloR, gp.y - haloR, haloR * 2, haloR * 2);
-        // 刻面宝石（与资源堆同款；轻微半透明融入背景）
-        ctx.globalAlpha = 0.8;
+        // 刻面宝石（带柔和落影）
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = gp.r * 0.5;
+        ctx.shadowOffsetY = gp.r * 0.16;
+        ctx.globalAlpha = 0.94;
         drawFacetedGem(ctx, gp.x, gp.y, gp.r, P);
         ctx.restore();
+        // 星芒高光（左上受光面）
+        drawSparkle(ctx, gp.x - gp.r * 0.3, gp.y - gp.r * 0.32, gp.r * 0.46, 0.9);
       });
-      // 极淡噪点（材质颗粒感，避免色阶断层）
-      var nCount = Math.round(w * h * 0.00022);
+      // 6) 极淡噪点（材质颗粒感，避免色阶断层）
+      var nCount = Math.round(w * h * 0.0002);
       for (var n = 0; n < nCount; n++) {
-        ctx.globalAlpha = Math.random() * 0.04;
+        ctx.globalAlpha = Math.random() * 0.035;
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(Math.random() * w, Math.random() * h, 1.2, 1.2);
       }
@@ -3182,21 +3538,22 @@ var Home = {
     var by = H / 2 - H * 0.52;
     for (var i = 0; i < 3; i++) {
       var key = 'home:p' + (i + 2);
-      mkMesh(luxeBtnTex(labels[i], bw, bh, { c1: '#3c4f78', c2: '#232f4d', fg: '#e3ecfb', border: 'rgba(0,0,0,0.4)', key: key }), bw, bh, bx0 + i * (bw + 14), by, 2);
+      mkMesh(luxeBtnTex(labels[i], bw, bh, { c1: '#25375c', c2: '#101b32', fg: '#dce7fa', border: 'rgba(246,216,120,0.3)', key: key }), bw, bh, bx0 + i * (bw + 14), by, 2);
       addClickable(key, bx0 + i * (bw + 14), by, bw, bh, 2);
     }
     Home.playerBtns = { x: bx0, y: by, w: bw, h: bh, gap: 14 };
 
-    var sbw = Math.min(220, W * 0.5), sbh = 56;
+    var sbw = Math.min(240, W * 0.52), sbh = 58;
     var startY = H / 2 - H * 0.68;
     // 「人机」按钮：位于「开始游戏」右侧，宽度缩小
-    var aibw = Math.min(60, W * 0.2), aibh = 44;
+    var aibw = Math.min(64, W * 0.2), aibh = 46;
     var aiGap = 12;
     var aiX = sbw / 2 + aiGap + aibw / 2;
-    // 「人机」按钮：与「开始游戏」相近的蓝色系，但更偏青绿、略暗一点，形成细微区分
-    mkMesh(luxeBtnTex('人 机', aibw, aibh, { c1: '#4f9bb8', c2: '#24536e', fg: '#eaf6fb', border: 'rgba(8,30,45,0.45)', key: 'ai' }), aibw, aibh, aiX, startY, 2);
+    // 「人机」按钮：青蓝玻璃质感，与金色主按钮形成冷暖对比
+    mkMesh(luxeBtnTex('人 机', aibw, aibh, { c1: '#3a93b4', c2: '#1a4a63', fg: '#eaf8fd', border: 'rgba(150,232,255,0.42)', key: 'ai' }), aibw, aibh, aiX, startY, 2);
     addClickable('home:ai', aiX, startY, aibw, aibh, 2);
-    mkMesh(luxeBtnTex('开 始 游 戏', sbw, sbh, { c1: '#5f9ef0', c2: '#2a56a8', fg: '#fff', border: 'rgba(10,25,60,0.55)', key: 'start' }), sbw, sbh, 0, startY, 2);
+    // 「开始游戏」主按钮：鎏金渐变（与金色标题呼应，深棕字保证可读性）
+    mkMesh(luxeBtnTex('开 始 游 戏', sbw, sbh, { c1: '#ffe390', c2: '#c98a1e', fg: '#3b2406', border: 'rgba(92,56,8,0.85)', topLine: 'rgba(255,252,235,0.9)', key: 'start' }), sbw, sbh, 0, startY, 2);
     addClickable('home:start', 0, startY, sbw, sbh, 2);
 
     // 有对局存档时，在开始按钮下方显示「对局读取」按钮（读档成功/失败后自动清理）
@@ -3204,7 +3561,7 @@ var Home = {
     var rbh = 44, ry = 0;
     if (hasS) {
       ry = startY - sbh / 2 - 14 - rbh / 2;
-      mkMesh(luxeBtnTex('对 局 读 取', sbw, rbh, { c1: '#3da06a', c2: '#23613f', fg: '#fff', border: 'rgba(0,30,15,0.5)', key: 'load' }), sbw, rbh, 0, ry, 2);
+      mkMesh(luxeBtnTex('对 局 读 取', sbw, rbh, { c1: '#3aa872', c2: '#1c5e3e', fg: '#fff', border: 'rgba(150,255,205,0.5)', key: 'load' }), sbw, rbh, 0, ry, 2);
       addClickable('home:load', 0, ry, sbw, rbh, 2);
     }
 
@@ -3218,10 +3575,10 @@ var Home = {
       ? ry - rbh / 2 - 14 - zbb / 2        // 读取按钮下方
       : startY - sbh / 2 - 18 - zbb / 2;   // 开始按钮下方
     var zxL = -(ztw / 2 + zgap + zbb / 2), zxR = -zxL;
-    mkMesh(luxeBtnTex('-', zbb, zbb, { c1: '#414f6d', c2: '#2b3750', fg: '#dbe4f5', border: 'rgba(0,0,0,0.4)', key: 'zo' }), zbb, zbb, zxL, zy, 2);
+    mkMesh(luxeBtnTex('-', zbb, zbb, { c1: '#243657', c2: '#121d34', fg: '#d6e2f7', border: 'rgba(246,216,120,0.28)', key: 'zo' }), zbb, zbb, zxL, zy, 2);
     addClickable('home:zoomOut', zxL, zy, zbb, zbb, 2);
     mkTextMesh(ztxt, 0, zy, zts, '#cfd8e8', { key: 'zoom', bold: false });
-    mkMesh(luxeBtnTex('+', zbb, zbb, { c1: '#414f6d', c2: '#2b3750', fg: '#dbe4f5', border: 'rgba(0,0,0,0.4)', key: 'zi' }), zbb, zbb, zxR, zy, 2);
+    mkMesh(luxeBtnTex('+', zbb, zbb, { c1: '#243657', c2: '#121d34', fg: '#d6e2f7', border: 'rgba(246,216,120,0.28)', key: 'zi' }), zbb, zbb, zxR, zy, 2);
     addClickable('home:zoomIn', zxR, zy, zbb, zbb, 2);
 
     // 底部规则文本：左侧加圆形感叹号「玩法说明」按钮；有历史记录时「记录」按钮位于文本右侧；
@@ -3317,27 +3674,53 @@ var PauseModal = {
     SceneRoot.root.add(g);
     var W = R.W, H = R.H;
     mkMeshIn(makeTex('pshade', W, H, function (ctx, w, h) {
-      ctx.fillStyle = 'rgba(5,8,14,0.72)';
+      ctx.fillStyle = 'rgba(4,7,13,0.78)';
       ctx.fillRect(0, 0, w, h);
     }), W, H, 0, 0, 9, g);
-    var bw = Math.min(300, W * 0.7), bh = 258;
+    var bw = Math.min(310, W * 0.72), bh = 266;
     mkMeshIn(makeTex('ppanel', bw, bh, function (ctx, w, h) {
-      ctx.fillStyle = '#1d2637';
-      rr(ctx, 0, 0, w, h, 14);
+      // 深蓝玻璃底
+      var pg = ctx.createLinearGradient(0, 0, 0, h);
+      pg.addColorStop(0, '#26365a');
+      pg.addColorStop(0.5, '#18243f');
+      pg.addColorStop(1, '#0e1729');
+      ctx.fillStyle = pg;
+      rr(ctx, 0, 0, w, h, 16);
       ctx.fill();
-      ctx.strokeStyle = '#3d4f75';
-      ctx.lineWidth = 2;
-      rr(ctx, 2, 2, w - 4, h - 4, 12);
+      // 顶部内高光
+      var hl = ctx.createLinearGradient(0, 0, 0, 48);
+      hl.addColorStop(0, 'rgba(255,255,255,0.14)');
+      hl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hl;
+      rr(ctx, 1, 1, w - 2, 48, 15);
+      ctx.fill();
+      // 金色细框
+      ctx.strokeStyle = 'rgba(246,216,120,0.6)';
+      ctx.lineWidth = 1.6;
+      rr(ctx, 1, 1, w - 2, h - 2, 15);
       ctx.stroke();
-      text(ctx, '游戏暂停', w / 2, 36, 18, '#f5d76e', 'center');
-      text(ctx, '当前进度已保留', w / 2, 64, 11, 'rgba(255,255,255,0.55)', 'center', false);
+      text(ctx, '游戏暂停', w / 2, 40, 19, '#f8df8e', 'center');
+      // 装饰线：左右金线 + 中央菱形
+      var ly = 62;
+      ctx.strokeStyle = 'rgba(246,216,120,0.42)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 64, ly); ctx.lineTo(w / 2 - 9, ly);
+      ctx.moveTo(w / 2 + 9, ly); ctx.lineTo(w / 2 + 64, ly);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(246,216,120,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(w / 2, ly - 4); ctx.lineTo(w / 2 + 4, ly); ctx.lineTo(w / 2, ly + 4); ctx.lineTo(w / 2 - 4, ly);
+      ctx.closePath();
+      ctx.fill();
+      text(ctx, '当前进度已保留', w / 2, 84, 11, 'rgba(200,216,240,0.66)', 'center', false);
     }), bw, bh, 0, 12, 10, g);
-    var bw2 = Math.min(200, bw * 0.7), bh2 = 42;
-    mkMeshIn(btnTex('继续游戏', bw2, bh2, { bg: '#2e8b57', fg: '#fff', border: '#1f6b41', key: 'pres' }), bw2, bh2, 0, 20, 11, g);
+    var bw2 = Math.min(204, bw * 0.72), bh2 = 42;
+    mkMeshIn(btnTex('继续游戏', bw2, bh2, { bg: '#22a06b', fg: '#fff', border: 'rgba(150,255,205,0.65)', key: 'pres' }), bw2, bh2, 0, 20, 11, g);
     addClickable('pause:resume', 0, 20, bw2, bh2, 11);
-    mkMeshIn(btnTex(this.saved ? '已存档 ✓' : '对局存档', bw2, bh2, { bg: this.saved ? '#3a465e' : '#b8860b', fg: this.saved ? '#9fb2cc' : '#fff', border: this.saved ? '#4a5874' : '#8a6508', key: 'psave' }), bw2, bh2, 0, -36, 11, g);
+    mkMeshIn(btnTex(this.saved ? '已存档 ✓' : '对局存档', bw2, bh2, { bg: this.saved ? '#2a3a58' : '#d09a2c', fg: this.saved ? '#9fb2cc' : '#2e1d04', border: this.saved ? 'rgba(120,146,196,0.45)' : 'rgba(255,236,170,0.75)', key: 'psave' }), bw2, bh2, 0, -36, 11, g);
     addClickable('pause:save', 0, -36, bw2, bh2, 11);
-    mkMeshIn(btnTex('返回首页', bw2, bh2, { bg: '#3a465e', fg: '#cfd8e8', border: '#4a5874', key: 'phome' }), bw2, bh2, 0, -92, 11, g);
+    mkMeshIn(btnTex('返回首页', bw2, bh2, { bg: '#2a3a5c', fg: '#dbe6fa', border: 'rgba(246,216,120,0.32)', key: 'phome' }), bw2, bh2, 0, -92, 11, g);
     addClickable('pause:home', 0, -92, bw2, bh2, 11);
   },
   onTap: function (key) {
@@ -3497,38 +3880,10 @@ function helpGemRow() {
   }, 380, 62);
 }
 
-// 插画：发展卡牌面（与游戏 cardTex 同款视觉：色渐变底 + 左上分 + 左下成本筹码）
+// 插画：发展卡牌面（直接复用游戏 cardTex，与对局内卡牌完全一致）
 function helpCardFace(ctx, W, H, card) {
-  var info = COLOR_INFO[card.provide];
-  var bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, info.c1);
-  bg.addColorStop(1, info.c2);
-  ctx.fillStyle = bg;
-  rr(ctx, 0, 0, W, H, Math.min(8, W * 0.12));
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-  rr(ctx, 1, 1, W - 2, H - 2, Math.min(7, W * 0.11));
-  ctx.stroke();
-  ctx.save();
-  ctx.globalAlpha = 0.35;
-  drawGemChip(ctx, W * 0.68, H * 0.4, H * 0.2, info.gem, info.gemDark, info.stroke);
-  ctx.restore();
-  if (card.points > 0) {
-    text(ctx, '' + card.points, W * 0.16, H * 0.15, Math.max(15, W * 0.4), '#ffd94d', 'center', true, 'rgba(90,60,0,0.65)');
-  }
-  var items = [];
-  for (var c = 0; c < 5; c++) if (card.cost[c] > 0) items.push(c);
-  var cr = Math.min(W * 0.15, H * 0.105);
-  var padB = H * 0.07, padL = W * 0.08;
-  items.forEach(function (ci, idx) {
-    var col = idx % 2, row = Math.floor(idx / 2);
-    var cx = padL + cr + col * (cr * 2 + W * 0.05);
-    var cy = H - padB - cr - row * (cr * 2 + H * 0.045);
-    var cinfo = COLOR_INFO[COLORS[ci]];
-    drawGemChip(ctx, cx, cy, cr, cinfo.gem, cinfo.gemDark, cinfo.stroke);
-    text(ctx, '' + card.cost[ci], cx, cy + 0.5, cr * 1.05, cinfo.onChip, 'center', true, cinfo.onChip === '#ffffff' ? 'rgba(0,0,0,0.35)' : null);
-  });
+  var tex = cardTex({ uid: 'helpcard', points: card.points, provide: card.provide, cost: card.cost, tier: card.tier }, W, H);
+  ctx.drawImage(tex.image, 0, 0, W, H);
 }
 function helpDevCard() {
   return helpCanvas(function (ctx, w, h) {
@@ -3540,49 +3895,10 @@ function helpDevCard() {
   }, 150, 196);
 }
 
-// 插画：贵族卡牌面（与游戏 nobleTex 同款视觉：米白底 + 需求方块 + 3 分；可配 base64 背景插画）
+// 插画：贵族卡牌面（直接复用游戏 nobleTex，与对局内贵族卡完全一致）
 function helpNobleFace(ctx, W, H, req, imgIdx) {
-  var bgImg = imgIdx != null ? nobleImgAt(imgIdx) : null;
-  var imgReady = bgImg && bgImg.complete && bgImg.naturalWidth > 0;
-  if (imgReady) {
-    ctx.save();
-    rr(ctx, 0, 0, W, H, Math.min(8, W * 0.12));
-    ctx.clip();
-    ctx.drawImage(bgImg, 0, 0, W, H);
-    ctx.restore();
-  } else {
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#fdfdf7');
-    bg.addColorStop(1, '#f2ead6');
-    ctx.fillStyle = bg;
-    rr(ctx, 0, 0, W, H, Math.min(8, W * 0.12));
-    ctx.fill();
-  }
-  // 无卡面边线（设计去掉了外框描边，仅保留圆角底色）
-  var items = [];
-  for (var c = 0; c < 5; c++) if (req[c] > 0) items.push(c);
-  var sgap = 3;
-  var ss = Math.min(W * 0.28, (H - 2 * sgap) / 3);
-  var totalH = items.length * ss + (items.length - 1) * sgap;
-  var y0 = (H - totalH) / 2;
-  items.forEach(function (ci, idx) {
-    var cinfo = COLOR_INFO[COLORS[ci]];
-    var x = W * 0.09, y = y0 + idx * (ss + sgap);
-    var g2 = ctx.createLinearGradient(0, y, 0, y + ss);
-    g2.addColorStop(0, cinfo.gem);
-    g2.addColorStop(1, cinfo.gemDark);
-    ctx.fillStyle = g2;
-    rr(ctx, x, y, ss, ss, ss * 0.22);
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = cinfo.stroke;
-    rr(ctx, x + 0.5, y + 0.5, ss - 1, ss - 1, ss * 0.2);
-    ctx.stroke();
-    text(ctx, '' + req[ci], x + ss / 2, y + ss / 2 + 0.5, ss * 0.52, cinfo.onChip, 'center', true, cinfo.onChip === '#ffffff' ? 'rgba(0,0,0,0.3)' : null);
-  });
-  text(ctx, '3', W * 0.74, H * 0.74, Math.max(14, W * 0.42), '#f2c93c', 'center', true, 'rgba(120,90,10,0.5)');
-  // 表面光泽覆盖层（与对局 nobleTex 同款：参数 OVERLAY_PARAMS.noble）
-  drawCardOverlayFx(ctx, W, H, Math.min(8, W * 0.12), OVERLAY_PARAMS.noble);
+  var tex = nobleTex({ uid: 'N' + (imgIdx == null ? 0 : imgIdx), req: req, points: 3 }, W, H);
+  ctx.drawImage(tex.image, 0, 0, W, H);
 }
 function helpNobleCard() {
   var imgIdx = 6;   // NOBLE_DEFS 下标 6 = [4,0,0,0,4]（4 白 + 4 黑）
@@ -3609,200 +3925,135 @@ function helpNobleCard() {
   return cv;
 }
 
-// 插画：三级牌堆（牌背叠放，与游戏 cardBackTex 同款视觉）
+// 插画：三级牌堆（牌背叠放，直接复用游戏 cardBackTex，与对局牌堆完全一致）
 function helpDeck() {
   return helpCanvas(function (ctx, w, h) {
-    var colors = { 1: '#7fae5e', 2: '#5e8fae', 3: '#9a6fc0' };
-    var cw = w * 0.22, ch = h * 0.72;
+    var ch = Math.round(h * 0.72), cw = Math.round(ch / 1.42);
+    var step = cw * 0.62;
     [1, 2, 3].forEach(function (tier, i) {
-      var x = w / 2 - cw / 2 + (i - 1) * cw * 0.32;
-      var y = h * 0.1 + i * 2.5;
-      ctx.fillStyle = colors[tier];
-      rr(ctx, x, y, cw, ch, Math.min(7, cw * 0.1));
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-      rr(ctx, x + 2, y + 2, cw - 4, ch - 4, Math.min(6, cw * 0.09));
-      ctx.stroke();
+      var x = w / 2 - cw / 2 + (i - 1) * step;
+      var y = (h - 4 - ch) / 2 + (2 - i) * 1.5;
+      var tex = cardBackTex(tier, cw, ch);
       ctx.save();
-      ctx.translate(x + cw / 2, y + ch / 2);
-      ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.fillRect(-cw * 0.16, -cw * 0.16, cw * 0.32, cw * 0.32);
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+      ctx.drawImage(tex.image, x, y, cw, ch);
       ctx.restore();
-      text(ctx, tier === 1 ? 'I' : tier === 2 ? 'II' : 'III', x + cw / 2, y + ch / 2, Math.max(11, cw * 0.3), 'rgba(255,255,255,0.9)', 'center');
     });
-    text(ctx, '一级 · 二级 · 三级', w / 2, h - 5, 12, 'rgba(223,232,248,0.85)', 'center');
+    text(ctx, '一级 · 二级 · 三级', w / 2, h - 3, 11, 'rgba(223,232,248,0.85)', 'center');
   }, 300, 100);
 }
 
-// 插画：玩家面板（一）—— 与游戏面板同款：菱形计分 + 资源槽（卡数/宝石数）+ 黄金圆
+// 插画：玩家面板（一）—— 直接复用游戏 drawPanelContent（深蓝玻璃板 + 金菱形 + 玻璃圆 + 资源槽 + 黄金）
 function helpPanelMain() {
   return helpCanvas(function (ctx, w, h) {
-    var midY = h * 0.52;
-    var pad = Math.max(5, h * 0.07);
-    // 底板：灰色渐变圆角条（同 drawPanelContent）
-    var bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, 'rgba(148,152,162,0.66)');
-    bg.addColorStop(1, 'rgba(104,108,120,0.66)');
-    ctx.fillStyle = bg;
-    rr(ctx, 1, 1, w - 2, h - 2, Math.min(10, h * 0.24));
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    rr(ctx, 1.5, 1.5, w - 3, h - 3, Math.min(9, h * 0.22));
-    ctx.stroke();
-    ctx.fillStyle = '#5e8fae';
-    ctx.globalAlpha = 0.9;
-    rr(ctx, 6, h - 4.5, w - 12, 2.5, 1.2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // 1) 计分：四边菱形（金色渐变圆角方块旋转 45°）+ 中间金色分数（同发展卡分值色）
-    var db = h * 0.21;
-    var bcx = pad + db * 0.95, bcy = h * 0.36;
-    ctx.save();
-    ctx.translate(bcx, bcy);
-    ctx.rotate(Math.PI / 4);
-    var dg = ctx.createLinearGradient(-db, -db, db, db);
-    dg.addColorStop(0, '#f2b845');
-    dg.addColorStop(1, '#b97814');
-    ctx.fillStyle = dg;
-    var ds = db * 0.78;
-    rr(ctx, -ds, -ds, ds * 2, ds * 2, ds * 0.3);
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#8a5c10';
-    rr(ctx, -ds, -ds, ds * 2, ds * 2, ds * 0.3);
-    ctx.stroke();
-    ctx.restore();
-    text(ctx, '12', bcx, bcy + 1, Math.max(15, db * 0.88), '#ffffff', 'center', true, 'rgba(70,42,0,0.55)');
-
-    // 2) 资源圆：手上宝石+黄金总数 / 上限 10（同 drawPanelContent：灰圆 + 金色斜线）
-    var scr = Math.min(h * 0.18, 18);
-    var ccx = bcx + db * 0.9 + scr + 5, ccy = midY;
-    ctx.beginPath();
-    ctx.arc(ccx, ccy, scr, 0, Math.PI * 2);
-    ctx.fillStyle = '#e9ebee';
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#9aa0a8';
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(ccx - scr * 0.62, ccy + scr * 0.62);
-    ctx.lineTo(ccx + scr * 0.62, ccy - scr * 0.62);
-    ctx.strokeStyle = '#c9a227';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    text(ctx, '7', ccx - scr * 0.32, ccy - scr * 0.32, scr * 0.64, '#3c4048', 'center');
-    text(ctx, '10', ccx + scr * 0.38, ccy + scr * 0.38, scr * 0.48, '#8a6d1d', 'center');
-
-    // 3) 5 色资源槽：色渐变矩形（大数 = 发展卡数）+ 右下圆形筹码（宝石数，同发展卡成本配色）
-    var cardsN = [1, 1, 1, 1, 1], gemsN = [1, 2, 1, 0, 1];
-    var x0 = ccx + scr + 8;
-    var xEnd = w - pad - 4;
-    var ss = Math.min(h * 0.34, (xEnd - x0 - 16 - 8) / 5.7);
-    ss = Math.max(14, ss);
-    var sgap = ss * 0.14;
-    for (var i = 0; i < 5; i++) {
-      var c = COLORS[i], info = COLOR_INFO[c];
-      var sx0 = x0 + i * (ss + sgap);
-      var scx = sx0 + ss / 2;
-      var sg = ctx.createLinearGradient(0, midY - ss / 2, 0, midY + ss / 2);
-      sg.addColorStop(0, info.gem);
-      sg.addColorStop(1, info.gemDark);
-      ctx.fillStyle = sg;
-      rr(ctx, sx0, midY - ss / 2, ss, ss, ss * 0.22);
-      ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = info.stroke;
-      rr(ctx, sx0 + 0.5, midY - ss / 2 + 0.5, ss - 1, ss - 1, ss * 0.2);
-      ctx.stroke();
-      text(ctx, '' + cardsN[i], scx - ss * 0.08, midY - ss * 0.12, ss * 0.44, info.onChip, 'center', true, info.onChip === '#ffffff' ? 'rgba(0,0,0,0.3)' : null);
-      // 宝石数角标（右下圆形筹码：资源色渐变 + 计数，尺寸同下方黄金 gr）
-      var br = Math.min(h * 0.18, 13);
-      var ocx = scx + ss * 0.3, ocy = midY + ss * 0.34;
-      drawGemChip(ctx, ocx, ocy, br, info.gem, info.gemDark, info.stroke);
-      text(ctx, '' + gemsN[i], ocx, ocy + 0.5, br * 0.95, info.onChip, 'center', true, info.onChip === '#ffffff' ? 'rgba(0,0,0,0.35)' : null);
-    }
-
-    // 4) 黄金：圆形筹码 + 数字
-    var gr = Math.min(h * 0.18, 13);
-    var gcx = x0 + 5 * (ss + sgap) + gr + 2;
-    drawGemChip(ctx, gcx, midY, gr, GOLD_INFO.gem, GOLD_INFO.gemDark, GOLD_INFO.stroke);
-    text(ctx, '2', gcx, midY + 0.5, gr * 0.95, '#ffffff', 'center', true, 'rgba(0,0,0,0.35)');
-
-    // 底部说明（浅灰底上用深色字）
-    text(ctx, '菱形=分数 · 7/10=手上资源 · 色块=发展卡/筹码=宝石 · 金圆=黄金', w / 2, h - 12, 11, 'rgba(153,217,234,0.88)', 'center');
-  }, 380, 104);
+    var ph = h - 14;   // 面板高度；底部留一行说明
+    var demo = {
+      theme: PLAYER_THEMES[POS_THEME[0]],   // 与对局下方席位同色（绿方）
+      score: 12,
+      cards: { W: 1, B: 1, G: 1, R: 1, K: 1 },
+      gems: { W: 1, B: 2, G: 1, R: 0, K: 1 },
+      gold: 2,
+      reserved: [],
+      isAI: false
+    };
+    drawPanelContent(ctx, w, ph, demo, 0, true);
+    text(ctx, '菱形=分数 · 7/10=手上资源 · 色块=发展卡/筹码=宝石 · 金圆=黄金', w / 2, h - 6, 10.5, 'rgba(214,226,246,0.82)', 'center');
+  }, 380, 112);
 }
 
-// 插画：玩家面板（二）—— 保留区（最多 3 张叠放）
+// 插画：玩家面板（二）—— 保留区（深蓝玻璃底板 + 金线；牌面直接复用游戏 cardTex）
 function helpReserve() {
   return helpCanvas(function (ctx, w, h) {
-    ctx.fillStyle = 'rgba(28,34,46,0.95)';
-    rr(ctx, 0, 0, w, h, 10);
+    // 底板：深蓝玻璃渐变 + 顶部内高光 + 金线描边（与玩家面板同款语言）
+    var bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, 'rgba(50,70,116,0.96)');
+    bg.addColorStop(0.45, 'rgba(30,46,80,0.96)');
+    bg.addColorStop(1, 'rgba(16,25,46,0.97)');
+    ctx.fillStyle = bg;
+    rr(ctx, 1, 1, w - 2, h - 2, 12);
     ctx.fill();
+    ctx.save();
+    rr(ctx, 1, 1, w - 2, h - 2, 12);
+    ctx.clip();
+    var hl = ctx.createLinearGradient(0, 0, 0, 22);
+    hl.addColorStop(0, 'rgba(255,255,255,0.1)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hl;
+    ctx.fillRect(0, 0, w, 24);
+    ctx.restore();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#3d4f75';
-    rr(ctx, 1, 1, w - 2, h - 2, 9);
+    ctx.strokeStyle = 'rgba(246,216,120,0.42)';
+    rr(ctx, 1, 1, w - 2, h - 2, 12);
     ctx.stroke();
-    // 3 张彩色小卡叠放（第 2 张最新，最右完整可见）
-    var cw = 62, ch = 50, y0 = 21, x0 = 20;
-    for (var j = 2; j >= 0; j--) {
-      var x = x0 + j * cw * 0.4;
-      var info2 = COLOR_INFO[['W', 'B', 'G'][j]];
-      var bg = ctx.createLinearGradient(0, y0, 0, y0 + ch);
-      bg.addColorStop(0, info2.c1);
-      bg.addColorStop(1, info2.c2);
-      ctx.fillStyle = bg;
-      rr(ctx, x, y0, cw, ch, 5);
-      ctx.fill();
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-      rr(ctx, x + 0.5, y0 + 0.5, cw - 1, ch - 1, 4.5);
-      ctx.stroke();
-      // 牌面示意：左上小分 + 中下筹码
-      text(ctx, '' + (j + 1), x + 10, y0 + 12, 13, '#ffd94d', 'center', true, 'rgba(90,60,0,0.5)');
-      drawGemChip(ctx, x + 15, y0 + ch - 14, 6.5, info2.gem, info2.gemDark, info2.stroke);
+
+    // 3 张保留牌叠放（最新保留的在最右完整可见；牌面与对局内完全一致）
+    var ch = h - 22, cw = Math.round(ch / 1.42);
+    var step = cw * 0.62;
+    var x0 = 22, y0 = (h - ch) / 2;
+    var cards = [
+      { uid: 'hr1', tier: 1, points: 0, provide: 'W', cost: [0, 1, 1, 1, 1] },
+      { uid: 'hr2', tier: 2, points: 2, provide: 'B', cost: [5, 0, 3, 0, 0] },
+      { uid: 'hr3', tier: 3, points: 4, provide: 'G', cost: [0, 7, 0, 0, 0] }
+    ];
+    for (var j = 0; j < 3; j++) {
+      var x = x0 + j * step;
+      var tex = cardTex(cards[j], cw, ch);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+      ctx.drawImage(tex.image, x, y0, cw, ch);
+      ctx.restore();
     }
     // 右侧说明
-    text(ctx, '保留区（最多 3 张）', 150, 36, 12, 'rgba(245,215,110,0.95)', 'left', true);
-    text(ctx, '保留时获得 1 个黄金', 150, 58, 10.5, 'rgba(223,232,248,0.85)', 'left');
-    text(ctx, '保留牌只有自己可购买', 150, 74, 10.5, 'rgba(223,232,248,0.85)', 'left');
+    text(ctx, '保留区（最多 3 张）', 150, 32, 12.5, '#f8df8e', 'left', true);
+    text(ctx, '保留时获得 1 个黄金', 150, 54, 10.5, 'rgba(223,232,248,0.88)', 'left');
+    text(ctx, '保留牌只有自己可购买', 150, 71, 10.5, 'rgba(223,232,248,0.88)', 'left');
   }, 340, 92);
 }
 
-// 插画：行动按钮（拿3色 / 拿2个 / 购买 / 保留 + 执行）
+// 插画：行动按钮（拿3色 / 拿2个 / 购买 / 保留 + 执行；直接复用游戏 btnTex 与对局同款配色）
 function helpActions() {
   return helpCanvas(function (ctx, w, h) {
     var labels = ['拿3色', '拿2个', '购买', '保留'];
-    var bw = w * 0.205, bh = h * 0.36, gap = w * 0.03;
+    var bw = w * 0.205, bh = h * 0.34, gap = w * 0.03;
     var total = bw * 4 + gap * 3;
     var x0 = (w - total) / 2;
+    var y0 = h * 0.07;
+    var styles = [
+      { bg: '#2b6fd0', fg: '#fff', border: 'rgba(150,210,255,0.8)', key: 'act0s' },   // 选中态
+      { bg: '#2b3f68', fg: '#f0f5fc', border: 'rgba(246,216,120,0.36)', key: 'act1' },
+      { bg: '#2b3f68', fg: '#f0f5fc', border: 'rgba(246,216,120,0.36)', key: 'act2' },
+      { bg: '#2b3f68', fg: '#f0f5fc', border: 'rgba(246,216,120,0.36)', key: 'act3' }
+    ];
     labels.forEach(function (lb, i) {
       var x = x0 + i * (bw + gap);
-      ctx.fillStyle = '#2c3a56';
-      rr(ctx, x, h * 0.08, bw, bh, Math.min(10, bh * 0.28));
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#3d4f75';
-      rr(ctx, x + 1.5, h * 0.08 + 1.5, bw - 3, bh - 3, Math.min(9, bh * 0.26));
-      ctx.stroke();
-      text(ctx, lb, x + bw / 2, h * 0.08 + bh / 2, Math.min(bh * 0.36, (bw * 0.94) / 3), '#dfe8f8', 'center');
+      var tex = btnTex(lb, bw, bh, styles[i]);
+      ctx.save();
+      if (i === 0) {
+        ctx.shadowColor = 'rgba(80,160,255,0.75)';
+        ctx.shadowBlur = 10;
+      } else {
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+      }
+      ctx.drawImage(tex.image, x, y0, bw, bh);
+      ctx.restore();
     });
-    var exw = w * 0.24, exh = bh;
+    // 执行按钮（绿色 + 柔光，与对局执行按钮同款）
+    var exw = w * 0.25, exh = bh;
     var exx = w / 2 - exw / 2;
-    var exy = h * 0.54;
-    ctx.fillStyle = '#3f7fd4';
-    rr(ctx, exx, exy, exw, exh, Math.min(10, exh * 0.28));
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#2c5588';
-    rr(ctx, exx + 1.5, exy + 1.5, exw - 3, exh - 3, Math.min(9, exh * 0.26));
-    ctx.stroke();
-    text(ctx, '执行 ▶', exx + exw / 2, exy + exh / 2, Math.min(exh * 0.36, (exw * 0.94) / 5), '#fff', 'center');
-    text(ctx, '行动按钮：选好后点「执行」结束回合', w / 2, h - 6, 11, 'rgba(223,232,248,0.85)', 'center');
+    var exy = y0 + bh + h * 0.1;
+    var etex = btnTex('执行 ✓', exw, exh, { bg: '#22a06b', fg: '#fff', border: 'rgba(150,255,205,0.68)', key: 'exe' });
+    ctx.save();
+    ctx.shadowColor = 'rgba(63,224,137,0.6)';
+    ctx.shadowBlur = 10;
+    ctx.drawImage(etex.image, exx, exy, exw, exh);
+    ctx.restore();
+    text(ctx, '行动按钮：选好后点「执行」结束回合', w / 2, h - 6, 10.5, 'rgba(214,226,246,0.82)', 'center');
   }, 340, 112);
 }
 
@@ -5269,13 +5520,43 @@ var GameScreen = {
     this.deckShadows = {}; this.cardShadows = {}; this.nobleShadows = {}; this.gemShadows = {};
 
     var bg = makeTex('gbg', L.W, L.H, function (ctx, w, h) {
+      // 1) 深蓝纵向渐变基底
       var grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, '#182032');
-      grad.addColorStop(0.5, '#202a3f');
-      grad.addColorStop(1, '#141a28');
+      grad.addColorStop(0, '#0d1424');
+      grad.addColorStop(0.48, '#16233c');
+      grad.addColorStop(1, '#0a101d');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
-      drawRhombusPattern(ctx, w, h);   // 桌面底纹：中华传统菱格纹
+      // 2) 中央桌面聚光（以市场区为中心的柔和冷蓝光）
+      var cx = w / 2, cy = h * 0.49, cr = Math.max(w, h) * 0.62;
+      var spot = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+      spot.addColorStop(0, 'rgba(74,118,200,0.24)');
+      spot.addColorStop(0.5, 'rgba(56,92,160,0.10)');
+      spot.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, w, h);
+      // 3) 顶部暖金光（呼应金色 UI）
+      var topG = ctx.createRadialGradient(w * 0.5, -h * 0.06, 0, w * 0.5, -h * 0.06, Math.max(w, h) * 0.46);
+      topG.addColorStop(0, 'rgba(240,201,90,0.12)');
+      topG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = topG;
+      ctx.fillRect(0, 0, w, h);
+      // 4) 菱格织锦底纹（中央清晰、四周渐隐）
+      drawRhombusPattern(ctx, w, h, 0.11);
+      var fade = ctx.createRadialGradient(cx, cy, Math.min(w, h) * 0.18, cx, cy, Math.max(w, h) * 0.66);
+      fade.addColorStop(0, 'rgba(9,14,26,0)');
+      fade.addColorStop(0.62, 'rgba(9,14,26,0.42)');
+      fade.addColorStop(1, 'rgba(7,11,20,0.86)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, w, h);
+      // 5) 极淡噪点（颗粒质感，避免色阶断层）
+      var nCount = Math.round(w * h * 0.00016);
+      for (var n = 0; n < nCount; n++) {
+        ctx.globalAlpha = 0.02 + Math.random() * 0.035;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 1.2, 1.2);
+      }
+      ctx.globalAlpha = 1;
     });
     mkMesh(bg, L.W, L.H, 0, 0, 0);
 
@@ -5284,7 +5565,7 @@ var GameScreen = {
 
     // 暂停按钮（左上角）
     var pb = L.pause;
-    mkMesh(btnTex('暂停', pb.w, pb.h, { bg: 'rgba(40,48,66,0.92)', fg: '#dfe8f8', border: '#4a5874', key: 'pause' }), pb.w, pb.h, pb.x, pb.y, 3);
+    mkMesh(btnTex('暂停', pb.w, pb.h, { bg: 'rgba(30,42,68,0.92)', fg: '#f2e2b8', border: 'rgba(246,216,120,0.42)', key: 'pause' }), pb.w, pb.h, pb.x, pb.y, 3);
     addClickable('pause', pb.x, pb.y, pb.w, pb.h, 3);
 
     // 贵族卡竖列（旋转模式下为顶部横排，卡面随整体旋转 90°）
@@ -5305,8 +5586,8 @@ var GameScreen = {
       if (lb.rot) this.deckMeshes[t].rotation.z = lb.rot;
       this.deckShadows[t] = aoShadow(lb.w, lb.h, lb.x, lb.y, 1.6, { rot: lb.rot });
       // 数量 xN 随牌堆同步旋转：局部偏移 (0, +0.18h) 旋转 +90° → (-0.18h, 0)，文字亦转 +90°
-      var dnum = mkTextMesh('', lb.x, lb.y + lb.h * 0.18, Math.max(9, lb.w * 0.22), '#ffffff', { key: 'dl' + t, stroke: 'rgba(0,0,0,0.55)' });
-      if (lb.rot) { dnum.position.set(lb.x - lb.h * 0.18, lb.y, dnum.position.z); dnum.rotation.z = lb.rot; }
+      var dnum = mkTextMesh('', lb.x, lb.y + lb.h * 0.25, Math.max(9, lb.w * 0.22), '#ffffff', { key: 'dl' + t, stroke: 'rgba(0,0,0,0.55)' });
+      if (lb.rot) { dnum.position.set(lb.x - lb.h * 0.25, lb.y, dnum.position.z); dnum.rotation.z = lb.rot; }
       this.deckLabelNums[t] = dnum;
       addClickable('deck:' + t, lb.x, lb.y, lb.w, lb.h, 1.6, lb.rot);   // 保留模式：点击牌堆盲取 1 张
       for (var c = 0; c < 4; c++) {
@@ -5344,13 +5625,13 @@ var GameScreen = {
     var actLabels = ['拿3色', '拿2个', '购买', '保留'];
     for (var bi = 0; bi < 4; bi++) {
       var b = L.bar.btns[bi];
-      var mesh = mkMesh(btnTex(actLabels[bi], b.w, b.h, { bg: '#2c3a56', fg: '#e8eef8', border: '#3d4f75', key: 'act' + bi }), b.w, b.h, b.x, b.y, 4);
+      var mesh = mkMesh(btnTex(actLabels[bi], b.w, b.h, { bg: '#2b3f68', fg: '#f0f5fc', border: 'rgba(246,216,120,0.34)', key: 'act' + bi }), b.w, b.h, b.x, b.y, 4);
       mesh.rotation.z = b.rot;
       this.actionBtnMeshes[bi] = mesh;
       addClickable('act:' + bi, b.x, b.y, b.w, b.h, 4, b.rot);
     }
     var e = L.bar.exec;
-    this.execBtnMesh = mkMesh(btnTex('执行 ✓', e.w, e.h, { bg: '#2e8b57', fg: '#fff', border: '#1f6b41', key: 'exec' }), e.w, e.h, e.x, e.y, 4);
+    this.execBtnMesh = mkMesh(btnTex('执行 ✓', e.w, e.h, { bg: '#22a06b', fg: '#fff', border: 'rgba(150,255,205,0.6)', key: 'exec' }), e.w, e.h, e.x, e.y, 4);
     this.execBtnMesh.rotation.z = e.rot;
     addClickable('exec', e.x, e.y, e.w, e.h, 4, e.rot);
     this.msgMesh = mkTextMesh('', L.bar.msg.x, L.bar.msg.y, 13, '#cfe0f5', { key: 'msg' });
@@ -5414,14 +5695,9 @@ var GameScreen = {
     var viewBtn = null; // 「查看/关闭」背面保留牌按钮内容坐标（无则 null）
 
     // 面板纹理：不缓存（每回合重绘，分数/宝石/当前玩家高亮变化；旧纹理随 mesh 销毁被 GC）
+    // 底板由 drawPanelContent 以圆角玻璃板绘制（四角透明，露出桌面背景）
     G._pv = (G._pv || 0) + 1;
     var tex = makeTex('panel' + pi + ':' + pos + ':' + G._pv, w, h, function (ctx, W, H) {
-      var grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, 'rgba(30,38,54,0.96)');
-      grad.addColorStop(1, 'rgba(18,24,38,0.96)');
-      ctx.fillStyle = grad;
-      rr(ctx, 0, 0, W, H, 0);
-      ctx.fill();
       if (isHoriz) {
         // 横面板：内容坐标系 = 纹理坐标系
         var dres = drawPanelContent(ctx, W, H, p, pi, isCurrent);
@@ -5563,7 +5839,7 @@ var GameScreen = {
     for (var t = 1; t <= 3; t++) {
       var tierCnt = g.draw[t].length; // 牌库剩余数（展示区 4 张另计）
       var lb = L.deckLabels[t];
-      updateTextMesh(this.deckLabelNums[t], 'x' + tierCnt, lb.x, lb.y + lb.h * 0.18, Math.max(9, lb.w * 0.22), '#ffffff', { key: 'dl' + t, stroke: 'rgba(0,0,0,0.55)' });
+      updateTextMesh(this.deckLabelNums[t], 'x' + tierCnt, lb.x, lb.y + lb.h * 0.25, Math.max(9, lb.w * 0.22), '#ffffff', { key: 'dl' + t, stroke: 'rgba(0,0,0,0.55)' });
       for (var c = 0; c < 4; c++) {
         var card = tableCards(g, t, c);
         var key = t + ':' + c;
@@ -5614,8 +5890,8 @@ var GameScreen = {
       var active = canAct && actions[bi];
       var sel = UI.mode === modes[bi];
       mesh.material.map = btnTex(actLabels[bi], b.w, b.h, active
-        ? (sel ? { bg: '#1f4e8a', fg: '#fff', border: '#3aa0ff', key: 'act' + bi + 's' } : { bg: '#2c3a56', fg: '#e8eef8', border: '#3d4f75', key: 'act' + bi })
-        : { bg: '#232a38', fg: '#5a6478', border: '#2c3342', key: 'act' + bi + 'd' });
+        ? (sel ? { bg: '#2b6fd0', fg: '#fff', border: 'rgba(150,210,255,0.8)', key: 'act' + bi + 's' } : { bg: '#2b3f68', fg: '#f0f5fc', border: 'rgba(246,216,120,0.36)', key: 'act' + bi })
+        : { bg: '#1b2334', fg: '#4d5972', border: 'rgba(58,72,100,0.65)', key: 'act' + bi + 'd' });
       mesh.material.needsUpdate = true;
       if (active) setGlow('act' + bi, sel ? 'blue' : 'green', b.x, b.y, b.w, b.h, 4.6, b.rot);
       else setGlow('act' + bi, null);
@@ -5626,10 +5902,10 @@ var GameScreen = {
     var mustSkip = canAct && uiAllActionsDisabled(g);
     var canExec = canAct && !mustSkip && uiCanExecute(g);
     this.execBtnMesh.material.map = mustSkip
-      ? btnTex('跳过 ⏭', e.w, e.h, { bg: '#2e8b57', fg: '#fff', border: '#35e06a', key: 'exsk' })
+      ? btnTex('跳过 ⏭', e.w, e.h, { bg: '#22936a', fg: '#fff', border: 'rgba(150,255,205,0.6)', key: 'exsk' })
       : btnTex('执行 ✓', e.w, e.h, canExec
-        ? { bg: '#2e8b57', fg: '#fff', border: '#35e06a', key: 'exe' }
-        : { bg: '#23302a', fg: '#4c6258', border: '#2c3a33', key: 'exed' });
+        ? { bg: '#22a06b', fg: '#fff', border: 'rgba(150,255,205,0.68)', key: 'exe' }
+        : { bg: '#1d2b26', fg: '#4c6258', border: 'rgba(50,72,62,0.65)', key: 'exed' });
     this.execBtnMesh.material.needsUpdate = true;
     if (canExec || mustSkip) setGlow('execg', 'green', e.x, e.y, e.w, e.h, 4.6, e.rot);
     else setGlow('execg', null);
@@ -5907,7 +6183,18 @@ var EndScreen = {
     var W = R.W, H = R.H;
     var g = G.game;
     var bg = makeTex('endbg', W, H, function (ctx, w, h) {
-      ctx.fillStyle = 'rgba(8,12,20,0.88)';
+      var eg = ctx.createLinearGradient(0, 0, 0, h);
+      eg.addColorStop(0, 'rgba(10,16,30,0.94)');
+      eg.addColorStop(0.5, 'rgba(16,26,48,0.93)');
+      eg.addColorStop(1, 'rgba(6,10,19,0.96)');
+      ctx.fillStyle = eg;
+      ctx.fillRect(0, 0, w, h);
+      // 顶部暖金光晕 + 中央冷蓝柔光（呼应首页视觉）
+      var spot = ctx.createRadialGradient(w / 2, h * 0.16, 0, w / 2, h * 0.16, Math.max(w, h) * 0.6);
+      spot.addColorStop(0, 'rgba(245,205,110,0.22)');
+      spot.addColorStop(0.45, 'rgba(80,120,200,0.1)');
+      spot.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = spot;
       ctx.fillRect(0, 0, w, h);
     });
     mkMesh(bg, W, H, 0, 0, 8);
@@ -5929,13 +6216,30 @@ var EndScreen = {
       var pad = 14 * z, gap = 12 * z;          // 左右内边距 / 左右文本最小间距（缩放等比）
       var nameStr = p.theme.name + (p.isAI ? ' 人机' : ' 玩家') + (i + 1);
       var infoStr = p.score + ' 分 · 开发 ' + playerCardsCount(p) + ' 张 · 贵族 ' + p.nobles.length + ' 个' + (isW ? '  ★' : '');
-      var tex = makeTex('endrow' + i, w2, h2, function (ctx, Ww, Hh) {        ctx.fillStyle = isW ? 'rgba(245,215,110,0.2)' : 'rgba(255,255,255,0.06)';
-        rr(ctx, 0, 0, Ww, Hh, 10 * z);
+      var tex = makeTex('endrow' + i, w2, h2, function (ctx, Ww, Hh) {
+        // 底色：获胜行 = 金色玻璃渐变；其余 = 深蓝玻璃渐变
+        if (isW) {
+          var rg = ctx.createLinearGradient(0, 0, Ww, 0);
+          rg.addColorStop(0, 'rgba(245,205,100,0.34)');
+          rg.addColorStop(0.5, 'rgba(245,205,100,0.16)');
+          rg.addColorStop(1, 'rgba(245,205,100,0.32)');
+          ctx.fillStyle = rg;
+        } else {
+          var rg2 = ctx.createLinearGradient(0, 0, 0, Hh);
+          rg2.addColorStop(0, 'rgba(46,64,106,0.78)');
+          rg2.addColorStop(1, 'rgba(16,26,48,0.82)');
+          ctx.fillStyle = rg2;
+        }
+        rr(ctx, 0, 0, Ww, Hh, 12 * z);
         ctx.fill();
-        ctx.lineWidth = (isW ? 2.5 : 1) * z;
-        ctx.strokeStyle = isW ? '#f5d76e' : 'rgba(255,255,255,0.25)';
-        rr(ctx, z, z, Ww - 2 * z, Hh - 2 * z, 9 * z);
+        // 描边：获胜行金框 + 外发光；其余淡蓝金细线
+        ctx.save();
+        ctx.lineWidth = (isW ? 2.2 : 1.2) * z;
+        ctx.strokeStyle = isW ? '#f7d778' : 'rgba(150,180,230,0.32)';
+        if (isW) { ctx.shadowColor = 'rgba(245,205,100,0.7)'; ctx.shadowBlur = 10 * z; }
+        rr(ctx, 1.2 * z, 1.2 * z, Ww - 2.4 * z, Hh - 2.4 * z, 11 * z);
         ctx.stroke();
+        ctx.restore();
         // 玩家名（左对齐，字号不超框高 1/3，避免窄框内过高）
         var ns = Math.min(13 * z, Hh * 0.32);
         // 结算信息：右对齐，字号按「框宽 − 玩家名实测宽 − 边距/间距」自适应；单行实在放不下时换到第二行，任何窗口/缩放下都不与玩家名重叠
@@ -5951,11 +6255,11 @@ var EndScreen = {
           var avail2 = Ww - pad - pad;
           rfs = Math.min(11 * z, avail2 * 11 * z / Math.max(1, infoW12));
           rfs = Math.max(6 * z, rfs);          // 双行信息字号下限（缩放等比）
-          text(ctx, nameStr, pad, Hh * 0.32, ns, isW ? '#f5d76e' : '#cfd8e8', 'left');
-          text(ctx, infoStr, pad, Hh * 0.74, rfs, isW ? '#f5d76e' : '#8fa0b8', 'left');
+          text(ctx, nameStr, pad, Hh * 0.32, ns, isW ? '#ffe187' : '#e8eefb', 'left');
+          text(ctx, infoStr, pad, Hh * 0.74, rfs, isW ? '#ffe187' : '#96a8c8', 'left');
         } else {
-          text(ctx, nameStr, pad, Hh / 2, ns, isW ? '#f5d76e' : '#cfd8e8', 'left');
-          text(ctx, infoStr, Ww - pad, Hh / 2, rfs, isW ? '#f5d76e' : '#8fa0b8', 'right');
+          text(ctx, nameStr, pad, Hh / 2, ns, isW ? '#ffe187' : '#e8eefb', 'left');
+          text(ctx, infoStr, Ww - pad, Hh / 2, rfs, isW ? '#ffe187' : '#96a8c8', 'right');
         }
       }, true);   // noCache：结算行内容随对局变化，禁用缓存避免跨局命中陈旧纹理
       // 获胜行 z 略高且并列时依次递增（放大 1.5 倍后相邻获胜框不互相压盖）
@@ -5965,7 +6269,7 @@ var EndScreen = {
 
     var bw = Math.min(220 * z, W * 0.5), bh = 54 * z;
     var by = H / 2 - H * 0.86;
-    mkMesh(btnTex('返回首页', bw, bh, { bg: '#3f7fd4', fg: '#fff', border: '#2c5588', key: 'endhome' }), bw, bh, 0, by, 9);
+    mkMesh(btnTex('返回首页', bw, bh, { bg: '#d09a2c', fg: '#2e1d04', border: 'rgba(255,236,170,0.8)', key: 'endhome' }), bw, bh, 0, by, 9);
     addClickable('end:home', 0, by, bw, bh, 9);
 
     // 入场庆祝动画（仅首次进入结算播放；resize 重建不重复）
