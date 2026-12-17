@@ -1,10 +1,10 @@
 # OneTab Tabletop
 
-单页 HTML 桌游集：每个游戏一个独立 HTML 文件，零外部依赖（Three.js 已内联，纹理用 Canvas 运行时绘制）。
+单页 HTML 桌游集：每个游戏一个独立 HTML 文件，零外部依赖（Three.js 已内联，场景与可见 UI 均由 Three.js 渲染，纹理用 Canvas 运行时烘焙为 CanvasTexture）。
 
 ## Project
 - 入口：`games/game_index.html`（菜单）、`games/glory_&_gems.html`（《荣光宝石商》成品）、`games/weiqi.html`（《围棋 3D》）、`games/wuziqi.html`（《五子棋 3D》）
-- 技术栈：原生 HTML/CSS/JS，无构建、无包管理器
+- 技术栈：原生 HTML/CSS/JS + 内联 Three.js r149，无构建、无包管理器
 - 界面语言：简体中文；移动端触屏优先
 
 ## Commands
@@ -14,18 +14,30 @@
   `node -e 'const fs=require("fs");const h=fs.readFileSync("games/glory_&_gems.html","utf8");const re=/<script[^>]*>([\s\S]*?)<\/script>/gi;let m;while((m=re.exec(h))){if(m[1].trim())new Function(m[1]);}console.log("JS syntax OK")'`
 
 ## Architecture
-- 单文件结构：`<style>` + 内联 Three.js（压缩）+ 多个 `<script>` 块（数据层 / 规则引擎 / 渲染层 / 交互层）
+- 单文件结构：`<style>`（仅页面容器与基础规则）+ 内联 Three.js（压缩）+ 多个 `<script>` 块（数据层 / 规则引擎 / 纹理工厂 / 世界场景 / UI 场景 / 输入层 / 流程与音频存储）
 - `games/glory_&_gems.html` 关键模块：
   - 数据层：`COLORS` / `COLOR_INFO` / `CARD_DEFS` / `NOBLE_DEFS` / `PLAYER_THEMES` / `POS_THEME`
   - 规则引擎：`newGame`、动作与胜利判定
   - 席位：`panelForPlayer(n, i)` 返回 0下 / 1上 / 2左 / 3右；`POS_THEME` 固定方位→颜色（下=绿 上=红 左=紫 右=蓝）
   - 交互：`Home`（首页）、`GameScreen`（对局）、`AISetupModal`（人机配置）、`AI`（自动回合）
 
+## Rendering (mandatory · 游戏开发指导)
+- **场景与可见 UI 一律使用内联 Three.js 渲染，与系列其他作品统一**：不得用纯 HTML/DOM/CSS 排版游戏场景或可见界面（HUD、托盘、按钮、弹层、结算页等），也不得用 Canvas 2D 直接绘制最终画面。
+- **管线骨架**：单文件内联 Three.js r149 UMD + 全屏唯一 `<canvas>` + `WebGLRenderer`；`worldScene`（正交相机：棋盘 / 地图 / 棋子等游戏世界）与 `uiScene`（正交相机：全部 HUD / 按钮 / 托盘 / 弹层）分两遍合成：`renderer.autoClear = false; renderer.clear(); renderer.render(worldScene, worldCam); renderer.clearDepth(); renderer.render(uiScene, uiCam);`，UI 永远在最上层。
+- **UI 层**：固定设计逻辑分辨率（竖屏 750×1334 / 横屏 1334×750 逻辑单位，contain + 安全区适配）；所有可见控件是 `uiScene` 中的 `PlaneGeometry` / `ShapeGeometry` 网格 + `CanvasTexture` / 材质；纹理按 `组件类型 + 状态 + 文本 + 逻辑尺寸` 缓存，禁止每帧创建纹理或上传像素；静止时停帧，仅在输入 / 动画 / resize 时渲染。
+- **纹理烘焙**：棋盘、地图、纸纹、卡面、棋子、文字标签、按钮态统一在**离屏 Canvas 2D** 程序化绘制后上传为 `THREE.CanvasTexture` 缓存复用（Canvas 2D 只做离线纹理烘焙）；`<style>` 只保留全屏容器、`touch-action`、禁止滚动 / 选择 / 点击高亮等页面级规则。
+- **输入**：所有点按经 `renderer.domElement` 的 Pointer Events → 相机反投影 / `Raycaster` / 逻辑矩形命中 → 统一 `dispatch(action, payload)`；热区与 Three.js 绘制共用同一套布局数据，不依赖 DOM 事件冒泡与 CSS 盒模型；全屏画布 `touch-action: none`。
+- **无障碍**：读屏与键盘 Tab 可维护一份**视觉隐藏的 DOM 动作镜像**（`aria-label` 按钮 + `aria-live` 播报，1px 裁剪，不参与画面绘制 / 布局 / 命中）；不得出现可见 DOM 控件。
+- **体积基线**：内联 three.js 约 +608 KB，单文件通常 700 KB~1 MB；新游戏目标 ≤ 900 KB（复杂作品可放宽，但不得移除内联 Three.js）。
+- **参考实现**：`games/weiqi.html`、`games/chinese_chess.html`、`games/wuziqi.html`、`games/glory_&_gems.html`；最新全 Three.js UI（`worldScene + uiScene`、纹理烘焙、输入层、隐藏动作镜像、测试钩子）范例见 `docs/jiuzhou_yicheng/conceptual design.md` §6.1~6.2 与 `docs/blokus/conceptual design.md` §6.1~6.2。
+
 ## Conventions
 - 每个游戏保持单文件，禁止外部资源与网络依赖
 - 界面文案简体中文
+- **场景与可见界面必须用内联 Three.js 渲染（见 Rendering）**，不得用纯 HTML/DOM 搭场景或 UI
 - 玩家主题色只通过 `p.theme`（`PLAYER_THEMES[POS_THEME[panelForPlayer(...)]]`）读取，勿按玩家编号直接取色
+- 规则内核与渲染 / 存储解耦：纯逻辑函数不依赖 Three.js、DOM 或 localStorage，便于 Node 单测直接复用
 
 ## Notes
 - 全屏：实现集中在 `dispatchTap` 之前的「全屏」小节（`isFullscreenActive` / `requestAppFullscreen` / `toggleAppFullscreen` / `onFullscreenChanged`）。**仅首页底部有入口**（点击键 `ui:fullscreen`，圆形图标由 `fsBtnTex(d, active)` 按全屏状态画「进入 / 退出」两种图标）；对局页与结算页刻意不设全屏按钮。状态变化经 `onFullscreenChanged → resize()` 防抖重建当前屏以刷新图标。iOS Safari 无元素全屏 API，降级为 `showToast` 引导「添加到主屏幕」。
-- 中国象棋 / 围棋 / 五子棋的首页右上角另有 DOM 全屏按钮 `#hm-fullscreen.hm-fs`，放在 `#home-menu` 内（随首页显隐，对局页不显示）；状态由 `syncFullscreenBtn()` 同步（`.on` 切图标、「全屏 ↔ 退出全屏」文案与 `aria-pressed`），`initFullscreenEvents()` 监听全屏事件，`fsUnavailable()` 给出浏览器降级提示。
+- 中国象棋 / 围棋 / 五子棋的首页右上角另有 DOM 全屏按钮 `#hm-fullscreen.hm-fs`，放在 `#home-menu` 内（随首页显隐，对局页不显示）；状态由 `syncFullscreenBtn()` 同步（`.on` 切图标、「全屏 ↔ 退出全屏」文案与 `aria-pressed`），`initFullscreenEvents()` 监听全屏事件，`fsUnavailable()` 给出浏览器降级提示。**该 DOM 按钮属于历史遗留**：新增游戏不得再仿照，改动这些页面时优先迁入 `uiScene`。
