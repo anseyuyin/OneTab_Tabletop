@@ -29,7 +29,7 @@
 
 ## 游戏目录 Games
 
-当前收录：**6 款成品**（更多游戏可在游戏菜单中浏览）。
+当前收录：**7 款成品**（更多游戏可在游戏菜单中浏览）。
 
 ### 📋 游戏菜单 Game Menu
 
@@ -102,6 +102,18 @@
 - **细节体验**：两段式确认、合法目标脉冲高亮、顶点收益预览、骰子动画与产出浮字、骰子历史、行动日志（宽屏）、自动存档续局、WebAudio 合成音效、键盘快捷键、读屏播报镜像。
 - **测试**：`node --test tests/catan_rules.test.js`（25 项：拓扑与官方地图、起始放置、产出与银行不足、7 的结算、建造、发展卡、交易、特殊卡、胜利时机、存档校验）。
 
+### ✅ 步步为营 Quoridor 3D
+
+> `games/bubuweiying.html`（约 880 KB，单文件 · 内联 Three.js r149）
+
+2~4 人同设备的真 3D 墙棋（Quoridor 数字版）：胡桃木案台与青毡垫上摆着榫卯木盘、象牙格砖与车旋木兵，每回合走一格（可跳子）或放一块挡板，抢先把棋子走到对面底线。
+
+- **完整规则**：9×9 棋格、64+64 挡板槽位位集；直走 / 正面跳 / 斜跳、三子一线不可跳；挡板不重叠、不交叉、不可把任何一席封死（BFS 保留通路校验，违规即时标出受阻席位）；三次重复与连续 60 手无新墙和棋（可关）；2 人各 10 板 / 4 人各 5 板。
+- **真 3D 场景**：透视相机 + PCF 软阴影 + ACES 色调映射；实时光照下的车旋木兵、木纹挡板（朱红端帽）、目标线呼吸光带、合法落点标记与浮墙预演；槽位淡影、落点提示与路径虚子让"先预演、再确认"一目了然。
+- **全 Three.js 界面**：`worldScene` + `uiScene` 双场景合成，首页 / 设置 / 规则 4 页图解 / 引导 / 暂停 / 结算弹层全部为 Three.js 网格 + 离屏 Canvas 烘焙纹理；竖屏、横屏与桌面自适应。
+- **体验细节**：2 人轮到执手时镜头转向当前玩家（可切固定视角），4 人围坐各自面对底线；拖拽预演不误提交、非法落点给出原因；自动存档续局、20 局对局记录、WebAudio 合成音效与震动、色弱纹样与大字模式、读屏镜像与键盘操作。
+- **测试**：`node --test tests/bubuweiying_rules.test.js`（26 项：走子 / 跳跃 / 挡板合法性 / 保留通路 / 胜负 / 和棋 / 序列化校验 / 随机自对弈）。
+
 ---
 
 ## 快速开始 Quick Start
@@ -118,6 +130,7 @@ games/glory_&_gems.html
 games/spirit_stone_clash.html
 games/carcassonne.html
 games/catan.html
+games/bubuweiying.html
 games/chinese_chess.html
 games/weiqi.html
 ```
@@ -137,6 +150,7 @@ OneTab_Tabletop/
 │   ├── spirit_stone_clash.html  # 《灵石争锋》单文件成品
 │   ├── carcassonne.html        # 《卡卡颂》单文件成品
 │   ├── catan.html              # 《卡坦岛》单文件成品
+│   ├── bubuweiying.html        # 《步步为营》单文件成品（3D 墙棋）
 │   └── weiqi.html              # 《围棋 3D》单文件成品
 ├── docs/                       # 设计文档
 │   ├── glory_&_gems/           # 《荣光宝石商》概念设计与规则说明
@@ -161,6 +175,7 @@ OneTab_Tabletop/
 │   ├── chinese_chess_rules.test.js
 │   ├── spirit_stone_clash_rules.test.js
 │   ├── catan_rules.test.js
+│   ├── bubuweiying_rules.test.js
 │   └── weiqi_rules.test.js
 ├── tools/                      # 单文件辅助工具（零依赖）
 │   ├── image-base64-converter.html  # 图片 ⇄ Base64 互转（拖拽批量 / JSON 批量加载）
@@ -192,6 +207,7 @@ OneTab_Tabletop/
 - `docs/weiqi/conceptual design.md` — 《围棋 3D》
 - `docs/spirit_stone_clash/conceptual design.md` — 《灵石争锋》
 - `docs/catan/conceptual design.md` — 《卡坦岛》
+- `docs/bubuweiying/conceptual design.md` — 《步步为营》
 
 ### 实验原型（不阻塞主游戏）
 

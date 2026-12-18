@@ -3,13 +3,13 @@
 单页 HTML 桌游集：每个游戏一个独立 HTML 文件，零外部依赖（Three.js 已内联，场景与可见 UI 均由 Three.js 渲染，纹理用 Canvas 运行时烘焙为 CanvasTexture）。
 
 ## Project
-- 入口：`games/game_index.html`（菜单）、`games/glory_&_gems.html`（《荣光宝石商》成品）、`games/spirit_stone_clash.html`（《灵石争锋》成品，规则与母本逐条对齐）、`games/catan.html`（《卡坦岛》成品，原版 Catan 基础版 3–4 人规则）、`games/weiqi.html`（《围棋 3D》）、`games/wuziqi.html`（《五子棋 3D》）
+- 入口：`games/game_index.html`（菜单）、`games/glory_&_gems.html`（《荣光宝石商》成品）、`games/spirit_stone_clash.html`（《灵石争锋》成品，规则与母本逐条对齐）、`games/catan.html`（《卡坦岛》成品，原版 Catan 基础版 3–4 人规则）、`games/bubuweiying.html`（《步步为营》成品，3D 墙棋 Quoridor 2–4 人）、`games/weiqi.html`（《围棋 3D》）、`games/wuziqi.html`（《五子棋 3D》）
 - 技术栈：原生 HTML/CSS/JS + 内联 Three.js r149，无构建、无包管理器
 - 界面语言：简体中文；移动端触屏优先
 
 ## Commands
 - 运行：直接用浏览器打开 `games/glory_&_gems.html` 或 `games/game_index.html`（无构建步骤）
-- 测试：`node --test tests/weiqi_rules.test.js tests/chinese_chess_rules.test.js tests/wuziqi_rules.test.js tests/spirit_stone_clash_rules.test.js tests/catan_rules.test.js`
+- 测试：`node --test tests/weiqi_rules.test.js tests/chinese_chess_rules.test.js tests/wuziqi_rules.test.js tests/spirit_stone_clash_rules.test.js tests/catan_rules.test.js tests/bubuweiying_rules.test.js`
 - 语法验证（Node 检查所有 `<script>` 块）：
   `node -e 'const fs=require("fs");const h=fs.readFileSync("games/glory_&_gems.html","utf8");const re=/<script[^>]*>([\s\S]*?)<\/script>/gi;let m;while((m=re.exec(h))){if(m[1].trim())new Function(m[1]);}console.log("JS syntax OK")'`
 
@@ -25,6 +25,11 @@
   - 渲染：`worldScene`（地形 / 数字片 / 港口 / 强盗 / 建筑 / 高亮 / 浮字，全部 Canvas 烘焙纹理）+ `uiScene`（HUD / 抽屉 / 弹层 / 交接遮罩）+ `fxScene`（骰子动画）
   - 交互：`ui` 状态对象 + `doAction(id)` 统一派发；`onBoardTap` 负责棋盘最近合法目标命中与非法原因提示；`window.__catan` 为测试钩子
   - 存档：`catan_save_v1`（每个原子动作后写入，`validateState` 校验守恒与拓扑，`catan_settings_v1` 保存设置）
+- `games/bubuweiying.html` 关键模块（脚本块：`BBWY_RULES` 规则 / 渲染 / UI / 流程）：
+  - 规则内核（纯函数，Node 可直接单测）：`BBWY_RULES.createGame`、`legalPawnMoves`（step / jump / jumpAside）、`validateWall`（NO_WALLS → OUT_OF_BOUNDS → OVERLAP → CROSS → BLOCKS_PATH）、`previewWall`、`movePawn` / `placeWall`（返回 `{ok,state,events}`，事件 PAWN_MOVED / WALL_PLACED / TURN_BEGIN / GAME_OVER）、`distances`、`stateKey`、`serialize` / `deserialize`；BigInt 位集表示 128 个挡板槽位（64 H + 64 V，`bitIndex(r,c)=r*8+c`）；4 席 朱(下) / 琥(左) / 靛(上) / 松(右)，2 人局座位 [0,2] 各 10 板，4 人局各 5 板
+  - 渲染：`worldScene`（透视相机：木案台 / 青毡垫 / 榫卯木盘 / 格砖 InstancedMesh / 车旋木兵 LatheGeometry / 挡板 ExtrudeGeometry / 目标线光带 / 落点与槽位提示 / 虚子与浮墙）+ `uiScene`（正交相机：首页 / HUD / 席位条 / 操作坞 / 弹层，全部 CanvasTexture 缓存）
+  - 流程与交互：`dispatch(action, payload)` 统一派发；`boardIntersect` 射线解析、`snapWallAtScreen` 吸附交点；预演（浮子 / 浮墙 / 路径）先确认再落子；`settings.viewMode` auto 时 4 人竖屏为 follow（镜头随执手旋转 `az=-90*seat`）
+  - 存档：`bbwy_save_v1` / `bbwy_settings_v1` / `bbwy_records_v1`（强校验，坏档静默清除）；测试钩子 `window.__bbwy`
 
 ## Rendering (mandatory · 游戏开发指导)
 - **场景与可见 UI 一律使用内联 Three.js 渲染，与系列其他作品统一**：不得用纯 HTML/DOM/CSS 排版游戏场景或可见界面（HUD、托盘、按钮、弹层、结算页等），也不得用 Canvas 2D 直接绘制最终画面。
