@@ -29,7 +29,7 @@
 
 ## 游戏目录 Games
 
-当前收录：**4 款成品**（更多游戏可在游戏菜单中浏览）。
+当前收录：**6 款成品**（更多游戏可在游戏菜单中浏览）。
 
 ### 📋 游戏菜单 Game Menu
 
@@ -84,6 +84,24 @@
 - **演道傀儡**：四档人机（简单 / 普通 / 困难 / 噩梦），可任意席位混搭真人；可选变体「五行夺灵」默认关闭。
 - **测试**：`node --test tests/spirit_stone_clash_rules.test.js`（数据 / 文档 parity、规则内核、单文件校验）。
 
+### ✅ 卡卡颂 Carcassonne
+
+> `games/carcassonne.html`（约 730 KiB，单文件 · 内联 Three.js r149）
+
+经典拼板桌游：72 张标准板块拼接城堡、道路与田野，随从争夺区域；2~5 人同屏或人机对战，完整终局计分。
+
+### ✅ 卡坦岛 Catan
+
+> `games/catan.html`（约 870 KB，单文件 · 内联 Three.js r149）
+
+3~4 人同设备轮流的经典拓荒建设桌游：严格参照原版 Catan 基础版规则，在 19 块六边形组成的卡坦岛上建定居点、修道路、升级城市，用资源交易与发展卡争夺 10 分。
+
+- **完整规则**：官方新手固定布局 + 官方随机布局（地形洗混、数字沿螺旋跳过沙漠、港口随机）；蛇形两轮起始放置与起始资源；掷骰产出（定居点 1 / 城市 2，强盗地块不产）；7 的弃牌（>7 张弃半向下取整）→ 移强盗（不能原地）→ 偷 1 张；银行 4:1、港口 3:1 / 2:1、玩家间报价—交接—回应—还价交易；道路 / 定居点 / 城市 / 发展卡建造；骑士、胜利点、道路建设、丰年、垄断全部效果；最长道路 / 最大军队动态判定；10 分胜利与结算揭示。
+- **同屏隐私与交接**：全屏交接遮罩 + 私有手牌托架，手牌 / 发展卡仅在本人视角显示；玩家条只展示公开信息，结算时揭示所有胜利点卡。
+- **全 Three.js 界面**：六边形岛（地形 / 数字片 / 港口 / 强盗 / 建筑 / 高亮与浮字）由 `worldScene` 渲染，顶栏、玩家条、阶段条、手牌托架、操作栏、交易 / 建造 / 发展卡抽屉、弹层、交接遮罩与结算页全部为 `uiScene` 中的 Three.js 网格与 CanvasTexture；支持竖屏 / 横屏 / 桌面自适应、双指捏合缩放与拖动平移。
+- **细节体验**：两段式确认、合法目标脉冲高亮、顶点收益预览、骰子动画与产出浮字、骰子历史、行动日志（宽屏）、自动存档续局、WebAudio 合成音效、键盘快捷键、读屏播报镜像。
+- **测试**：`node --test tests/catan_rules.test.js`（25 项：拓扑与官方地图、起始放置、产出与银行不足、7 的结算、建造、发展卡、交易、特殊卡、胜利时机、存档校验）。
+
 ---
 
 ## 快速开始 Quick Start
@@ -98,6 +116,8 @@ games/game_index.html
 # 或直接双击任意单文件游戏游玩
 games/glory_&_gems.html
 games/spirit_stone_clash.html
+games/carcassonne.html
+games/catan.html
 games/chinese_chess.html
 games/weiqi.html
 ```
@@ -115,6 +135,8 @@ OneTab_Tabletop/
 │   ├── glory_&_gems.html       # 《荣光宝石商》单文件成品
 │   ├── chinese_chess.html      # 《中国象棋 3D》单文件成品
 │   ├── spirit_stone_clash.html  # 《灵石争锋》单文件成品
+│   ├── carcassonne.html        # 《卡卡颂》单文件成品
+│   ├── catan.html              # 《卡坦岛》单文件成品
 │   └── weiqi.html              # 《围棋 3D》单文件成品
 ├── docs/                       # 设计文档
 │   ├── glory_&_gems/           # 《荣光宝石商》概念设计与规则说明
@@ -127,13 +149,18 @@ OneTab_Tabletop/
 │   ├── weiqi/                  # 《围棋 3D》概念设计与实现提示词
 │   │   ├── conceptual design.md
 │   │   └── implementation_prompt.md
-│   └── spirit_stone_clash/     # 《灵石争锋》概念设计
+│   ├── spirit_stone_clash/     # 《灵石争锋》概念设计
+│   │   └── conceptual design.md
+│   ├── catan/                  # 《卡坦岛》概念设计
+│   │   └── conceptual design.md
+│   └── blokus/ bubuweiying/ jiuzhou_yicheng/   # 角斗士棋 / 步步为营 / 九州驿程 概念设计
 │       └── conceptual design.md
 ├── tests/                      # Node 单测（规则内核提取自单文件）
 │   ├── seat_colors.test.js
 │   ├── ai_difficulty.test.js
 │   ├── chinese_chess_rules.test.js
 │   ├── spirit_stone_clash_rules.test.js
+│   ├── catan_rules.test.js
 │   └── weiqi_rules.test.js
 ├── tools/                      # 单文件辅助工具（零依赖）
 │   ├── image-base64-converter.html  # 图片 ⇄ Base64 互转（拖拽批量 / JSON 批量加载）
@@ -164,6 +191,7 @@ OneTab_Tabletop/
 - `docs/chinese_chess/conceptual design.md` — 《中国象棋 3D》
 - `docs/weiqi/conceptual design.md` — 《围棋 3D》
 - `docs/spirit_stone_clash/conceptual design.md` — 《灵石争锋》
+- `docs/catan/conceptual design.md` — 《卡坦岛》
 
 ### 实验原型（不阻塞主游戏）
 

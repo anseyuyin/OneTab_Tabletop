@@ -3,13 +3,13 @@
 单页 HTML 桌游集：每个游戏一个独立 HTML 文件，零外部依赖（Three.js 已内联，场景与可见 UI 均由 Three.js 渲染，纹理用 Canvas 运行时烘焙为 CanvasTexture）。
 
 ## Project
-- 入口：`games/game_index.html`（菜单）、`games/glory_&_gems.html`（《荣光宝石商》成品）、`games/spirit_stone_clash.html`（《灵石争锋》成品，规则与母本逐条对齐）、`games/weiqi.html`（《围棋 3D》）、`games/wuziqi.html`（《五子棋 3D》）
+- 入口：`games/game_index.html`（菜单）、`games/glory_&_gems.html`（《荣光宝石商》成品）、`games/spirit_stone_clash.html`（《灵石争锋》成品，规则与母本逐条对齐）、`games/catan.html`（《卡坦岛》成品，原版 Catan 基础版 3–4 人规则）、`games/weiqi.html`（《围棋 3D》）、`games/wuziqi.html`（《五子棋 3D》）
 - 技术栈：原生 HTML/CSS/JS + 内联 Three.js r149，无构建、无包管理器
 - 界面语言：简体中文；移动端触屏优先
 
 ## Commands
 - 运行：直接用浏览器打开 `games/glory_&_gems.html` 或 `games/game_index.html`（无构建步骤）
-- 测试：`node --test tests/weiqi_rules.test.js tests/chinese_chess_rules.test.js tests/wuziqi_rules.test.js tests/spirit_stone_clash_rules.test.js`
+- 测试：`node --test tests/weiqi_rules.test.js tests/chinese_chess_rules.test.js tests/wuziqi_rules.test.js tests/spirit_stone_clash_rules.test.js tests/catan_rules.test.js`
 - 语法验证（Node 检查所有 `<script>` 块）：
   `node -e 'const fs=require("fs");const h=fs.readFileSync("games/glory_&_gems.html","utf8");const re=/<script[^>]*>([\s\S]*?)<\/script>/gi;let m;while((m=re.exec(h))){if(m[1].trim())new Function(m[1]);}console.log("JS syntax OK")'`
 
@@ -20,6 +20,11 @@
   - 规则引擎：`newGame`、动作与胜利判定
   - 席位：`panelForPlayer(n, i)` 返回 0下 / 1上 / 2左 / 3右；`POS_THEME` 固定方位→颜色（下=绿 上=红 左=紫 右=蓝）
   - 交互：`Home`（首页）、`GameScreen`（对局）、`AISetupModal`（人机配置）、`AI`（自动回合）
+- `games/catan.html` 关键模块（脚本块 2 = 规则内核，脚本块 3 = 渲染 / UI / 流程 / 输入）：
+  - 规则内核（纯函数，Node 可直接单测）：`buildTopology()` 生成 19 格 / 54 顶点 / 72 边 / 9 港口；`newGame`、`setupPlaceSettlement` / `setupPlaceRoad`、`rollDice` / `produceFor`、`doDiscard`、`moveRobber` / `doSteal`、`tradeBank` / `makeOffer` / `counterOffer` / `acceptTrade`、`buildRoad` / `buildSettlement` / `buildCity` / `buyDev`、`playDev` / `placeDevRoad`、`longestRoadLength` / `updateLongestRoad` / `updateLargestArmy`、`validateState` / `stripForSave`
+  - 渲染：`worldScene`（地形 / 数字片 / 港口 / 强盗 / 建筑 / 高亮 / 浮字，全部 Canvas 烘焙纹理）+ `uiScene`（HUD / 抽屉 / 弹层 / 交接遮罩）+ `fxScene`（骰子动画）
+  - 交互：`ui` 状态对象 + `doAction(id)` 统一派发；`onBoardTap` 负责棋盘最近合法目标命中与非法原因提示；`window.__catan` 为测试钩子
+  - 存档：`catan_save_v1`（每个原子动作后写入，`validateState` 校验守恒与拓扑，`catan_settings_v1` 保存设置）
 
 ## Rendering (mandatory · 游戏开发指导)
 - **场景与可见 UI 一律使用内联 Three.js 渲染，与系列其他作品统一**：不得用纯 HTML/DOM/CSS 排版游戏场景或可见界面（HUD、托盘、按钮、弹层、结算页等），也不得用 Canvas 2D 直接绘制最终画面。
