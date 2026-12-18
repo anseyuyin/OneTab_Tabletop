@@ -168,8 +168,10 @@ OneTab_Tabletop/
 │   │   └── conceptual design.md
 │   ├── catan/                  # 《卡坦岛》概念设计
 │   │   └── conceptual design.md
-│   └── blokus/ bubuweiying/ jiuzhou_yicheng/   # 角斗士棋 / 步步为营 / 九州驿程 概念设计
-│       └── conceptual design.md
+│   ├── blokus/ bubuweiying/ jiuzhou_yicheng/   # 角斗士棋 / 步步为营 / 九州驿程 概念设计
+│   │   └── conceptual design.md
+│   └── lan_signal/             # 局域网联机信令服务接入文档（游戏联机接入标准）
+│       └── 接入文档.md
 ├── tests/                      # Node 单测（规则内核提取自单文件）
 │   ├── seat_colors.test.js
 │   ├── ai_difficulty.test.js
@@ -181,7 +183,13 @@ OneTab_Tabletop/
 ├── tools/                      # 单文件辅助工具（零依赖）
 │   ├── image-base64-converter.html  # 图片 ⇄ Base64 互转（拖拽批量 / JSON 批量加载）
 │   ├── card-overlay-generator.html  # 卡牌质感覆盖层生成器
-│   └── gemstone-cut-generator.html  # 宝石切面生成器
+│   ├── gemstone-cut-generator.html  # 宝石切面生成器
+│   └── lan_webrtc_lab.html          # 局域网联机实验室：WebRTC DataChannel 零服务器联机测试台
+├── android/                    # 局域网信令 Android App（纯 Java，无 Gradle / AndroidX）
+│   ├── app/                    # AndroidManifest / res / src（MainActivity、SignalService、core：SignalServer / MiniJson / NetUtils）
+│   ├── libs/zxing-core-3.5.3.jar    # 仅 App 内生成房间二维码用（ZXing 核心包，无 Android 依赖）
+│   ├── build_apk.sh            # aapt2 → javac → d8 → zipalign → apksigner 一键构建
+│   └── dist/LanSignal-v1.0.0.apk    # 构建产物（adb install 或传到手机安装）
 ├── dev/                        # 开发工具与实验原型
 │   ├── mcts_splendor.js        # MCTS 独立原型（Node 脚本，复用主游戏规则引擎）
 │   ├── check_single_file.js    # 单文件校验（语法 / 外链负面清单 / 体积）
@@ -192,6 +200,40 @@ OneTab_Tabletop/
 ├── LICENSE                     # MIT License
 └── README.md
 ```
+
+---
+
+## 辅助工具 Tools
+
+`tools/` 下为单文件、零外部请求的辅助工具，直接用浏览器打开即可：
+
+- `tools/lan_webrtc_lab.html` — **局域网联机实验室**：同一 WiFi 内 WebRTC DataChannel 联机测试台（房主 ↔ 多成员星型 P2P 直连；约 365 KB，内联的第三方库只有二维码生成 qrcode-generator 1.4.4 / 识别 jsQR 1.4.0，均为 MIT）。支持两种开局方式：
+  - **方式一 · 局域网信令（推荐）**：在 Android 手机上安装并启动 `android/LanSignal-v1.0.0.apk`（「局域联机信令」），其他设备用系统相机扫 App 页面上的二维码或打开 `http://手机IP:8765/`，页面同源自动发现信令服务（顶部显示「信令已连接 · 服务名 · IP:端口」），首页直接列出房间：房主点「创建房间」展示房间码 / 链接 / 二维码，成员点「申请加入」，房主在「待审批」里点「允许 / 拒绝」。信令只做房间列表与 SDP 转发（HTTP + SSE），计分与压测数据仍走 P2P DataChannel 直连。成员刷新或断线后自动恢复成员身份并重新握手；房主刷新会从本地快照恢复房间、成员、计分并重新 offer；房主离线宽限 45 s，超时自动关房。接口规范见 `docs/lan_signal/接入文档.md`（其他游戏按文档约定独立 `game` 标记接入同一服务）。
+    - **游戏标记（多款游戏共用同一信令服务）**：每个房间都带 `game` 标记（首页「游戏标记」输入框可改，默认 `lan-lab`，小写字母 / 数字 / `-` / `_`，1–24 位）。房间列表、SSE 推送、申请加入全部按标记隔离：服务端 `GET /api/health?game=` 与 `/api/events?...&game=` 只返回该标记的房间（其他标记只给 `otherRooms` 隐藏计数），`POST /api/rooms/{id}/join` 跨标记返回 `409 gameMismatch`；A 游戏页面看不到也加入不了 B 游戏的房间。房间链接 / 二维码自动带 `&game=标记`，扫码打开即采用同一标记（URL 参数优先，其次本机保存，默认 `lan-lab`）；离开房间后才能切换标记。
+    - **单文件 HTML（`file://`）也能用**：单独保存 / 打开 `lan_webrtc_lab.html` 时不会自动发现，在首页「服务器地址」填手机 App 上显示的地址（如 `192.168.1.2` 或 `http://192.168.1.2:8765`，只填 IP 时自动补 `http://` 与默认端口 8765）点「连接」，即可实时看到同一信令服务上的房间、创建或申请加入；地址存在 `localStorage`，刷新后自动重连并恢复房主 / 成员身份。单文件房主生成的房间链接与二维码指向「信令服务托管页」，其他设备扫码即可打开。信令服务端已开放 `Access-Control-Allow-Origin: *`（含 SSE 与 OPTIONS 预检）。注意：`https://` 页面不能连接 `http://` 信令服务（混合内容会被浏览器拦截），请用 App 托管页或本地 html 文件；未连接时首页下方仍可直接使用手机手动邀请码 / 应答码模式。
+  - **方式二 · 零服务器手动模式（无 App 时的回退）**：浏览器 mDNS 只做 host 候选的 IP 混淆（`xxx.local`），并不提供「网页自动发现对端」的接口；本模式用「邀请码 / 应答码」手动交换 SDP 作为信令，不配置 STUN / TURN、不发起任何外部网络请求。默认紧凑码 `OTP2|kind|id|Base64URL`（约 130–230 字符）——只传 ufrag / pwd / SHA-256 DTLS 指纹 / 候选地址，接收端按固定模板重建极简 SDP；无法无损压缩或首页勾选「兼容模式」时自动用完整码 `OTP1|kind|id|z|...`（约 600+ 字符）。此模式刷新 / 断线后不能自动重连，需重新握手。
+  - **扫码与拍照**：两种模式都可调用摄像头扫码自动填入（图像只在本机处理）；实时摄像头不可用或被拒时，可在扫码框内改用「用系统相机拍照识别 / 从相册选图识别」（`<input type="file" accept="image/*" capture>`，不依赖网页摄像头权限），也可直接粘贴，几种方式等价。摄像头失败时页面会按环境给出具体原因（iOS 设置 / 安卓站点权限 / 微信等内置浏览器 / iframe 未授权 / 非安全上下文），并提供可复制的诊断信息。
+  - **前提**：同一普通 WiFi 或手机热点（未开 AP 隔离 / 客户端隔离）。信令模式下页面由手机 App 以 `http://手机IP:8765/` 托管，Chrome 在非安全上下文仍可建立 WebRTC（`isSecureContext=false` 但 `RTCPeerConnection` 可用）；但实时摄像头扫码在 `http://` 局域网地址下会被浏览器禁用，此时用系统相机扫 App 页面二维码直接打开链接即可。零服务器手动模式须经 `file://`、`https://` 或 `localhost` 打开。
+  - **指标**：每成员 1 s 心跳的 RTT / 抖动 / 丢包 / 在线时长 / 断开次数，`getStats` 选中候选对路径（含 mDNS 标识）；同步计分板验证广播定序一致性；压测支持 成员→房主 / 房主→全员 / 双向、可靠有序 `ctl` 或不可靠无序 `fast` 通道、1–200 条/秒/端、64–1024 B 载荷、10/30/60 s 或持续，汇总 发送 / 接收 / 丢失 / 乱序 / 重复 / 最大间隔 / 峰值缓冲，并可一键复制测试报告与事件日志。
+  - **冒烟**：`dev/lan_sig_api_test.js`（**信令接口契约测试**，纯 Node 无浏览器 135 项，按接入文档逐条校验 HTTP / SSE / 状态码 / 隔离 / 重连，需先启动桌面版内核）、`dev/lan_lab_smoke.js`（手动模式 85 项）、`dev/lan_sig_e2e.js`（信令模式三设备端到端 62 项，需先启动桌面版内核）、`dev/lan_sig_file_e2e.js`（单文件 `file://` 填地址跨源连信令 + 自动补端口 + 刷新恢复 36 项，需先启动桌面版内核）、`dev/lan_sig_game_e2e.js`（游戏标记隔离 44 项：默认 / URL 采用 / UI 切换标记、跨标记隐藏与 409 拒绝、扫码链接带 `&game=`、房内禁止切换，需先启动桌面版内核）、`dev/lan_qr_scan_test.js`（假摄像头扫码 9 项，需 ffmpeg，缺失则自动跳过）、`dev/lan_scan_fallback_test.js`（权限被拒 / iframe / 非安全上下文诊断 + 大图照片识别 18 项）。
+- `tools/image-base64-converter.html` — 图片 ⇄ Base64 互转（拖拽批量 / JSON 批量加载）
+- `tools/card-overlay-generator.html` — 卡牌质感覆盖层生成器
+- `tools/gemstone-cut-generator.html` — 宝石切面生成器
+
+### 局域网信令 App（`android/`）
+
+一个装在 Android 手机上的小 App：手机开服务，其他设备打开网页即自动发现并创建 / 加入房间。
+
+- **技术栈**：纯 Java + 原生 View 手写界面，不依赖 Gradle / AndroidX；`minSdk 24` / `targetSdk 33`；信令内核 `SignalServer` 基于 JDK 自带 `com.sun.net.httpserver`，同一套代码也能在桌面 JVM 运行用于联调。
+- **界面**：服务状态与端口、访问地址 `http://手机IP:8765/` 与复制按钮、二维码（其他设备扫码即打开页面并自动发现房间）、全部本机 IP、房间数 / 在线页面数、启停服务按钮、WiFi 设置入口、最近日志；服务在前台服务 + WakeLock 中运行，切后台不中断。
+- **构建**：`bash android/build_apk.sh`（需 JDK 17+、Android SDK platform 34 与 build-tools 34.0.0；脚本会自动把最新 `tools/lan_webrtc_lab.html` 同步进 `assets/`）→ 产物 `android/dist/LanSignal-v1.0.0.apk`。
+- **下载 / 安装**：最新版固定地址 `https://github.com/anseyuyin/OneTab_Tabletop/releases/latest/download/LanSignal.apk`（指向最新 Release 的 `LanSignal.apk` 资产，升级版本无需改链接；版本页如 `/releases/tag/lan-signal-v1.0.0`）；或本地 `adb install -r android/LanSignal.apk`、把 APK 传到手机点击安装（允许安装未知来源应用）。游戏接入联机功能后，玩家点「开房间 / 加入房间」未探测到信令服务时，可直接跳转上面的最新版地址引导下载（详见 `docs/lan_signal/接入文档.md` §1.1）。
+- **使用**：手机连上 WiFi → 打开「局域联机信令」→ 点「启动服务」→ 其他设备扫 App 上的二维码（或手动打开显示的地址）→ 在页面里创建房间 / 申请加入。
+- **桌面联调**：`javac -encoding UTF-8 -d /tmp/lansig android/app/src/com/onetab/lansignal/core/*.java && java -cp /tmp/lansig com.onetab.lansignal.core.DesktopMain --port 8765 --html tools/lan_webrtc_lab.html`
+- **跨源使用**：信令服务对所有接口（`/api/health`、`/api/events` SSE、`/api/rooms/*`、`/api/signal`）返回 `Access-Control-Allow-Origin: *` 并处理 `OPTIONS` 预检，所以任意来源的 `file://` 页面都能填地址接入；验证见 `dev/lan_sig_file_e2e.js`（36 项）。
+- **游戏标记（多游戏共用）**：房间由 `SignalServer` 按 `game` 字段隔离（`POST /api/rooms` 的 `game`，缺省 `default`；服务端规范化小写并只留 `[a-z0-9_-]`，最长 24 位）。`/api/health?game=`、SSE `hello`/`rooms` 按订阅标记过滤并附 `otherRooms`；`join` 校验标记不一致返回 `409 + gameMismatch:true`；不带 `game` 的 `/api/health` 返回全部房间与 `games` 计数（探测 / 自检用）。后续游戏页面接入时只需约定各自的标记（如 `glory-gems`），在创建 / 申请 / SSE 订阅时带上即可。
+- **接入文档（其他游戏联机接入标准）**：`docs/lan_signal/接入文档.md` —— 完整接口规范（`POST /api/rooms`、`/join`、`/cancel`、`/approve`、`/kick`、`/leave`、`/api/signal`、`GET /api/health`、SSE `/api/events`）、全部事件与字段、握手 / 刷新重连时序、`game` 标记隔离规则、最小客户端骨架与自测清单。其他游戏页面只需按文档约定独立的 `game` 标记（如 `glory-gems`、`bubuweiying`），在创建 / 申请 / SSE 订阅时带上即可接入同一服务。
+- **注意**：App 已开启 `usesCleartextTraffic`（仅用于局域网明文 HTTP）；部分厂商系统会限制后台，若锁屏后掉线请在系统设置中允许后台运行；APK 使用 debug 签名，仅用于自用 / 内测。
 
 ---
 

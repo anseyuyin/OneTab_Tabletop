@@ -1,0 +1,7 @@
+# 构建产物与生成文件（由 android/build_apk.sh 生成，不入库）
+build/
+dist/
+*.apk
+*.idsig
+debug.keystore
+app/assets/
