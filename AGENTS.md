@@ -27,8 +27,9 @@
   - 存档：`catan_save_v1`（每个原子动作后写入，`validateState` 校验守恒与拓扑，`catan_settings_v1` 保存设置）
 - `games/bubuweiying.html` 关键模块（脚本块：`BBWY_RULES` 规则 / 渲染 / UI / 流程）：
   - 规则内核（纯函数，Node 可直接单测）：`BBWY_RULES.createGame`、`legalPawnMoves`（step / jump / jumpAside）、`validateWall`（NO_WALLS → OUT_OF_BOUNDS → OVERLAP → CROSS → BLOCKS_PATH）、`previewWall`、`movePawn` / `placeWall`（返回 `{ok,state,events}`，事件 PAWN_MOVED / WALL_PLACED / TURN_BEGIN / GAME_OVER）、`distances`、`stateKey`、`serialize` / `deserialize`；BigInt 位集表示 128 个挡板槽位（64 H + 64 V，`bitIndex(r,c)=r*8+c`）；4 席 朱(下) / 琥(左) / 靛(上) / 松(右)，2 人局座位 [0,2] 各 10 板，4 人局各 5 板
-  - 渲染：`worldScene`（透视相机：木案台 / 青毡垫 / 榫卯木盘 / 格砖 InstancedMesh / 车旋木兵 LatheGeometry / 挡板 ExtrudeGeometry / 目标线光带 / 落点与槽位提示 / 虚子与浮墙）+ `uiScene`（正交相机：首页 / HUD / 席位条 / 操作坞 / 弹层，全部 CanvasTexture 缓存）
-  - 流程与交互：`dispatch(action, payload)` 统一派发；`boardIntersect` 射线解析、`snapWallAtScreen` 吸附交点；预演（浮子 / 浮墙 / 路径）先确认再落子；`settings.viewMode` auto 时 4 人竖屏为 follow（镜头随执手旋转 `az=-90*seat`）
+  - 渲染：`worldScene`（透视相机：木案台 / 青毡垫 / 榫卯木盘 / 格砖 InstancedMesh / 车旋木兵 LatheGeometry / 挡板 ExtrudeGeometry / 目标线光带 y=0.168 / 落点与槽位提示 / 虚子与浮墙）+ `uiScene`（正交相机：首页 / HUD / 席位带 / 弹层，全部 CanvasTexture 缓存）；围坐视角世界全屏渲染，`applyWorldViewRemap` 把投影视锥重映射到 `sit.boardRect`（`boardIntersect` / `projectPoint` 相应走全屏 NDC）
+  - 视角与朝向 UI：`computeSitLayout(L,'2p'|'4p')` 生成四边带占位（下 0 / 左 −90° / 上 180° / 右 +90°，`localCenterToGlobal` / `localRectToGlobal` / `addUIPlaneRot` / `addUIRotHit` 旋转摆放与命中）；`buildSitAroundUI` = 行动席 `buildSitDock`（本侧展开操作坞）+ 其余 `addSitStrip`（紧凑席位条）；`sitBannerPlace` 让回合横幅贴在下一席一侧并旋转；`effectiveView()`：auto 竖屏=follow、横屏=fixed；4 人竖屏 fixed 不可用（自动回退 follow，开局设置置灰）
+  - 流程与交互：`dispatch(action, payload)` 统一派发；`dispatch` 内 `settings:toggle 'viewMode'` 循环 auto→fixed→follow；双击同一合法落点 = 确认（`onPointerUp` boardMove）；预演（浮子 / 浮墙 / 路径）先确认再落子；`settings.viewMode` follow 时镜头随执手旋转 `az=-90*seat`
   - 存档：`bbwy_save_v1` / `bbwy_settings_v1` / `bbwy_records_v1`（强校验，坏档静默清除）；测试钩子 `window.__bbwy`
 
 ## Rendering (mandatory · 游戏开发指导)
