@@ -1254,6 +1254,42 @@ test('25. 计分与多轮：剩牌全表、只有赢家加分、到 500 整场�
   }
 });
 
+test('25b. 不积分模式（targetScore=0）：分数不累加，首个小局出完即 MATCH_OVER 并校验通过', () => {
+  // 摆局直验：出完最后一张 → 分数仍为 0，直接整场结束
+  {
+    const st = rigged(2, { hands: [[R2], [Y1, R_REV]], discard: [R9], color: 'R', turnSeat: 0 });
+    st.targetScore = 0;
+    const r = must(play(st, 0, R2), true);
+    assert.equal(r.state.phase, 'MATCH_OVER');
+    assert.equal(r.state.matchWinnerSeat, 0);
+    assert.equal(r.state.roundNo, 1);
+    assert.deepEqual(r.state.players.map(p => p.score), [0, 0]);
+    assert.equal(evs(r, 'ROUND_OVER').length, 1);
+    assert.equal(evs(r, 'MATCH_OVER').length, 1);
+    valid(r.state);
+    assert.equal(R.dispatch(r.state, { type: 'NEXT_ROUND' }, seeded(1)).error, 'MATCH_OVER');
+  }
+  // 整局自动打：多个 seed × 人数，必在 1 个小局内终局，所有人 0 分
+  for (const N of [2, 4, 6]) {
+    for (let seed = 1; seed <= 3; seed++) {
+      const rng = seeded(seed * 71 + N);
+      let st = R.createMatch({ matchId: 'ns' + N + '_' + seed, roster: roster(N), rng: seeded(seed), targetScore: 0 }).state;
+      assert.equal(st.targetScore, 0);
+      let guard = 0;
+      while (st.phase !== 'MATCH_OVER') {
+        assert.ok(guard++ < 50000, 'N=' + N + ' 不积分模式有限步内终局');
+        const r = autoStep(st, rng);
+        assert.equal(r.ok, true, '不积分模式指令被拒: ' + r.error);
+        st = r.state;
+      }
+      assert.equal(st.roundNo, 1, '不积分模式只打 1 个小局');
+      assert.ok(st.matchWinnerSeat !== null && st.matchWinnerSeat >= 0 && st.matchWinnerSeat < N);
+      assert.ok(st.players.every(p => p.score === 0), '不积分模式所有人分数保持 0');
+      valid(st);
+    }
+  }
+});
+
 test('26. 2 人局全场：从发牌打到出完，回合归属正确并终局于 MATCH_OVER', () => {
   let matches = 0, rounds = 0, sawExtra = false, sawWindow = false;
   for (let seed = 1; seed <= 8; seed++) {
