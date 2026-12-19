@@ -108,6 +108,59 @@ test('5. 相机公式：eye = P(mySeat)×1.65 + (0, 0.62R+1.2, 0)，lookAt (0,0.
   assert.equal(S.fovFor(0.5), 44); assert.equal(S.fovFor(1), 38);
 });
 
+test('5b. 坐姿第一人称 seatCamera：镜头落在本席座位（眼高 2.28）、近景取景且 FOV 随桌型/宽高比自适应', () => {
+  const cases = [
+    { W: 750, H: 1623, name: '竖屏 19.5:9' },
+    { W: 750, H: 1334, name: '竖屏 16:9' },
+    { W: 750, H: 1133, name: '竖屏较矮' },
+    { W: 750, H: 1000, name: '竖屏近方' },
+    { W: 1623, H: 750, name: '横屏' }
+  ];
+  for (const c of cases) {
+    const aspect = c.W / c.H, land = aspect >= 1;
+    for (const N of NS) for (let my = 0; my < N; my++) {
+      const cam = S.seatCamera(my, N, aspect);
+      const R = S.radiusFor(N), p = S.P(my, N, R);
+      assert.equal(cam.seatPov, true);
+      assert.equal(cam.aspect, aspect);
+      assert.equal(cam.mySeat, my); assert.equal(cam.seatCount, N);
+      assert.deepEqual(cam.up, { x: 0, y: 1, z: 0 });
+      assert.ok(cam.fov >= (land ? 44 : 46) - 1e-9 && cam.fov <= (land ? 66 : 72) + 1e-9, c.name + ' N=' + N + ' fov=' + cam.fov);
+      near(cam.eye.y, 2.28, 1e-9);
+      /* 镜头就在自己座位上、略向后靠（不是被外推到展台远景） */
+      const back = Math.max(0.28, Math.min(0.55, 1.0 - 0.15 * R));
+      const hr = Math.hypot(cam.eye.x, cam.eye.z);
+      near(hr, R + back, 1e-6);
+      near(cam.eye.x / hr, p.x / R, 1e-9); near(cam.eye.z / hr, p.z / R, 1e-9);
+      /* 光轴朝桌心并明显俯视，且在座位径向竖直平面内 */
+      const lx = cam.lookAt.x - cam.eye.x, lz = cam.lookAt.z - cam.eye.z;
+      assert.ok(lx * (-p.x) + lz * (-p.z) > 0, '朝向桌心');
+      assert.ok(cam.lookAt.y < cam.eye.y - 1, '明显俯视');
+      near(cam.lookAt.x * lz - cam.lookAt.z * lx, 0, 1e-6);
+      /* 桌心：水平居中，落在画面中下部（竖屏至少高于操作栏；横屏高于手牌坞） */
+      const pc = S.project(cam, { x: 0, y: 0.06, z: 0 });
+      near(pc.x, 0, 1e-6); assert.ok(!pc.behind);
+      if (land) assert.ok(pc.y >= -0.36 && pc.y <= -0.24, c.name + ' N=' + N + ' 桌心 NDC y=' + pc.y.toFixed(3));
+      else assert.ok(pc.y >= -0.37 && pc.y <= -0.03, c.name + ' N=' + N + ' 桌心 NDC y=' + pc.y.toFixed(3));
+      /* 对座锚点（偶数正对面 / 奇数最近两席）：画面中上部、回合横幅之下（留出名牌高度） */
+      const opp = N % 2 === 0 ? [(my + N / 2) % N] : [(my + (N - 1) / 2) % N, (my + (N + 1) / 2) % N];
+      for (const s of opp) {
+        const q = S.P(s, N, R), pa = S.project(cam, { x: q.x, y: 1.78, z: q.z });
+        assert.ok(!pa.behind, '对座在镜头前方');
+        if (land) assert.ok(pa.y >= 0.36 && pa.y <= 0.44, c.name + ' N=' + N + ' 对座锚点 NDC y=' + pa.y.toFixed(3));
+        else assert.ok(pa.y >= 0.44 && pa.y <= 0.70, c.name + ' N=' + N + ' 对座锚点 NDC y=' + pa.y.toFixed(3));
+        if (N % 2 === 0) near(pa.x, 0, 1e-6);
+      }
+      /* 所有其余座位都在镜头前方（镜头只朝桌心，不会有人落到身后） */
+      for (let s = 0; s < N; s++) {
+        if (s === my) continue;
+        const q = S.P(s, N, R), pj = S.project(cam, { x: q.x, y: 1.78, z: q.z });
+        assert.ok(pj.z > 0.5, c.name + ' N=' + N + ' s=' + s + ' 在镜头前方 z=' + pj.z);
+      }
+    }
+  }
+});
+
 test('6. 投影不变量：左 / 右 / 正对面半平面（每 N、每 mySeat、竖横屏）', () => {
   for (const aspect of [750 / 1334, 1334 / 750]) for (const N of NS) for (let my = 0; my < N; my++) {
     const cam = S.camera(my, N, aspect);
