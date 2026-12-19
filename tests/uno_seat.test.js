@@ -161,6 +161,51 @@ test('5b. 坐姿第一人称 seatCamera：镜头落在本席座位（眼高 2.28
   }
 });
 
+test('5c. 座位编排 arrange：主视角把其他座位压进正前 135° 扇形弧（δ 顺序不乱），俯视仍 360° 整圈', () => {
+  for (const N of NS) for (let my = 0; my < N; my++) {
+    const R = S.radiusFor(N);
+    /* 俯视：与 P(s) 完全一致 */
+    const top = S.arrange(my, N, R, 'top');
+    for (let s = 0; s < N; s++) {
+      const p = S.P(s, N, R);
+      near(top[s].x, p.x, 1e-9); near(top[s].z, p.z, 1e-9);
+    }
+    /* 主视角 */
+    const pov = S.arrange(my, N, R, 'pov');
+    const p0 = S.P(my, N, R);
+    /* 本席仍在原位；所有座位仍在半径 R 的圆上 */
+    near(pov[my].x, p0.x, 1e-9); near(pov[my].z, p0.z, 1e-9);
+    const f = { x: -p0.x / R, z: -p0.z / R }, r = { x: -f.z, z: f.x };
+    for (let s = 0; s < N; s++) near(Math.hypot(pov[s].x, pov[s].z), R, 1e-9);
+    let lastBearing = -Infinity;
+    for (let d = 1; d < N; d++) {
+      const s = (my + d) % N;
+      assert.equal(S.delta(s, my, N), d);
+      const vb = S.arrangeBearing(my, s, N);
+      /* 几何方位角与 arrangeBearing 一致（右为正、左为负） */
+      const vx = pov[s].x - p0.x, vz = pov[s].z - p0.z;
+      const geo = Math.atan2(vx * r.x + vz * r.z, vx * f.x + vz * f.z);
+      near(vb, geo, 1e-9);
+      assert.ok(vx * f.x + vz * f.z > 0, `N=${N} my=${my} s=${s} 应在正前方（含两侧扇形内）`);
+      if (N === 2) near(vb, 0, 1e-9, '2 人局对手正对');
+      else if (N === 3) assert.ok(Math.abs(vb) <= 22.5 * Math.PI / 180 + 1e-9, '3 人局 ±22.5°');
+      else assert.ok(Math.abs(vb) <= 33.75 * Math.PI / 180 + 1e-9, 'N≥4 全部落在正前 135° 扇形（±33.75°）内');
+      assert.ok(vb > lastBearing, '按 δ 递增，方位角从小到大（左 → 右）');
+      lastBearing = vb;
+      if (d === 1) assert.ok(vb < -1e-6 || N === 2, 'δ=1 在左');
+      if (d === N - 1) assert.ok(vb > 1e-6 || N === 2, 'δ=N−1 在右');
+      if (N >= 4 && N % 2 === 0 && d === N / 2) {
+        near(pov[s].x, -p0.x, 1e-9); near(pov[s].z, -p0.z, 1e-9); /* 正对面仍在穿过桌心的轴线上 */
+      }
+    }
+    /* 正对面（偶数 N）确实在桌心另一侧轴线上：与 P(mySeat) 关于桌心对称 */
+    if (N % 2 === 0) {
+      const opp = (my + N / 2) % N;
+      near(pov[opp].x, -p0.x, 1e-9); near(pov[opp].z, -p0.z, 1e-9);
+    }
+  }
+});
+
 test('6. 投影不变量：左 / 右 / 正对面半平面（每 N、每 mySeat、竖横屏）', () => {
   for (const aspect of [750 / 1334, 1334 / 750]) for (const N of NS) for (let my = 0; my < N; my++) {
     const cam = S.camera(my, N, aspect);
