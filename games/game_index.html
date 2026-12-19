@@ -164,6 +164,7 @@
   .card[data-theme="spirit"]      { --a1: #d3b6ff; --a2: #8a67d9; --a-text: #170b2a; --a-tag: #cfb9f5; --a-soft: rgba(160, 125, 235, .12); --a-line: rgba(165, 130, 235, .36); --a-glow: rgba(150, 110, 235, .24); }
   .card[data-theme="catan"]       { --a1: #f8dfa0; --a2: #e0973f; --a-text: #2a1a06; --a-tag: #f6e2b4; --a-soft: rgba(240, 190, 110, .1); --a-line: rgba(240, 196, 120, .36); --a-glow: rgba(235, 170, 90, .24); }
   .card[data-theme="bubuweiying"] { --a1: #f7e3bd; --a2: #d9a45a; --a-text: #2a1908; --a-tag: #f5dfb6; --a-soft: rgba(233, 192, 124, .1); --a-line: rgba(235, 196, 130, .36); --a-glow: rgba(226, 168, 92, .24); }
+  .card[data-theme="uno"] { --a1: #ffe3a3; --a2: #e8a13e; --a-text: #2a1908; --a-tag: #f8e2b4; --a-soft: rgba(240, 190, 110, .1); --a-line: rgba(240, 196, 120, .38); --a-glow: rgba(235, 170, 90, .24); }
   .card::before {
     content: ""; position: absolute; top: 0; left: 18%; right: 18%; height: 1.5px; z-index: 3;
     background: linear-gradient(90deg, transparent, var(--a1), transparent);
@@ -459,6 +460,16 @@ var GAMES = [
     tags: ["2-4人", "回合制", "策略", "走子", "3D"],
     status: "ready",
     theme: "bubuweiying"
+  },
+  {
+    id: "uno",
+    file: "uno.html",
+    name: "UNO 星灯牌桌",
+    nameEn: "UNO · Starlight Table",
+    desc: "经典 108 张 UNO 牌：出牌、摸牌、宣告 UNO、质疑 +4 与 500 分多轮计分全部按实体规则实现。单人可带 1~5 位电脑小灵（2~6 人，三档 AI），局域网支持 2~10 人、多台设备各自入座并按真实方位对齐视角。真 3D 牌桌、立体手牌与星轨方位环。",
+    tags: ["2-10人", "卡牌", "有AI", "局域网", "3D"],
+    status: "ready",
+    theme: "uno"
   }
 ];
 
@@ -1841,6 +1852,124 @@ function drawBubuweiyingPreview(canvas, w, h) {
   pvTitle(ctx, w, h, "步步为营", "Quoridor 3D", "#f7e3bd", "#e0b46a", "rgba(240,200,130,.55)");
 }
 
+function drawUnoPreview(canvas, w, h) {
+  var ctx = canvas.getContext("2d");
+  var i;
+  /* 夜空 */
+  var bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, "#0b1322"); bg.addColorStop(0.55, "#13213a"); bg.addColorStop(1, "#0a101d");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  pvStars(ctx, w, h, 7716, 34, "255,225,170", Math.max(1.2, h * 0.011));
+  pvBokeh(ctx, w, h, 91, 4, ["255,210,140", "255,180,90"], h * 0.12, 0.18);
+  /* 星轨串灯 */
+  ctx.save();
+  ctx.lineCap = "round";
+  for (var l = 0; l < 2; l++) {
+    ctx.strokeStyle = "rgba(255,214,140," + (l ? 0.2 : 0.32) + ")";
+    ctx.lineWidth = Math.max(0.8, h * 0.006);
+    ctx.beginPath();
+    var base = h * (l ? 0.34 : 0.2);
+    ctx.moveTo(-10, base + h * 0.05);
+    ctx.bezierCurveTo(w * 0.3, base - h * 0.14, w * 0.68, base - h * 0.04, w + 10, base + h * 0.1);
+    ctx.stroke();
+  }
+  ctx.restore();
+  for (i = 0; i < 10; i++) {
+    var t = i / 9, lx = w * (0.05 + 0.9 * t), ly = h * (0.195 + 0.09 * Math.sin(t * Math.PI) + 0.09 * t * t);
+    var g = ctx.createRadialGradient(lx, ly, 0, lx, ly, h * 0.065);
+    g.addColorStop(0, "rgba(255,236,190,.95)"); g.addColorStop(0.32, "rgba(255,200,110,.5)"); g.addColorStop(1, "rgba(255,190,90,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, h * 0.065, 0, Math.PI * 2); ctx.fill();
+  }
+  /* 青毡牌桌（右中） */
+  var tcx = w * 0.655, tcy = h * 0.56, rx = w * 0.285, ry = h * 0.215;
+  var rim = ctx.createLinearGradient(tcx - rx, tcy - ry, tcx + rx, tcy + ry);
+  rim.addColorStop(0, "#F6D58A"); rim.addColorStop(0.5, "#C68F3C"); rim.addColorStop(1, "#8E5F22");
+  ctx.save(); ctx.translate(tcx, tcy); ctx.scale(1, ry / rx);
+  ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fillStyle = rim; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, rx * 0.93, 0, Math.PI * 2);
+  var felt = ctx.createRadialGradient(-rx * 0.2, -rx * 0.25, rx * 0.08, 0, 0, rx * 0.95);
+  felt.addColorStop(0, "#237a68"); felt.addColorStop(0.6, "#165a4c"); felt.addColorStop(1, "#0d3d34");
+  ctx.fillStyle = felt; ctx.fill();
+  ctx.lineWidth = Math.max(1, rx * 0.014); ctx.strokeStyle = "rgba(246,213,138,.45)";
+  ctx.beginPath(); ctx.arc(0, 0, rx * 0.76, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  /* 桌面中心四色菱形 */
+  var dcol = ["#E4574F", "#E0B33F", "#2FAE8F", "#4A86E8"];
+  for (i = 0; i < 4; i++) {
+    var ang = i * Math.PI / 2 + Math.PI / 4;
+    var dx = tcx + Math.cos(ang) * rx * 0.36, dy = tcy + Math.sin(ang) * ry * 0.36;
+    ctx.save(); ctx.translate(dx, dy); ctx.rotate(Math.PI / 4);
+    var ds = Math.max(2.4, w * 0.009);
+    ctx.fillStyle = dcol[i]; ctx.shadowColor = dcol[i]; ctx.shadowBlur = 5;
+    ctx.fillRect(-ds, -ds, ds * 2, ds * 2); ctx.restore();
+  }
+  /* 立体牌 */
+  function rrP(x, y, ww, hh, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + ww - r, y); ctx.quadraticCurveTo(x + ww, y, x + ww, y + r);
+    ctx.lineTo(x + ww, y + hh - r); ctx.quadraticCurveTo(x + ww, y + hh, x + ww - r, y + hh);
+    ctx.lineTo(x + r, y + hh); ctx.quadraticCurveTo(x, y + hh, x, y + hh - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function ucard(cx, cy, cw, rot, base, dark, glyph) {
+    var ch = cw * 1.42;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = cw * 0.28; ctx.shadowOffsetY = cw * 0.14;
+    rrP(-cw / 2, -ch / 2, cw, ch, cw * 0.14);
+    var lg = ctx.createLinearGradient(0, -ch / 2, 0, ch / 2); lg.addColorStop(0, base); lg.addColorStop(1, dark);
+    ctx.fillStyle = lg; ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = Math.max(1.4, cw * 0.075); ctx.strokeStyle = "#FBF3E0"; ctx.stroke();
+    rrP(-cw / 2 + cw * 0.12, -ch / 2 + cw * 0.12, cw * 0.76, ch - cw * 0.24, cw * 0.085);
+    ctx.lineWidth = Math.max(0.8, cw * 0.032); ctx.strokeStyle = "rgba(255,248,232,.3)"; ctx.stroke();
+    /* 中央椭圆环 */
+    ctx.save(); ctx.rotate(-0.36);
+    ctx.beginPath(); ctx.ellipse(0, 0, cw * 0.3, ch * 0.27, 0, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(1.3, cw * 0.08); ctx.strokeStyle = "rgba(255,248,232,.92)"; ctx.stroke();
+    ctx.restore();
+    /* 主字符 */
+    ctx.font = "900 " + Math.round(cw * (glyph.length > 1 ? 0.4 : 0.62)) + "px " + PV_SANS;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    ctx.lineWidth = cw * 0.1; ctx.strokeStyle = dark;
+    ctx.strokeText(glyph, 0, cw * 0.02);
+    ctx.fillStyle = "#FFF9EC"; ctx.fillText(glyph, 0, cw * 0.02);
+    /* 角落小字 */
+    ctx.font = "900 " + Math.round(cw * 0.17) + "px " + PV_SANS;
+    ctx.fillStyle = "rgba(255,249,236,.9)"; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = cw * 0.035;
+    ctx.strokeText(glyph, -cw * 0.3, -ch * 0.34); ctx.fillText(glyph, -cw * 0.3, -ch * 0.34);
+    ctx.save(); ctx.translate(cw * 0.3, ch * 0.34); ctx.rotate(Math.PI);
+    ctx.strokeText(glyph, 0, 0); ctx.fillText(glyph, 0, 0); ctx.restore();
+    ctx.restore();
+  }
+  var cw = w * 0.155;
+  /* 牌堆（牌背）在左后 */
+  ctx.save(); ctx.translate(tcx - rx * 0.52, tcy - ry * 0.16); ctx.rotate(-0.5);
+  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = cw * 0.3; ctx.shadowOffsetY = cw * 0.12;
+  for (var k = 2; k >= 0; k--) {
+    var bw2 = cw * 0.94, bh2 = cw * 1.34, ox = k * cw * 0.07, oy = -k * cw * 0.05;
+    rrP(-bw2 / 2 + ox, -bh2 / 2 + oy, bw2, bh2, cw * 0.14);
+    var bk = ctx.createLinearGradient(0, -bh2 / 2, 0, bh2 / 2); bk.addColorStop(0, "#27436f"); bk.addColorStop(1, "#0f1d35");
+    ctx.fillStyle = k === 0 ? "#15294A" : bk; ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = Math.max(1.2, cw * 0.065); ctx.strokeStyle = "rgba(246,213,138,.9)"; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(0, -cw * 0.1, cw * 0.24, 0, Math.PI * 2); ctx.lineWidth = Math.max(1, cw * 0.045); ctx.strokeStyle = "rgba(255,222,150,.8)"; ctx.stroke();
+  ctx.font = "900 " + Math.round(cw * 0.3) + "px " + PV_SANS; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#FFD680"; ctx.fillText("UNO", 0, cw * 0.3);
+  ctx.restore();
+  /* 三张飘落的手牌 */
+  ucard(tcx - rx * 0.34, tcy - ry * 0.12, cw * 1.06, -0.24, "#F0625A", "#A9212B", "7");
+  ucard(tcx + rx * 0.08, tcy - ry * 0.3, cw * 1.06, 0.1, "#F2C14A", "#B37A12", "+2");
+  ucard(tcx + rx * 0.46, tcy + ry * 0.02, cw * 1.06, 0.32, "#3DB896", "#0E6B54", "9");
+  /* 虚化前景暖光 */
+  var fg = ctx.createRadialGradient(w * 0.12, h * 0.9, 0, w * 0.12, h * 0.9, w * 0.3);
+  fg.addColorStop(0, "rgba(255,180,90,.16)"); fg.addColorStop(1, "rgba(255,180,90,0)");
+  ctx.fillStyle = fg; ctx.fillRect(0, 0, w, h);
+  pvVignette(ctx, w, h, "4,8,16", 0.5);
+  pvScrim(ctx, w, h, "6,10,20");
+  pvTitle(ctx, w, h, "UNO 星灯牌桌", "UNO · Starlight Table", "#ffe6a8", "#e8a13e", "rgba(240,190,110,.55)");
+}
+
 function drawPreview(canvas, theme, w, h) {
   if (theme === "spirit") drawSpiritPreview(canvas, w, h);
   else if (theme === "chess") drawChessPreview(canvas, w, h);
@@ -1849,6 +1978,7 @@ function drawPreview(canvas, theme, w, h) {
   else if (theme === "carcassonne") drawCarcassonnePreview(canvas, w, h);
   else if (theme === "catan") drawCatanPreview(canvas, w, h);
   else if (theme === "bubuweiying") drawBubuweiyingPreview(canvas, w, h);
+  else if (theme === "uno") drawUnoPreview(canvas, w, h);
   else drawGloryPreview(canvas, w, h);
 }
 

@@ -29,7 +29,7 @@
 
 ## 游戏目录 Games
 
-当前收录：**7 款成品**（更多游戏可在游戏菜单中浏览）。
+当前收录：**8 款成品**（更多游戏可在游戏菜单中浏览）。
 
 ### 📋 游戏菜单 Game Menu
 
@@ -115,6 +115,19 @@
 - **体验细节**：双击同一落点即可确认（也可点「确认移动」）、拖拽预演不误提交、非法落点给出原因；自动存档续局、20 局对局记录、WebAudio 合成音效与震动、色弱纹样与大字模式、读屏镜像与键盘操作。
 - **测试**：`node --test tests/bubuweiying_rules.test.js`（26 项：走子 / 跳跃 / 挡板合法性 / 保留通路 / 胜负 / 和棋 / 序列化校验 / 随机自对弈）。
 
+### ✅ UNO 星灯牌桌 UNO · Starlight Table
+
+> `games/uno.html`（约 885 KB，单文件 · 内联 Three.js r149）
+
+经典 108 张 UNO 牌的真 3D 牌桌：单人可带 1~5 位星灯小灵（2~6 人对战），局域网联机支持 2~10 台设备各自入座；出牌、摸牌、宣告 UNO、质疑 +4 与多轮计分全部按实体规则实现。
+
+- **完整经典规则**：108 张牌（四色 0–9、跳过 / 反转 / +2、万能 / 万能 +4）；按颜色或数字或万能牌接牌；无牌可出摸 1 张，摸后能出可打、也可过；剩 1 张须在 1.8 s 窗口内宣告 UNO，他人抓漏罚摸 2 张；+4 可质疑（成立则出牌者摸 4 张并继续，不成立则质疑者摸 6 张并停一回合）；出完手牌按对手手牌计分（数字面值 / 功能牌 20 / 万能牌 50），先到目标分（200 / 300 / 500）赢下整场。
+- **星灯小灵 AI**：新手 / 标准 / 高手 / 大师四档（保留 +4 与抓漏策略），可自由增删 1~5 位并修改昵称与头像；AI 只读公开信息、不窥牌。
+- **本地局域网联机**：接入同一局域网信令服务（游戏标记 `uno`，WebRTC DataChannel 星型直连，无需公网）；大厅房间列表 / 建房 / 申请审批 / 踢人 / 离开，房主权威指令 + 版本号防乱序，分客户端脱敏同步；成员可按真实方位认领座位（与 AI 或真人换座，房主锚定 0 号位），各端以本席第一人称视角取景，其余座位自动落入取景安全区；成员刷新 / 短暂掉线由房主代管，房主刷新从本地快照恢复房间并重新广播。
+- **全 Three.js 界面**：`worldScene`（青毡星灯牌桌、立体手牌、围坐小灵、360° 环绕夜城与串灯）+ `uiScene`（首页 / 资料 / 设置 / 规则图解 / 单人配置 / 联机大厅 / 牌局 HUD / 选色星盘 / 摸牌确认 / 结算 / 各弹层，全部为 Canvas 烘焙纹理）；竖屏、横屏与桌面自适应，手牌扇可横滑、点选，可出的牌带暖金描边。
+- **体验细节**：自动存档续局（离开牌局即存档，首页「继续上局」）、我的资料（10 款头像 + 中文昵称 IME 输入）、大字 / 色弱 / 减弱动效 / 俯瞰视角 / 音量设置持久化、WebAudio 合成音效、读屏动作镜像与隐藏 IME 代理输入框。
+- **测试**：`node --test tests/uno_rules.test.js tests/uno_seat.test.js tests/uno_ai.test.js tests/uno_host.test.js`（68 项：规则与状态机 / 座位与相机 / AI / 房主与脱敏）；浏览器端到端见 `dev/uno_smoke.js`（单人 / 资料 / 设置 / 续局 / 横屏 / 6 人取景）与 `dev/uno_lan_probe.js`（双页面信令 + WebRTC 整场联机）。
+
 ---
 
 ## 快速开始 Quick Start
@@ -132,6 +145,7 @@ games/spirit_stone_clash.html
 games/carcassonne.html
 games/catan.html
 games/bubuweiying.html
+games/uno.html
 games/chinese_chess.html
 games/weiqi.html
 ```
@@ -152,6 +166,7 @@ OneTab_Tabletop/
 │   ├── carcassonne.html        # 《卡卡颂》单文件成品
 │   ├── catan.html              # 《卡坦岛》单文件成品
 │   ├── bubuweiying.html        # 《步步为营》单文件成品（3D 墙棋）
+│   ├── uno.html                # 《UNO 星灯牌桌》单文件成品（单人 AI + 局域网联机）
 │   └── weiqi.html              # 《围棋 3D》单文件成品
 ├── docs/                       # 设计文档
 │   ├── glory_&_gems/           # 《荣光宝石商》概念设计与规则说明
@@ -170,6 +185,8 @@ OneTab_Tabletop/
 │   │   └── conceptual design.md
 │   ├── blokus/ bubuweiying/ jiuzhou_yicheng/   # 角斗士棋 / 步步为营 / 九州驿程 概念设计
 │   │   └── conceptual design.md
+│   ├── uno/                    # 《UNO 星灯牌桌》概念设计
+│   │   └── conceptual design.md
 │   └── lan_signal/             # 局域网联机信令服务接入文档（游戏联机接入标准）
 │       └── 接入文档.md
 ├── tests/                      # Node 单测（规则内核提取自单文件）
@@ -179,6 +196,10 @@ OneTab_Tabletop/
 │   ├── spirit_stone_clash_rules.test.js
 │   ├── catan_rules.test.js
 │   ├── bubuweiying_rules.test.js
+│   ├── uno_rules.test.js
+│   ├── uno_seat.test.js
+│   ├── uno_ai.test.js
+│   ├── uno_host.test.js
 │   └── weiqi_rules.test.js
 ├── tools/                      # 单文件辅助工具（零依赖）
 │   ├── image-base64-converter.html  # 图片 ⇄ Base64 互转（拖拽批量 / JSON 批量加载）
@@ -251,6 +272,7 @@ OneTab_Tabletop/
 - `docs/spirit_stone_clash/conceptual design.md` — 《灵石争锋》
 - `docs/catan/conceptual design.md` — 《卡坦岛》
 - `docs/bubuweiying/conceptual design.md` — 《步步为营》
+- `docs/uno/conceptual design.md` — 《UNO 星灯牌桌》
 
 ### 实验原型（不阻塞主游戏）
 
