@@ -179,6 +179,36 @@ test('9. 俯瞰相机与 spec 输出', () => {
   }
 });
 
+test('9b. 俯瞰安全区拟合 topCameraFit：整圈座位（含小灵余量）落入可用矩形，桌心对准矩形中心', () => {
+  const cases = [
+    { W: 750, H: 1333, rect: { x: 10, y: 398, w: 730, h: 769 } },   /* 竖屏 19.5:9 */
+    { W: 750, H: 977, rect: { x: 10, y: 398, w: 730, h: 413 } },    /* 竖屏较矮 */
+    { W: 1333, H: 750, rect: { x: 16, y: 184, w: 963, h: 422 } }    /* 横屏避开右侧操作坞 */
+  ];
+  for (const c of cases) {
+    for (const N of NS) {
+      const aspect = c.W / c.H;
+      const cam = S.topCameraFit(N, aspect, c.rect, c.W, c.H);
+      const R = S.radiusFor(N);
+      assert.ok(cam.eye.y > 2 * R, '机位在桌心上方');
+      assert.deepEqual(cam.up, { x: 0, y: 0, z: -1 });
+      assert.equal(cam.top, true);
+      /* 桌心 → 矩形中心（屏幕向下坐标） */
+      const c0 = S.projectLogical(cam, { x: 0, y: 0, z: 0 }, c.W, c.H);
+      assert.ok(Math.abs(c0.x - (c.rect.x + c.rect.w / 2)) < 0.05, '桌心 x 对准矩形中心');
+      assert.ok(Math.abs(c0.y - (c.H - (c.rect.y + c.rect.h / 2))) < 0.05, '桌心 y 对准矩形中心');
+      /* 座位环 + 0.62 小灵余量 不越出矩形 */
+      assert.ok((R + 0.62) * cam.pxPerWorld <= Math.min(c.rect.w, c.rect.h) / 2 + 0.05, '座位环内切于可用矩形');
+      for (let s = 0; s < N; s++) {
+        const p = S.P(s, N, R), l = S.projectLogical(cam, { x: p.x, y: 0, z: p.z }, c.W, c.H);
+        const ly = c.H - l.y;
+        assert.ok(!l.behind && l.x >= c.rect.x - 1 && l.x <= c.rect.x + c.rect.w + 1, 'N=' + N + ' 席 ' + s + ' x 在矩形内');
+        assert.ok(ly >= c.rect.y - 1 && ly <= c.rect.y + c.rect.h + 1, 'N=' + N + ' 席 ' + s + ' y 在矩形内');
+      }
+    }
+  }
+});
+
 test('10. 昵称清洗：去控制字符与尖括号、压缩空白、≤16 字符、空回退「玩家」', () => {
   assert.equal(S.cleanName('  小  满  '), '小 满');
   assert.equal(S.cleanName('阿柚<script>'), '阿柚script');

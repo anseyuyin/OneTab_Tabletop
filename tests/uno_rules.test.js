@@ -128,7 +128,10 @@ function autoStep(st, rng) {
   if (st.phase === 'ROUND_OVER') return R.dispatch(st, { type: 'NEXT_ROUND' }, rng);
   if (st.phase === 'UNO_WINDOW') {
     const actor = st.uno.actorSeat, x = rng();
-    if (x < 0.25) return R.dispatch(st, { type: 'UNO_CALL', seat: actor }, rng);
+    if (!st.uno.catchOpen) {
+      if (x < 0.35) return R.dispatch(st, { type: 'UNO_CALL', seat: actor }, rng);
+      return R.timeout(st, { kind: 'UNO_TIMEOUT' }, rng);   /* 补喊窗口结束 → 进入抓漏阶段 */
+    }
     if (x < 0.7) {
       const others = []; for (let s = 0; s < N; s++) if (s !== actor) others.push(s);
       return R.dispatch(st, { type: 'CATCH_UNO', seat: others[Math.floor(rng() * others.length)] }, rng);
@@ -789,7 +792,10 @@ test('16. 牌堆耗尽：弃牌洗回（保留顶牌）、无牌可摸按能摸�
     assert.equal(st.draw.length, 0); assert.equal(st.discard.length, 1);
     const r1 = must(play(st, 0, R_D2), true);
     assert.equal(r1.state.phase, 'UNO_WINDOW');
-    const r2 = must(R.timeout(r1.state, { kind: 'UNO_TIMEOUT' }, seeded(2)), true);
+    // 先等补喊窗口结束进入抓漏阶段，再等抓漏阶段结束无人抓 → 安全并结算 queued
+    const open = must(R.timeout(r1.state, { kind: 'UNO_TIMEOUT' }, seeded(2)), true);
+    assert.equal(open.state.uno.catchOpen, true);
+    const r2 = must(R.timeout(open.state, { kind: 'UNO_TIMEOUT' }, seeded(2)), true);
     // 打出 +2 后弃牌堆 = [原顶牌 R9, R_D2]：洗回仅有的 1 张（原顶牌），摸到 1 张，不足的 1 张作废
     assert.equal(evs(r2, 'DECK_RESHUFFLED')[0].count, 1);
     const cd = evs(r2, 'CARD_DRAWN')[0];
@@ -815,7 +821,7 @@ test('17. UNO 窗口：2→1 且未提前喊 → 1.8 s 窗口，期间仅补喊 
   const r = must(play(st, 0, R2), true);
   const s = r.state;
   assert.equal(s.phase, 'UNO_WINDOW');
-  assert.deepEqual(s.uno, { actorSeat: 0, called: false, caughtBy: null });
+  assert.deepEqual(s.uno, { actorSeat: 0, called: false, caughtBy: null, catchOpen: false });
   assert.equal(s.turnSeat, 0);
   assert.equal(s.queued.kind, 'number');
   assert.equal(s.queued.cardId, R2);
@@ -831,6 +837,7 @@ test('17. UNO 窗口：2→1 且未提前喊 → 1.8 s 窗口，期间仅补喊 
   assert.equal(R.dispatch(s, cmd(s, 0, 'DRAW'), seeded(1)).error, 'PHASE_CONFLICT');
   assert.equal(R.dispatch(s, cmd(s, 1, 'UNO_CALL'), seeded(1)).error, 'NOT_YOUR_TURN');
   assert.equal(R.dispatch(s, cmd(s, 0, 'CATCH_UNO'), seeded(1)).error, 'NOT_TARGET');
+  assert.equal(R.dispatch(s, cmd(s, 1, 'CATCH_UNO'), seeded(1)).error, 'CATCH_NOT_YET', '本人补喊进度中不能抢抓漏');
   assert.equal(R.dispatch(s, cmd(s, 1, 'UNO_PRECALL'), seeded(1)).error, 'PHASE_CONFLICT');
   assert.equal(R.dispatch(s, cmd(s, 1, 'WD4_ACCEPT'), seeded(1)).error, 'PHASE_CONFLICT');
   assert.equal(R.timeout(s, { kind: 'WD4_AUTO_ACCEPT' }, seeded(1)).error, 'PHASE_CONFLICT');
@@ -912,7 +919,15 @@ test('19. 抓漏 / 自喊 / 超时：罚 2、无罚安全、错误抓漏不受�
     const st = rigged(3, { hands, discard: [R7], color: 'R', turnSeat: 0 });
     const w = must(play(st, 0, R_SKIP), true).state;
     assert.equal(w.phase, 'UNO_WINDOW');
-    const r = must(R.dispatch(w, cmd(w, 2, 'CATCH_UNO'), seeded(1)), true);
+    assert.equal(R.dispatch(w, cmd(w, 2, 'CATCH_UNO'), seeded(1)).error, 'CATCH_NOT_YET', '进度条未走完前不能抓漏');
+    valid(w);
+    const open = must(R.timeout(w, { kind: 'UNO_TIMEOUT' }, seeded(1)), true);
+    assert.equal(open.state.phase, 'UNO_WINDOW');
+    assert.equal(open.state.uno.catchOpen, true);
+    assert.deepEqual(evs(open, 'UNO_CATCH_OPENED')[0], { t: 'UNO_CATCH_OPENED', actorSeat: 0, endsInMs: 1800 });
+    assert.equal(has(open, 'UNO_SAFE'), false);
+    valid(open.state);
+    const r = must(R.dispatch(open.state, cmd(open.state, 2, 'CATCH_UNO'), seeded(1)), true);
     assert.deepEqual(evs(r, 'UNO_CAUGHT')[0], { t: 'UNO_CAUGHT', actorSeat: 0, bySeat: 2, draw: 2 });
     const cd = evs(r, 'CARD_DRAWN')[0];
     assert.equal(cd.seat, 0); assert.equal(cd.count, 2); assert.equal(cd.reason, 'uno-penalty');
@@ -943,14 +958,20 @@ test('19. 抓漏 / 自喊 / 超时：罚 2、无罚安全、错误抓漏不受�
     assert.equal(late.error, 'WINDOW_CLOSED');
     assert.deepEqual(late.state, r.state);
   }
-  // 超时：安全，无罚
+  // 超时：先进入抓漏阶段；抓漏阶段结束无人抓 → 安全，无罚
   {
     const st = rigged(3, {
       hands: [[R2, Y1], [G1, G2, G3, G4, G5, G6, G8], [B1, B2, B3, B4, B5, B6, B8]],
       discard: [R7], color: 'R', turnSeat: 0
     });
     const w = must(play(st, 0, R2), true).state;
-    const r = must(R.timeout(w, { kind: 'UNO_TIMEOUT' }, seeded(1)), true);
+    const open = must(R.timeout(w, { kind: 'UNO_TIMEOUT' }, seeded(1)), true);
+    assert.equal(open.state.phase, 'UNO_WINDOW');
+    assert.equal(open.state.uno.catchOpen, true);
+    assert.equal(evs(open, 'UNO_SAFE').length, 0);
+    assert.equal(R.dispatch(open.state, cmd(open.state, 0, 'UNO_CALL'), seeded(1)).error, 'UNO_TIMEOUT', '进度结束后本人不能再补喊');
+    valid(open.state);
+    const r = must(R.timeout(open.state, { kind: 'UNO_TIMEOUT' }, seeded(1)), true);
     assert.deepEqual(evs(r, 'UNO_SAFE')[0], { t: 'UNO_SAFE', seat: 0, reason: 'timeout' });
     assert.equal(r.state.hands[0].length, 1);
     assert.equal(has(r, 'CARD_DRAWN'), false);
@@ -975,8 +996,12 @@ test('20. UNO 窗口与 +4 的排序：先窗后质疑；窗内抓漏后仍进 W
   assert.equal(r.state.queued.wasLegal, true);
   assert.equal(r.state.color, 'G');
   valid(r.state);
-  // 抓漏：出牌者 +2（手牌 1→3），然后结算 queued → 进入 WD4_PROMPT（目标 seat 1）
-  const c = must(R.dispatch(r.state, cmd(r.state, 2, 'CATCH_UNO'), seeded(1)), true);
+  // 抓漏：须先等补喊进度结束；进入抓漏阶段后出牌者 +2（手牌 1→3），再结算 queued → 进入 WD4_PROMPT（目标 seat 1）
+  assert.equal(R.dispatch(r.state, cmd(r.state, 2, 'CATCH_UNO'), seeded(1)).error, 'CATCH_NOT_YET');
+  const opened = must(R.timeout(r.state, { kind: 'UNO_TIMEOUT' }, seeded(1)), true);
+  assert.equal(opened.state.uno.catchOpen, true);
+  assert.equal(opened.state.wd4, null, '抓漏阶段仍未结算 queued');
+  const c = must(R.dispatch(opened.state, cmd(opened.state, 2, 'CATCH_UNO'), seeded(1)), true);
   assert.equal(c.state.hands[0].length, 3);
   assert.equal(c.state.phase, 'WD4_PROMPT');
   assert.equal(c.state.wd4.targetSeat, 1);
@@ -1462,15 +1487,24 @@ test('30. 脱敏（基础）：按座位脱敏，不下发他人手牌 / 牌堆 
   // 非回合座位没有 hasDrawn / preUno 等他人回合字段外泄
   assert.equal(R.redactFor(st, 1).you.hasDrawn, false);
 
-  // UNO 窗口：pending 仅 kind / actorSeat / endsInMs；不下发 queued 的 wasLegal
+  // UNO 窗口：pending 仅 kind / actorSeat / stage / endsInMs；不下发 queued 的 wasLegal
   const w = must(play(st, 0, R2), true).state;
   const vw = R.redactFor(w, 1);
-  assert.deepEqual(Object.keys(vw.pending).sort(), ['actorSeat', 'endsInMs', 'kind']);
+  assert.deepEqual(Object.keys(vw.pending).sort(), ['actorSeat', 'endsInMs', 'kind', 'stage']);
   assert.equal(vw.pending.kind, 'UNO');
+  assert.equal(vw.pending.stage, 'call');
   assert.equal(vw.pending.actorSeat, 0);
   assert.ok(vw.pending.endsInMs > 0 && vw.pending.endsInMs <= 1800);
   assert.equal(/"wasLegal"|"handAtPlay"|"queued"/.test(jwt(vw)), false);
   assert.equal(vw.you.hand.length, 7);
+  // 抓漏阶段：pending.stage = catch，剩余时间按抓漏窗口计时
+  const wo = must(R.timeout(w, { kind: 'UNO_TIMEOUT' }, seeded(1)), true).state;
+  const vwo = R.redactFor(wo, 1, { deadlines: { UNO_CATCH: Date.now() + 1200 }, now: Date.now });
+  assert.equal(vwo.pending.stage, 'catch');
+  assert.ok(vwo.pending.endsInMs > 0 && vwo.pending.endsInMs <= 1200);
+  const ls = R.legalSummary(w), ls2 = R.legalSummary(wo);
+  assert.equal(ls.canCallUno, true); assert.deepEqual(ls.canCatchUno, [], '补喊进度中不可抓漏');
+  assert.equal(ls2.canCallUno, false); assert.deepEqual(ls2.canCatchUno, [1, 2, 3], '抓漏阶段其他座位可抓');
 
   // +4 质疑前：pending 不含 wasLegal / handAtPlay
   const s2 = rigged(3, {

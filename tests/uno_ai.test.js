@@ -86,7 +86,7 @@ test('2. 未见牌池守恒：108 − |自己手牌| − |弃牌| = drawCount + 
       }
       const r = R.dispatch(s, Object.assign({ seat }, a || { type: 'END_TURN' }), rng);
       if (r.ok) s = r.state;
-      else R.timeout(s, { kind: s.phase === 'WD4_PROMPT' ? 'WD4_AUTO_ACCEPT' : 'UNO_TIMEOUT' }, rng);
+      else { const t = R.timeout(s, { kind: s.phase === 'WD4_PROMPT' ? 'WD4_AUTO_ACCEPT' : 'UNO_TIMEOUT' }, rng); if (t.ok) s = t.state; }
     }
   }
 });
@@ -195,7 +195,8 @@ test('7. 会喊率 / 抓漏率 / 反应延迟：统计频率符合档位配置�
   const rng = seeded(2024);
   const N = 20000;
   const obs2 = { phase: 'TURN', ownHand: [1, 2], mustPickInitialColor: false, preUno: false, hasDrawn: false, drawnCardId: null, seat: 0, legal: {} };
-  const windowObs = { phase: 'UNO_WINDOW', pending: { kind: 'UNO', actorSeat: 0, endsInMs: 1800 }, seat: 1 };
+  const windowObs = { phase: 'UNO_WINDOW', pending: { kind: 'UNO', actorSeat: 0, stage: 'catch', endsInMs: 1800 }, seat: 1 };
+  const callObs = { phase: 'UNO_WINDOW', pending: { kind: 'UNO', actorSeat: 0, stage: 'call', endsInMs: 1800 }, seat: 1 };
   const rates = {};
   for (const lv of ['rookie', 'standard', 'shark']) {
     let pc = 0, ct = 0;
@@ -208,8 +209,11 @@ test('7. 会喊率 / 抓漏率 / 反应延迟：统计频率符合档位配置�
   assert.ok(Math.abs(rates.rookie.ct - 0.30) < 0.02, 'rookie 抓 ' + rates.rookie.ct);
   assert.ok(Math.abs(rates.standard.ct - 0.70) < 0.02);
   assert.ok(Math.abs(rates.shark.ct - 0.95) < 0.02);
-  // 自己忘喊的窗口内不补喊
-  assert.equal(AI.decide({ phase: 'UNO_WINDOW', pending: { kind: 'UNO', actorSeat: 0, endsInMs: 900 }, seat: 0, legal: {} }, { level: 'shark' }, rng), null);
+  // 自己忘喊的窗口内不补喊；补喊进度未结束时其他 AI 也不会抢抓
+  assert.equal(AI.decide({ phase: 'UNO_WINDOW', pending: { kind: 'UNO', actorSeat: 0, stage: 'call', endsInMs: 900 }, seat: 0, legal: {} }, { level: 'shark' }, rng), null);
+  assert.equal(AI.shouldCatch(callObs, 'shark', () => 0), false, '补喊进度中 shouldCatch=false');
+  assert.equal(AI.decide(callObs, { level: 'shark' }, () => 0), null, '补喊进度中不抢抓');
+  assert.equal(AI.decide(windowObs, { level: 'shark' }, () => 0).type, 'CATCH_UNO', '抓漏阶段才抓');
   // 抓漏延迟区间
   const r2 = seeded(5);
   for (let i = 0; i < 500; i++) {
