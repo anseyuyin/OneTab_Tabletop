@@ -456,3 +456,110 @@ test('12. 相对强弱（软指标）：高手 vs 新手胜率显著；新手 vs
   const p95 = times[Math.floor(times.length * 0.95)];
   assert.ok(p95 < 8, 'P95 = ' + p95.toFixed(3) + 'ms');
 });
+
+/* ---------------- 局势表情（AI 根据牌局事件发合适表情） ---------------- */
+function cardOfKind(kind) {
+  for (let id = 0; id < 108; id++) if (C.def(id) && C.def(id).kind === kind) return id;
+  throw new Error('no card kind ' + kind);
+}
+const pickEmoji = (r) => r ? { seat: r.seat, kind: r.kind } : null;
+
+test('13. 局势表情：档位概率缩放 / 仅电脑玩家 / 全局间隔 1.2s / 单席冷却 3s / 延迟区间 / 10 种合法表情', () => {
+  const zero = () => 0, high = () => 0.9999;
+  const draw2 = cardOfKind('draw2');
+  const { st: stAi } = mkState(31, 2, ['rookie', 'standard']);
+  const evPlay = [{ t: 'CARD_PLAYED', seat: 0, cardId: draw2 }];
+  /* rng=0.24：新手 0.22×1.15=0.253 通过；标准 0.22 不通过 */
+  const a = AI.emojiReaction(stAi, evPlay, { rng: () => 0.24, at: 1000 });
+  assert.ok(a, '新手在 0.24 阈值应答');
+  assert.deepEqual({ seat: a.seat, kind: a.kind, delay: a.delay }, { seat: 0, kind: 'cool', delay: Math.round(420 + 560 * 0.24) });
+  const { st: stS } = mkState(32, 2, ['standard', 'rookie']);
+  assert.equal(AI.emojiReaction(stS, evPlay, { rng: () => 0.24, at: 1000 }), null, '标准 0.22 不通过，旁观者 0.0805 也不通过');
+  /* 零随机：首个候选 + 首个权重表情 + 最短延迟 */
+  const az = AI.emojiReaction(stAi, evPlay, { rng: zero, at: 1000 });
+  assert.equal(az.kind, 'cool'); assert.equal(az.delay, 420);
+  /* 高随机：永不触发 */
+  assert.equal(AI.emojiReaction(stAi, evPlay, { rng: high, at: 1000 }), null);
+  /* 人类座位不发表情 */
+  const stHuman = Object.assign({}, stS, { players: stS.players.map((p, i) => i === 0 ? Object.assign({}, p, { kind: 'human', aiLevel: null }) : p) });
+  assert.equal(AI.emojiReaction(stHuman, [{ t: 'SKIPPED', seat: 0, bySeat: 1, reason: 'skip' }], { rng: zero, at: 1000 }), null);
+  /* 全局间隔：任意 AI 表情后 1.2s 内不再有 AI 表情（边界可发） */
+  const evVictim = [{ t: 'CARD_DRAWN', seat: 0, reason: 'draw2', count: 2 }];
+  assert.equal(AI.emojiReaction(stAi, evVictim, { rng: zero, at: 1000, lastAny: 1000 }), null);
+  assert.equal(AI.emojiReaction(stAi, evVictim, { rng: zero, at: 1000 + AI.AI_EMOJI_GAP_MS - 1, lastAny: 1000 }), null);
+  assert.ok(AI.emojiReaction(stAi, evVictim, { rng: zero, at: 1000 + AI.AI_EMOJI_GAP_MS, lastAny: 1000 }));
+  /* 单席冷却：同一 AI 3s 内不重复（边界可发）；不同 AI 冷却相互独立 */
+  assert.equal(AI.emojiReaction(stAi, evVictim, { rng: zero, at: 5000, lastBySeat: { 0: 3000 } }), null);
+  assert.ok(AI.emojiReaction(stAi, evVictim, { rng: zero, at: 3000 + AI.AI_EMOJI_CD_MS, lastBySeat: { 0: 3000 } }));
+  const { st: stTwo } = mkState(33, 2, ['standard', 'standard']);
+  const rOther = AI.emojiReaction(stTwo, [{ t: 'CARD_DRAWN', seat: 1, reason: 'draw2', count: 2 }], { rng: zero, at: 5000, lastBySeat: { 0: 4000 } });
+  assert.equal(rOther && rOther.seat, 1, '其他电脑冷却独立');
+  /* 档位延迟最小值与区间 */
+  const { st: stDelays } = mkState(34, 4, ['rookie', 'standard', 'shark', 'master']);
+  for (const seat of [0, 1, 2, 3]) {
+    const lv = stDelays.players[seat].aiLevel;
+    const only = Object.assign({}, stDelays, { players: stDelays.players.map((p, i) => i === seat ? p : Object.assign({}, p, { kind: 'human', aiLevel: null })) });
+    const r = AI.emojiReaction(only, [{ t: 'CARD_DRAWN', seat, reason: 'draw2', count: 2 }], { rng: zero, at: 0 });
+    assert.equal(r.delay, AI.AI_EMOJI_PROFILE[lv].delay[0]);
+    assert.equal(AI.emojiProfile(lv).delay[0], AI.AI_EMOJI_PROFILE[lv].delay[0]);
+  }
+  assert.deepEqual(AI.AI_EMOJI_KINDS.slice().sort(), ['angry', 'cool', 'laugh', 'love', 'sad', 'smile', 'sweat', 'think', 'wink', 'wow']);
+  assert.equal(new Set(AI.AI_EMOJI_KINDS).size, 10);
+});
+
+test('14. 局势表情映射：抓 UNO、+4 接受/质疑成功/失败、被 +2/跳过、出牌、UNO 宣告、开局问候；结算批次不发', () => {
+  const zero = () => 0;
+  const { st } = mkState(41, 4, ['standard', 'standard', 'standard', 'standard']);
+  const react = (state, events, extra) => AI.emojiReaction(state, events, Object.assign({ rng: zero, at: 10000 }, extra || {}));
+  const humanAt = (...seats) => {
+    const set = new Set(seats);
+    return Object.assign({}, st, { players: st.players.map((p, i) => set.has(i) ? Object.assign({}, p, { kind: 'human', aiLevel: null }) : p) });
+  };
+  /* 抓漏 */
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'UNO_CAUGHT', actorSeat: 0, bySeat: 2, draw: 2 }])), { seat: 2, kind: 'laugh' });
+  assert.deepEqual(pickEmoji(react(humanAt(3), [{ t: 'UNO_CAUGHT', actorSeat: 0, bySeat: 3, draw: 2 }])), { seat: 0, kind: 'sweat' });
+  /* +4 流程 */
+  const wpEv = { t: 'WD4_PROMPTED', offenderSeat: 0, targetSeat: 1, color: 'R', prevColor: 'B' };
+  assert.deepEqual(pickEmoji(react(st, [wpEv])), { seat: 1, kind: 'think' });
+  const accEvents = [{ t: 'WD4_ACCEPTED', targetSeat: 1, count: 4, auto: false }, { t: 'WD4_RESOLVED', outcome: 'accepted', drawerSeat: 1, drawCount: 4, skippedSeat: 1 }];
+  const prevWd4 = { wd4: { offenderSeat: 0, targetSeat: 1 } };
+  assert.deepEqual(pickEmoji(react(st, accEvents, { prevState: prevWd4 })), { seat: 1, kind: 'sad' });
+  assert.deepEqual(pickEmoji(react(humanAt(1), accEvents, { prevState: prevWd4 })), { seat: 0, kind: 'cool' });
+  const guiltyEvents = [wpEv, { t: 'WD4_CHALLENGED', bySeat: 1 },
+    { t: 'WD4_REVEALED', offenderSeat: 0, bySeat: 1, handAtPlay: [], prevColor: 'B', wasLegal: false, matchingIds: [] },
+    { t: 'WD4_RESOLVED', outcome: 'guilty', drawerSeat: 0, drawCount: 4 }];
+  assert.deepEqual(pickEmoji(react(st, guiltyEvents)), { seat: 1, kind: 'laugh' });
+  assert.deepEqual(pickEmoji(react(humanAt(1), guiltyEvents)), { seat: 0, kind: 'sweat' });
+  const innocentEvents = [wpEv, { t: 'WD4_CHALLENGED', bySeat: 1 },
+    { t: 'WD4_REVEALED', offenderSeat: 0, bySeat: 1, handAtPlay: [], prevColor: 'B', wasLegal: true, matchingIds: [] },
+    { t: 'WD4_RESOLVED', outcome: 'innocent', drawerSeat: 1, drawCount: 6, skippedSeat: 1 }];
+  assert.deepEqual(pickEmoji(react(st, innocentEvents)), { seat: 0, kind: 'laugh' });
+  assert.deepEqual(pickEmoji(react(humanAt(1), innocentEvents)), { seat: 0, kind: 'laugh' });
+  assert.deepEqual(pickEmoji(react(humanAt(0), innocentEvents)), { seat: 1, kind: 'sweat' });
+  /* 被 +2 / 被跳过 / 摸牌 */
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'CARD_DRAWN', seat: 2, reason: 'draw2', count: 2 }])), { seat: 2, kind: 'sad' });
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'SKIPPED', seat: 3, bySeat: 0, reason: 'skip' }])), { seat: 3, kind: 'sweat' });
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'CARD_DRAWN', seat: 1, reason: 'draw', count: 1 }])), { seat: 1, kind: 'sweat' });
+  /* 打功能牌 / 万能牌；人类出 +2 时旁观电脑小概率 wow */
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'CARD_PLAYED', seat: 0, cardId: cardOfKind('draw2') }])), { seat: 0, kind: 'cool' });
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'CARD_PLAYED', seat: 0, cardId: cardOfKind('skip') }])), { seat: 0, kind: 'wink' });
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'CARD_PLAYED', seat: 0, cardId: cardOfKind('reverse') }])), { seat: 0, kind: 'wink' });
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'CARD_PLAYED', seat: 0, cardId: cardOfKind('wild') }])), { seat: 0, kind: 'cool' });
+  assert.deepEqual(pickEmoji(react(humanAt(0, 1), [{ t: 'CARD_PLAYED', seat: 0, cardId: cardOfKind('draw2') }])), { seat: 2, kind: 'wow' });
+  /* UNO 宣告 / 预喊 */
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'UNO_CALLED', seat: 1 }])), { seat: 1, kind: 'wink' });
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'UNO_PRECALLED', seat: 2 }])), { seat: 2, kind: 'wink' });
+  /* 小局 / 整场结算批次：结算面板会盖住名牌，不发任何表情（即使同一批带 CARD_PLAYED 也不发） */
+  assert.equal(react(st, [{ t: 'ROUND_OVER', winnerSeat: 2, points: 12 }]), null);
+  assert.equal(react(st, [{ t: 'CARD_PLAYED', seat: 0, cardId: cardOfKind('skip') }, { t: 'ROUND_OVER', winnerSeat: 0, points: 12 }]), null);
+  assert.equal(react(st, [{ t: 'MATCH_OVER', winnerSeat: 3 }]), null);
+  /* 开局问候 */
+  assert.deepEqual(pickEmoji(react(st, [{ t: 'MATCH_STARTED', roundNo: 1 }])), { seat: 0, kind: 'smile' });
+  /* 无电脑玩家 / 空事件不发 */
+  assert.equal(react(humanAt(0, 1, 2, 3), [{ t: 'ROUND_OVER', winnerSeat: 0 }]), null);
+  assert.equal(react(st, []), null);
+  /* 每批事件最多只返回一名发言者（对象结构只有单人字段） */
+  const multi = react(st, [{ t: 'UNO_CAUGHT', actorSeat: 1, bySeat: 2, draw: 2 }, { t: 'CARD_PLAYED', seat: 0, cardId: cardOfKind('skip') }]);
+  assert.ok(multi && typeof multi.seat === 'number' && typeof multi.kind === 'string');
+  assert.equal(Array.isArray(multi), false);
+});

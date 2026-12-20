@@ -57,6 +57,7 @@ function mkHarness(opts = {}) {
     targetScore: opts.target || 500, rng, now: () => clock.now,
     setTimeout: (fn, ms) => clock.setTimeout(fn, ms), clearTimeout: (id) => clock.clearTimeout(id),
     settings: opts.settings, snapshot: opts.snapshot,
+    aiEmoji: opts.aiEmoji === true, emojiRng: opts.emojiRng || null,
     onUpdate: (k, info) => updates.push({ k, info: info || {} }),
     onEmoji: (info) => emojis.push(info),
     onPersist: opts.persist ? (s) => { snapshot = s; } : null
@@ -751,4 +752,51 @@ test('12. 局内表情：仅对局中可发 / 合法 kind 校验 / 1s 冷却（�
   host.markLeft('p_g2');
   assert.equal(h.guestMsg('p_g2', { v: 1, t: 'emoji', kind: 'sad' }).error, 'SEAT_NOT_OWNED');
   assert.equal(h.emojis.length, emojiCount, '被拒不回调');
+});
+
+test('13. 电脑玩家局势表情（房主调度）：延迟弹出 / 广播全体+本机回调 / 不进引擎状态与 rev / 真人冷却独立 / 关闭开关与 dispose 不再发', () => {
+  const h = mkHarness({ seed: 303, aiEmoji: true, emojiRng: () => 0 });
+  const host = h.host;
+  const g1 = h.addGuest('p_g1', '小满', 'fox');    /* seat 1 真人 */
+  addAi(host, 'p_ai1', '团子', 'rookie', 'bear');   /* seat 2 电脑（新手，延迟 420–980） */
+  assert.deepEqual(AI.AI_EMOJI_KINDS.slice().sort(), NET.EMOJI_KINDS.slice().sort(), 'AI 表情表与协议表情表一致');
+  h.lobbyOp('p_g1', { op: 'confirmSeat' });
+  host.beginPrepare();
+  h.guestMsg('p_g1', { v: 1, t: 'ready', matchId: h.last(g1, 'prepare').matchId });
+  assert.equal(host.status, 'match');
+  const rev0 = host.rev, snap0 = R.serialize(host.getState());
+  const before = h.count(g1, 'emoji');
+  assert.equal(h.emojis.length, 0, '开局问候延迟弹出，不瞬间出现');
+  h.clock.advance(419);
+  assert.equal(h.emojis.length, 0, '419ms 时尚未弹出');
+  h.clock.advance(1);
+  assert.equal(h.emojis.length, 1, '420ms 到点弹出（rng=0 取最短延迟）');
+  assert.deepEqual(h.emojis[0], { seat: 2, pid: 'p_ai1', kind: 'smile' });
+  const msg = h.last(g1, 'emoji');
+  assert.deepEqual({ seat: msg.seat, pid: msg.pid, kind: msg.kind }, { seat: 2, pid: 'p_ai1', kind: 'smile' });
+  assert.equal(h.count(g1, 'emoji'), before + 1, '所有在线牌友收到广播');
+  assert.equal(host.rev, rev0, 'AI 表情不推进 rev');
+  assert.deepEqual(R.serialize(host.getState()), snap0, 'AI 表情不改变引擎状态');
+  /* 真人发表情与 AI 的间隔 / 冷却互不影响 */
+  assert.equal(host.hostEmoji('wow').ok, true);
+  assert.equal(h.emojis.length, 2);
+  assert.deepEqual(h.emojis[1], { seat: 0, pid: 'p_host', kind: 'wow' });
+  /* dispose 清理未触发的 AI 表情计时器 */
+  host.dispose();
+  h.clock.advance(6000);
+  assert.equal(h.emojis.length, 2, 'dispose 后不再弹出 AI 表情');
+
+  /* 未开启 aiEmoji（默认，既有测试场景）不产生任何 AI 表情广播 */
+  const h2 = mkHarness({ seed: 404, emojiRng: () => 0 });
+  const host2 = h2.host;
+  const g2 = h2.addGuest('p_g2', '老周', 'bear');
+  addAi(host2, 'p_ai2', '团子', 'rookie', 'bear');
+  h2.lobbyOp('p_g2', { op: 'confirmSeat' });
+  host2.beginPrepare();
+  h2.guestMsg('p_g2', { v: 1, t: 'ready', matchId: h2.last(g2, 'prepare').matchId });
+  assert.equal(host2.status, 'match');
+  host2.dispose();
+  h2.clock.advance(6000);
+  assert.equal(h2.emojis.length, 0, '默认不开启 AI 局势表情');
+  assert.equal(h2.count(g2, 'emoji'), 0);
 });
