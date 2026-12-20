@@ -161,63 +161,82 @@ test('5b. 坐姿第一人称 seatCamera：镜头落在本席座位（眼高 2.28
   }
 });
 
-test('5c. 座位编排 arrange：主视角正对方恒有一席（δ0=⌈N/2⌉），两翼等距展开；俯视仍 360° 整圈', () => {
-  for (const aspect of [750 / 1334, 1334 / 750]) for (const N of NS) for (let my = 0; my < N; my++) {
-    const R = S.radiusFor(N);
-    /* 俯视：与 P(s) 完全一致 */
-    const top = S.arrange(my, N, R, 'top');
-    for (let s = 0; s < N; s++) {
-      const p = S.P(s, N, R);
-      near(top[s].x, p.x, 1e-9); near(top[s].z, p.z, 1e-9);
+test('5c. 座位编排 arrange：其他玩家奇数（N 偶）正中必有席、偶数（N 奇）成对对称；等距不挤不重叠；俯视仍 360° 整圈', () => {
+  const ASPECTS = [750 / 1334, 1334 / 750, 1];
+  for (const aspect of ASPECTS) for (const N of NS) {
+    const R = S.radiusFor(N), k = N - 1;
+    const lay = S.povLayout(N, aspect, R);
+    /* 正中席规则：其他玩家 k 为奇数（N 偶）→ δ0=N/2 必有正对席；k 偶（N 奇）→ 无正中席（全部成对） */
+    assert.equal(S.arrangeCenter(N), N % 2 === 0 ? N / 2 : 0, 'N=' + N + ' 正中席规则');
+    assert.equal(lay.slots.length, k, 'N=' + N + ' 槽位数 = N−1');
+    assert.ok(lay.scale >= 0.4 - 1e-9 && lay.scale <= 1 + 1e-9, 'N=' + N + ' aspect=' + aspect.toFixed(2) + ' 缩放 ∈ [0.4,1] (' + lay.scale.toFixed(3) + ')');
+    assert.ok(lay.outEdge <= 0.88 + 1e-6, 'N=' + N + ' 最外席外缘 ≤ 0.88 NDC (' + lay.outEdge.toFixed(3) + ')');
+    for (let i = 1; i < k; i++) {
+      const gap = (lay.slots[i].nx - lay.slots[i - 1].nx) - lay.slots[i].hw - lay.slots[i - 1].hw;
+      assert.ok(gap >= 0.05, 'N=' + N + ' aspect=' + aspect.toFixed(2) + ' 相邻小灵间隙 ≥ 0.05 NDC (' + gap.toFixed(3) + ')');
+      near(lay.slots[i].nx - lay.slots[i - 1].nx, lay.slots[1].nx - lay.slots[0].nx, 1e-9, 'N=' + N + ' 槽位等距');
     }
-    /* 主视角 */
-    const pov = S.arrange(my, N, R, 'pov', aspect);
-    const p0 = S.P(my, N, R);
-    /* 本席仍在原位；所有座位仍在半径 R 的圆上 */
-    near(pov[my].x, p0.x, 1e-9); near(pov[my].z, p0.z, 1e-9);
-    const f = { x: -p0.x / R, z: -p0.z / R }, r = { x: -f.z, z: f.x };
-    for (let s = 0; s < N; s++) near(Math.hypot(pov[s].x, pov[s].z), R, 1e-9);
-    const d0 = Math.ceil(N / 2), half = S.arrangeHalf(N, aspect), span = S.arrangeSpan(N);
-    assert.equal(S.arrangeCenter(N), d0, 'N=' + N + ' 正对方席位 δ0=⌈N/2⌉');
-    assert.equal(S.arrangeHalf(2, aspect), 0, '2 人局只需正对');
-    const step = N <= 2 ? 0 : half / span;
-    assert.ok(half === 0 || (half > 0.2 && half <= Math.PI * 0.375 + 1e-9), '半扇角在合理范围');
-    let lastBearing = -Infinity;
-    for (let d = 1; d < N; d++) {
-      const s = (my + d) % N;
-      assert.equal(S.delta(s, my, N), d);
-      const vb = S.arrangeBearing(my, s, N, aspect);
-      /* 几何方位角与 arrangeBearing 一致（右为正、左为负） */
-      const vx = pov[s].x - p0.x, vz = pov[s].z - p0.z;
-      const geo = Math.atan2(vx * r.x + vz * r.z, vx * f.x + vz * f.z);
-      near(vb, geo, 1e-9);
-      near(vb, (d - d0) * step / 2, 1e-9);
-      assert.ok(vx * f.x + vz * f.z > 0, `N=${N} my=${my} s=${s} 应在正前方（含两侧扇形内）`);
-      assert.ok(vb >= -half / 2 - 1e-9 && vb <= half / 2 + 1e-9, `N=${N} s=${s} 超出半扇角`);
-      if (d === d0) {
-        near(vb, 0, 1e-9, `N=${N} my=${my} 正对方（δ=${d0}）必须在正前中轴`);
-        near(pov[s].x, -p0.x, 1e-9); near(pov[s].z, -p0.z, 1e-9);
-      } else if (d < d0) assert.ok(vb < -1e-9, `N=${N} δ=${d}<δ0 在左翼`);
-      else assert.ok(vb > 1e-9, `N=${N} δ=${d}>δ0 在右翼`);
-      assert.ok(vb > lastBearing, '按 δ 递增，方位角从小到大（左 → 右）');
-      if (d > 1) {
-        const prev = S.arrangeBearing(my, (my + d - 1) % N, N, aspect);
-        near(vb - prev, step / 2, 1e-9, '相邻席位等距展开');
+    for (let i = 0; i < k; i++) {
+      if (k - 1 - i === i) near(lay.slots[i].nx, 0, 1e-9, 'N=' + N + ' 正中槽位在 0');
+      else near(lay.slots[i].nx, -lay.slots[k - 1 - i].nx, 1e-9, 'N=' + N + ' 槽位左右对称');
+    }
+    for (let my = 0; my < N; my++) {
+      /* 俯视：与 P(s) 完全一致、不缩放 */
+      const top = S.arrange(my, N, R, 'top');
+      for (let s = 0; s < N; s++) {
+        const p = S.P(s, N, R);
+        near(top[s].x, p.x, 1e-9); near(top[s].z, p.z, 1e-9); assert.equal(top[s].scale, 1);
       }
-      lastBearing = vb;
-    }
-    /* 2 人局对手正对；偶数 N 自然对座仍在穿过桌心的轴线上 */
-    if (N === 2) near(S.arrangeBearing(my, (my + 1) % N, N, aspect), 0, 1e-9, '2 人局对手正对');
-    if (N % 2 === 0) {
-      const opp = (my + N / 2) % N;
-      near(pov[opp].x, -p0.x, 1e-9); near(pov[opp].z, -p0.z, 1e-9);
+      /* 主视角 */
+      const pov = S.arrange(my, N, R, 'pov', aspect);
+      const p0 = S.P(my, N, R), f = { x: -p0.x / R, z: -p0.z / R }, r = { x: -f.z, z: f.x };
+      const cam = S.seatCamera(my, N, aspect);
+      near(pov[my].x, p0.x, 1e-9); near(pov[my].z, p0.z, 1e-9); assert.equal(pov[my].self, true);
+      for (let s = 0; s < N; s++) near(Math.hypot(pov[s].x, pov[s].z), R, 1e-9, 'N=' + N + ' 座位在半径 R 圆上');
+      const ndc = new Array(N).fill(null);
+      for (let d = 1; d < N; d++) {
+        const s = (my + d) % N, seat = pov[s];
+        assert.equal(S.delta(s, my, N), d);
+        assert.equal(seat.self, false);
+        assert.equal(seat.scale, lay.scale, 'N=' + N + ' 对手统一缩放');
+        const vx = seat.x - p0.x, vz = seat.z - p0.z;
+        assert.ok(vx * f.x + vz * f.z > 0, `N=${N} my=${my} s=${s} 应在正前方`);
+        const pj = S.project(cam, { x: seat.x, y: 0.9, z: seat.z });
+        assert.equal(pj.behind, false);
+        ndc[d] = pj.x;
+        /* 实际投影 = 槽位 NDC（左 → 右按 δ 递增） */
+        near(pj.x, lay.slots[d - 1].nx, 1e-6, 'N=' + N + ' δ=' + d + ' 屏幕槽位');
+        /* 方位角与几何一致，且左右对称 u(δ) = −u(N−δ) → 方位角同样对称 */
+        const vb = S.arrangeBearing(my, s, N, aspect), geo = Math.atan2(vx * r.x + vz * r.z, vx * f.x + vz * f.z);
+        near(vb, geo, 1e-9, 'N=' + N + ' 方位角与几何一致');
+        near(vb, lay.slots[d - 1].u / 2, 1e-9);
+        if (k % 2 === 1 && d === N / 2) near(vb, 0, 1e-9, '正中席在正前中轴');
+        else near(vb, -S.arrangeBearing(my, (my + N - d) % N, N, aspect), 1e-9, 'N=' + N + ' 两翼镜像');
+        if (d > 1) assert.ok(vb > S.arrangeBearing(my, (my + d - 1) % N, N, aspect), 'δ 递增方位角递增（左 → 右）');
+      }
+      if (k % 2 === 1) {
+        /* 其他玩家为奇数：正中必有正对席（δ = N/2，位置为 P(mySeat) 的对径点，屏幕 x = 0） */
+        const opp = (my + N / 2) % N, d0 = N / 2;
+        near(ndc[d0], 0, 1e-6, 'N=' + N + ' 正对方屏心居中');
+        near(pov[opp].x, -p0.x, 1e-9); near(pov[opp].z, -p0.z, 1e-9);
+        near(S.arrangeBearing(my, opp, N, aspect), 0, 1e-9);
+      } else {
+        /* 其他玩家为偶数：无正中席，最中两队位于 ±pitch/2 */
+        for (let d = 1; d < N; d++) assert.ok(Math.abs(ndc[d]) > 0.05, 'N=' + N + ' 奇数人数不应有正中席 (δ=' + d + ' ndc=' + ndc[d].toFixed(3) + ')');
+        near(ndc[k / 2], -ndc[k / 2 + 1], 1e-6, 'N=' + N + ' 中间两席关于中轴对称');
+      }
     }
   }
-  /* 竖屏收得比横屏窄：主视角两翼小灵在窄画幅内也能完整入镜 */
-  for (const N of [4, 6, 10]) {
-    assert.ok(S.arrangeHalf(N, 750 / 1334) < S.arrangeHalf(N, 1334 / 750), 'N=' + N + ' 竖屏半扇角 < 横屏');
-    assert.ok(S.arrangeHalf(N, 750 / 1334) <= 0.43, 'N=' + N + ' 竖屏半扇角 ≤ 24.5°');
-  }
+  /* 特殊人数：2 人正对；6 人（5 名对手）居中 + 两对对称且无需缩小太多；竖屏人多才触发缩排、横屏不缩 */
+  assert.ok(Math.abs(S.povLayout(2, 750 / 1334).slots[0].nx) < 1e-9, '2 人局正对');
+  const l6p = S.povLayout(6, 750 / 1334), l6l = S.povLayout(6, 1334 / 750);
+  near(l6p.slots[2].nx, 0, 1e-9, '6 人局（5 对手）正中一席');
+  near(l6p.slots[1].nx, -l6p.slots[3].nx, 1e-9); near(l6p.slots[0].nx, -l6p.slots[4].nx, 1e-9);
+  assert.ok(l6p.scale > 0.7 && l6p.scale < 1, '6 人竖屏轻微缩排（' + l6p.scale.toFixed(3) + '）');
+  assert.equal(l6l.scale, 1, '6 人横屏无需缩放');
+  const l5p = S.povLayout(5, 750 / 1334);
+  near(l5p.slots[0].nx, -l5p.slots[3].nx, 1e-9); near(l5p.slots[1].nx, -l5p.slots[2].nx, 1e-9);
+  near(l5p.slots[0].nx + l5p.slots[1].nx + l5p.slots[2].nx + l5p.slots[3].nx, 0, 1e-9, '5 人（4 对手）成对对称');
 });
 
 test('6. 投影不变量：左 / 右 / 正对面半平面（每 N、每 mySeat、竖横屏）', () => {
