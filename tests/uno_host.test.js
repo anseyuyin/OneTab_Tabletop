@@ -50,7 +50,7 @@ function fakeClock() {
 function mkHarness(opts = {}) {
   const clock = fakeClock();
   const rng = seeded(opts.seed || 7);
-  const updates = [];
+  const updates = []; const emojis = [];
   let snapshot = null;
   const host = HOST.createHost({
     roomId: 'K7QX', roomName: '周六牌局', hostPid: 'p_host', hostName: '阿柚', hostAvatar: 'cat',
@@ -58,6 +58,7 @@ function mkHarness(opts = {}) {
     setTimeout: (fn, ms) => clock.setTimeout(fn, ms), clearTimeout: (id) => clock.clearTimeout(id),
     settings: opts.settings, snapshot: opts.snapshot,
     onUpdate: (k, info) => updates.push({ k, info: info || {} }),
+    onEmoji: (info) => emojis.push(info),
     onPersist: opts.persist ? (s) => { snapshot = s; } : null
   });
   const guests = {};
@@ -83,7 +84,7 @@ function mkHarness(opts = {}) {
   }
   function lobbyOp(pid, op) { return guestMsg(pid, Object.assign({ v: NET.V, t: 'lobby' }, op)); }
   return {
-    host, clock, rng, guests, updates, addGuest, last, count, lobbyOf, viewOf, guestMsg, guestCmd, lobbyOp,
+    host, clock, rng, guests, updates, emojis, addGuest, last, count, lobbyOf, viewOf, guestMsg, guestCmd, lobbyOp,
     get snapshot() { return snapshot; }
   };
 }
@@ -680,4 +681,74 @@ test('11. 房主牌局中结束牌局 rematchToLobby({toast})：回到大厅并�
   assert.ok(lb && lb.lobby.seats.length === 3, '成员收到 lobbySync 回大厅');
   assert.ok(t && t.msg === '房主结束了牌局，已回到房间，等待下一场', '成员收到房主结束牌局提示');
   assert.equal(host.beginPrepare().ok, true, '回到大厅后可重新开局');
+});
+
+test('12. 局内表情：仅对局中可发 / 合法 kind 校验 / 1s 冷却（房主与各成员独立）/ 全体广播与本地回调 / 不改规则状态与 rev / 离席成员被拒', () => {
+  const h = mkHarness({ seed: 101, target: 500 }); const host = h.host;
+  const g1 = h.addGuest('p_g1', '小满', 'fox');   /* seat 1 */
+  const g2 = h.addGuest('p_g2', '老周', 'bear');  /* seat 2 */
+  /* 大厅阶段：房主与成员均不可发，也无广播 */
+  assert.equal(host.hostEmoji('smile').error, 'MATCH_LOCKED');
+  assert.equal(h.guestMsg('p_g1', { v: 1, t: 'emoji', kind: 'smile' }).error, 'MATCH_LOCKED');
+  assert.equal(h.emojis.length, 0);
+  assert.equal(h.last(g1, 'emoji'), null);
+  h.lobbyOp('p_g1', { op: 'confirmSeat' }); h.lobbyOp('p_g2', { op: 'confirmSeat' });
+  host.beginPrepare();
+  h.guestMsg('p_g1', { v: 1, t: 'ready', matchId: h.last(g1, 'prepare').matchId });
+  h.guestMsg('p_g2', { v: 1, t: 'ready', matchId: h.last(g2, 'prepare').matchId });
+  assert.equal(host.status, 'match');
+  const rev0 = host.rev; const s0 = R.serialize(host.getState());
+  /* 房主发送：广播给所有在线成员 + 本机回调，不改 rev / 引擎状态 */
+  assert.equal(host.hostEmoji('smile').ok, true);
+  for (const g of [g1, g2]) {
+    const m = h.last(g, 'emoji');
+    assert.deepEqual({ seat: m.seat, pid: m.pid, kind: m.kind }, { seat: 0, pid: 'p_host', kind: 'smile' });
+    assert.equal(h.count(g, 'emoji'), 1);
+  }
+  assert.deepEqual(h.emojis, [{ seat: 0, pid: 'p_host', kind: 'smile' }]);
+  assert.equal(host.rev, rev0); assert.deepEqual(R.serialize(host.getState()), s0);
+  /* 1s 冷却（容差阈值 EMOJI_CD_MS - EMOJI_CD_GRACE_MS）：阈值内拒绝，不广播、不回调、不刷新冷却 */
+  h.clock.advance(NET.EMOJI_CD_MS - NET.EMOJI_CD_GRACE_MS - 1);
+  assert.equal(host.hostEmoji('laugh').error, 'ACTION_FLOOD');
+  assert.equal(h.count(g1, 'emoji'), 1); assert.equal(h.emojis.length, 1);
+  /* 到点：非法 kind 拒绝且不消耗冷却 */
+  h.clock.advance(1);
+  assert.equal(host.hostEmoji('nope').error, 'INVALID_COMMAND');
+  assert.equal(h.count(g1, 'emoji'), 1);
+  /* 同刻合法再发即可成功 */
+  assert.equal(host.hostEmoji('laugh').ok, true);
+  assert.equal(h.last(g1, 'emoji').kind, 'laugh');
+  assert.equal(h.emojis.length, 2);
+  /* 成员发送：房主校验后广播给全体（含发送者回显）+ 回调本机；与房主冷却互相独立 */
+  assert.equal(h.guestMsg('p_g1', { v: 1, t: 'emoji', kind: 'cool' }).ok, true);
+  for (const g of [g1, g2]) {
+    const m = h.last(g, 'emoji');
+    assert.deepEqual({ seat: m.seat, pid: m.pid, kind: m.kind }, { seat: 1, pid: 'p_g1', kind: 'cool' });
+  }
+  assert.deepEqual(h.emojis[2], { seat: 1, pid: 'p_g1', kind: 'cool' });
+  assert.equal(host.rev, rev0); assert.deepEqual(R.serialize(host.getState()), s0);
+  /* 同一成员冷却内被拒：不广播 */
+  assert.equal(h.guestMsg('p_g1', { v: 1, t: 'emoji', kind: 'wow' }).error, 'ACTION_FLOOD');
+  assert.equal(h.count(g1, 'emoji'), 3, '被拒不广播');
+  /* 其他成员冷却独立：g2 可立即发送 */
+  assert.equal(h.guestMsg('p_g2', { v: 1, t: 'emoji', kind: 'love' }).ok, true);
+  assert.equal(h.last(g1, 'emoji').kind, 'love'); assert.equal(h.last(g1, 'emoji').pid, 'p_g2');
+  assert.equal(h.last(g2, 'emoji').seat, 2);
+  /* 成员非法 kind */
+  assert.equal(h.guestMsg('p_g2', { v: 1, t: 'emoji', kind: '<script>' }).error, 'INVALID_COMMAND');
+  assert.equal(h.guestMsg('p_g2', { v: 1, t: 'emoji', kind: 'toString' }).error, 'INVALID_COMMAND');
+  /* 冷却到点恢复 */
+  h.clock.advance(NET.EMOJI_CD_MS - NET.EMOJI_CD_GRACE_MS);
+  assert.equal(h.guestMsg('p_g1', { v: 1, t: 'emoji', kind: 'wow' }).ok, true);
+  assert.equal(h.last(g2, 'emoji').kind, 'wow');
+  /* 未 hello 的 peer：NOT_IN_ROOM */
+  const ghost = [];
+  host.attachPeer('p_ghost', (raw) => ghost.push(JSON.parse(raw)));
+  assert.equal(host.handleMessage('p_ghost', JSON.stringify({ v: 1, t: 'emoji', kind: 'smile' })), null);
+  assert.equal(ghost[0].t, 'reject'); assert.equal(ghost[0].code, 'NOT_IN_ROOM');
+  /* 已离席（托管）成员：SEAT_NOT_OWNED */
+  const emojiCount = h.emojis.length;
+  host.markLeft('p_g2');
+  assert.equal(h.guestMsg('p_g2', { v: 1, t: 'emoji', kind: 'sad' }).error, 'SEAT_NOT_OWNED');
+  assert.equal(h.emojis.length, emojiCount, '被拒不回调');
 });
