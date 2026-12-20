@@ -199,7 +199,7 @@
 | R19 | 单回合时限 | 官方无计时 | 不设单回合倒计时与超时判负；仅联机中玩家离线时由 AI 托管（§4.8），本地 +4 质疑由目标主动决定，不自动超时；离线目标 20 s 后自动按"接受"处理 |
 | R20 | 牌堆 / 弃牌堆同时无牌可摸 | 官方未设想（108 张下极罕见） | 同 R11：能摸几张摸几张，不足作废；需要摸牌的玩家若一张没摸到，仍按规则结束回合 / 被跳过（+4 接受、质疑失败同理） |
 | R21 | 自定义目标分 | 官方为 500 分 | 默认 500；设置可选 200 / 300，仅作快局并标注非经典；不改变单局规则 |
-| R22 | 联机成员掉线 / 离开 | 官方无 | 掉线：座位保留、20 s 后 AI 托管，重连即交还；**主动离开**：立即转为 AI 托管至本场结束（分数仍记在该座位名下并标「托管」），赛后回到大厅时释放该座位；**房主离开 = 房间关闭**（无房主转让，服务端不支持） |
+| R22 | 联机成员掉线 / 离开 | 官方无 | 掉线：座位保留、20 s 后 AI 托管，重连即交还；**主动离开**：立即转为 AI 托管至本场结束（分数仍记在该座位名下并标「托管」），赛后回到大厅时释放该座位；**房主牌局中退出 = 结束本场并回到房间大厅**（房间保留、成员同步回大厅等待，可再开下一场或审批新牌友）；房主在大厅解散 / 长时间离线才关闭房间（无房主转让，服务端不支持） |
 
 > R12、R14、R16、R22 属于"数字版裁决 / 约定"，规则页必须以「数字版约定」小字与官方规则区分；其余 R1–R11、R13、R15、R17–R18、R20–R21 为官方语义的固定落地。
 
@@ -550,9 +550,9 @@ sequenceDiagram
   2. **我的资料**：昵称输入框（≤16 字，实时字数）、二维头像选择（13 个物种 × 18 种毛色：物种网格 7 列 × 2 行、配色网格 6 列 × 3 行共 18 色，当前项金环高亮）、「保存修改」；成员修改后房主校验重名并广播；牌局中锁定。
   3. **座位与方位**：2D 方位环图（§3.3.3）+ 我方状态「已确认：主持人左手第 1 位」或未确认提示；按钮「找我的座位」进入点选状态；成员可发 `seatClaim`，房主收到请求时此卡片顶部弹出审批条。房主视角下可直接在环图上**按住小灵拖到另一把椅子**交换，并可「按当前环图核对完毕」。
   4. **牌桌设置与开始**（仅房主可操作，成员只读）：总人数 = 真人 + AI（2–10）；「添加电脑玩家」（追加到环尾，点 AI 小灵可循环切换 新手 / 标准 / 高手，或移除 AI）；目标分（500 经典 / 200 / 300 快局）；「开始牌局」大按钮。成员侧底部显示「等待房主开始…」+ 离开按钮。
-- **准入与冷场**：房主收到 `joinRequest` 时在任意界面顶部弹审批条「小红 申请加入 [允许] [拒绝]」；牌局进行中自动以 `accept:false` 拒绝并 Toast「对局进行中，已婉拒 小红」（成员端看到原因「房主拒绝了申请」+ 小字「房间可能正在对局」）。大厅满 10 人后不再允许加入；成员可在审批前 `cancel` 取消申请。
+- **准入与冷场**：房主收到 `joinRequest` 时在任意界面顶部弹审批条「小红 申请加入 [允许] [拒绝]」；房主进入对局后通过 `POST /api/rooms/{id}/status {playing:true}` 上报，服务端在房间摘要标 `playing:true` 并直接以 409 拒绝对局中的 `/join`（`{ok:false, playing:true, error:'该房间正在对局中，请稍后再加入'}`），房间列表行标「游戏中」且点击不发申请。旧版信令服务没有该接口时客户端静默降级：牌局进行中收到 `joinRequest` 仍自动以 `accept:false` 拒绝并 Toast「对局进行中，已婉拒 小红」（成员端看到原因「房主拒绝了申请」+ 小字「房间可能正在对局」）。大厅满 10 人后不再允许加入；成员可在审批前 `cancel` 取消申请。
 - **无信令服务时**：大厅先进入引导态——① 确认手机与朋友在同一 WiFi；② 在安卓手机安装并启动「局域联机信令」App（按钮新窗口打开固定下载页 `https://github.com/anseyuyin/OneTab_Tabletop/releases/latest/download/LanSignal.apk`）；③ 回到本页填写服务地址（如 `192.168.1.2`，自动补 `http://` 与默认端口 8765）并点「连接」；同时提示「请用 `file://` 直接打开的 UNO 页面或 `http://` 页面访问，`https://` 页面无法连接 `http://` 信令」。连接成功后自动保存地址，下次直接探测。
-- **房间列表**：连接后直接展示 `GET /api/health?game=uno` 与 SSE `rooms` 推送的当前 `uno` 房间（房间码、房主名、房间名、人数 x/10、是否可加入），点选即填房间码并可申请；也可手输 4 位房间码。没有 `game` 标记切换入口，避免把其他游戏房间混进来。
+- **房间列表**：连接后直接展示 `GET /api/health?game=uno` 与 SSE `rooms` 推送的当前 `uno` 房间（房间码、房主名、房间名、人数 x/10、是否可加入）；房主开局上报 `playing:true` 的房间行带暖色描边与「游戏中」胶囊徽标、不显示「已满」，点击只 Toast「该房间正在游戏中，请稍后再申请加入」而不发出申请。其他可加入房间点选即填房间码并可申请；也可手输 4 位房间码。没有 `game` 标记切换入口，避免把其他游戏房间混进来。
 - **身份与去重**：昵称统一清洗：去控制字符与 `< >`、去首尾空白、压缩连续空格、最多 16 个字符；为空则回退「玩家」。同一房间出现重名时，房主在展示层自动追加 `·2`、`·3`（不改写本人输入原值，离开即恢复）；`pid` 才是唯一身份。玩家可在首页、建房前、大厅内修改昵称；牌局中不可改。
 
 ### 3.10 小局结算、下一小局与整场结算
@@ -567,7 +567,7 @@ sequenceDiagram
 - **整场结算（`MATCH_OVER`）**：**仅胜者客户端**播放整场胜利音效（号角琶音 + 鼓 + 铃片）+ 合成语音「获胜啦」+ **撒花**：`UNO_WORLD.confettiBurst('match')` 在 `uiScene` 顶层 `unoConfetti` 组生成 180 片（小局 `'round'` 116 片）彩纸——左右下角礼炮三连发（0 / 110 / 215 ms 三波，仰角 54°~82°，带重力 / 空气阻力 / 下落限速 / 左右飘摆 / 翻面透视压缩 / 首尾淡入淡出）叠加顶部错峰飘落，`renderOrder 9000` 盖在结算卡之上；对象池上限 220，低功耗 ×0.55、减弱动效 ×0.3，约 3.4~4 s 后自动回收（`confettiInfo()` 可查）。非胜者只听到温和的下行四音 `otherWin`，不撒花。胜者小灵戴上小皇冠蹦跳；大标题「阿柚 赢得整场！」+ 副标题「累计 202 分 · 达到 200 分目标 · 共 1 小局」+ 最终分数排名。按钮：
   - 单人：「再来一场」（同配置重新定庄，分数清零）/「返回首页」。
   - 联机成员：「准备再来一场」（回大厅等待） /「返回首页」（等价离开房间）。
-  - 房主：「再来一场」→ 房间回到大厅（保留成员、座位、已确认状态、AI 配置；分数清零；已离开者座位在回大厅时释放，由房主补 AI 或移除） /「结束房间」（全员回首页）。
+  - 房主：「再来一场」→ 房间回到大厅（保留成员、座位、已确认状态、AI 配置；分数清零；已离开者座位在回大厅时释放，由房主补 AI 或移除），房间恢复为可申请、等待新牌友加入 /「结束房间」（二次确认后解散房间，全员回首页）。
   - 小局结算（`ROUND_OVER`）同样只有赢家侧播 `roundWin` + 语音「获胜啦」+ 小局撒花；整场同时结束时（同批带 `MATCH_OVER`）只由整场结算播一次，避免音效 / 语音 / 撒花叠加。
 - 结算期间任何玩家不能出牌；`ROUND_OVER` 状态由房主快照保存，刷新后回到结算卡。
 
@@ -1001,22 +1001,23 @@ flowchart LR
   HOST <-->|"WebRTC DataChannel ctl（ordered）"| G2
 ```
 
-- **信令服务只做**：房间目录按 `game` 隔离、建房 / 申请 / 审批 / 踢人 / 离开 / 关房、SSE 事件、SDP 转发（`POST /api/signal`）。**任何游戏业务数据都不走信令服务**；牌局指令与快照只走 WebRTC `ctl` DataChannel，成员之间不直连，由房主星型转发（本作每个成员只与房主有一条 `ctl`）。
+- **信令服务只做**：房间目录按 `game` 隔离、建房 / 申请 / 审批 / 踢人 / 离开 / 关房、房间对局状态（`playing` 布尔，`POST /api/rooms/{id}/status`）上报、SSE 事件、SDP 转发（`POST /api/signal`）。**任何游戏业务数据都不走信令服务**；牌局指令与快照只走 WebRTC `ctl` DataChannel，成员之间不直连，由房主星型转发（本作每个成员只与房主有一条 `ctl`）。
 - **固定参数**：`GAME_TAG = 'uno'`；房间名默认 `${房主昵称} 的 UNO 牌局`（服务端清洗、≤24 字符）；总座位 2–10（真人 1–10，房主本身占 1 席，成员最多 9，低于服务端 12 成员上限）；无观战者。
-- **不修改服务端**：全部接口、字段与错误码严格按 `docs/lan_signal/接入文档.md` 使用；不新增 HTTP 路由，不要求服务端理解 `msg` 内容。
+- **服务端仅新增一个对局状态上报路由**：其余接口、字段与错误码严格按 `docs/lan_signal/接入文档.md` 使用，不要求服务端理解 `msg` 内容。本作只额外使用 §4.10 的 `POST /api/rooms/{id}/status {token, playing}`（房主上报「对局中」，供房间列表标识与拒绝申请）；旧版服务端无此路由时返回 404 → 客户端置 `playingUnsupported = true` 静默降级，由房主 `joinRequest` 自动婉拒兜底。
 
 | 环节 | 本作实现 | 对应接入文档 |
 |---|---|---|
 | 发现服务 | 候选顺序：页面为 `http(s)` 且非同源 `file://` 时先试 `location.origin` → 上次保存的 `uno_lan_base_v1` → 手填地址（无协议补 `http://`，未写端口按 `http://` 默认 8765）。`GET <base>/api/health?game=uno` 校验 `ok===true && app==='lan-signal'`。`file://` 下无同源，直接显示保存的地址 / 输入框 | §1、§2、§4.1、§9.2 |
 | 标签页身份 | `cid` 生成 `c` + 9 位随机，存 `sessionStorage['uno_cid_v1']`（满足 `^[A-Za-z0-9_-]{4,40}$`）；刷新保留，多标签页各自独立；重复 SSE 会把旧连接顶掉 | §2、§3.2 |
 | SSE | `new EventSource(`${base}/api/events?cid=${cid}&game=uno`)`；监听 `hello / rooms / joinRequest / joinResult / joinRejected / roomState / memberOnline / memberOffline / memberLeft / hostOnline / hostOffline / roomClosed / kicked / sig`；忽略未知事件与未知字段 | §2、§5 |
-| 房间目录 | `GET /api/health?game=uno` 与 `rooms` 事件中的 `d.rooms` 展示房间列表；忽略 `d.game !== 'uno'` 的瞬时旧推送；不使用 `default` 标记 | §4.1、§7 |
+| 房间目录 | `GET /api/health?game=uno` 与 `rooms` 事件中的 `d.rooms` 展示房间列表（`playing:true` 显示「游戏中」徽标并禁止申请）；忽略 `d.game !== 'uno'` 的瞬时旧推送；不使用 `default` 标记 | §4.1、§7 |
+| 对局状态上报 | 房主在 `host.status` 变化（`lobby` ↔ `preparing / match`）时调 `POST /api/rooms/{id}/status {token, playing}`（`syncLanRoomPlaying`，去重发送；旧服务端 404 则 `playingUnsupported` 静默停用）；服务端更新摘要并广播 `rooms`，进入对局时清空 `pending` 并对申请推送 `joinRejected`；`/join`、`/approve` 对 `playing` 房间返回 409 | §4.10、§5 |
 | 建房 / 申请 / 审批 | `POST /api/rooms {cid, name, roomName, game:'uno'}` 存 `room/token/hostCid` 到内存与 `sessionStorage`；成员 `POST /api/rooms/{id}/join {cid, name, game:'uno'}` 后进入待审批；房主 `POST /api/rooms/{id}/approve {token, reqId, accept}`；拒绝 = `accept:false`；审批通过后立即 `hostOffer(member)` | §4.3、§4.4、§4.6、§6.3 |
 | 信令转发 | `POST /api/signal {room, from, token, to, msg}`，`msg.type` 只用 `offer / answer / reconnectReq`（P1 可加 `emote` 不进信令，走 DataChannel）；HTTP 200 但 `ok:false`（目标离线 / 发送失败）按失败处理并重试 | §4.9、§6.4 |
 | WebRTC | 每对房主 ↔ 成员一个 `RTCPeerConnection({iceServers: []})`（无 STUN/TURN，只走局域网 host / mDNS 候选）；房主 `createDataChannel('ctl', {ordered: true})`；`createOffer → setLocalDescription → waitIceGathering(pc, 4000) → /api/signal offer`；成员校验收到的 `from === hostCid && msg.mid === myMid` → 回 `answer`；房主在 `signalingState==='have-local-offer'` 时 `setRemoteDescription(answer)`。不使用无序 / 不可靠通道 | §2、§6.3 |
 | 重连 | 成员刷新 / 断线：同一 `cid` 重连 SSE → `hello.session`（guest）恢复 token/mid/hostCid → 对 `sigLoop` 每 1 s 检查，无 open 的 `ctl` 且 >1.5 s 未成功后发 `reconnectReq`；房主收到 `memberOnline` / `roomState` / `reconnectReq` 时对同一 `mid` 重发新 offer（同一 `mid` 限频 ≥1.2 s，`force` 除外）；新 offer 覆盖旧 PC；旧 PC 事件解绑并关闭 | §6.3~6.4 |
 | 房主刷新 | 房主 45 s 宽限内以同一 `cid` 重连 → `hello.session`（host）恢复 `token/members/pending` → 从 `uno_lan_host_v1` 恢复房间与牌局 → 对 `online:true` 成员错峰重发 offer | §6.5 |
-| 踢人 / 离开 / 关房 | 大厅踢人：`POST /api/rooms/{id}/kick {token, mid}`；离开：`POST /api/rooms/{id}/leave {token}`；房主离开 = 关房；收到 `kicked / roomClosed / joinRejected` 清理本地并回首页 / 大厅。**没有房主转让接口** | §4.7、§4.8、§6.6 |
+| 踢人 / 离开 / 关房 | 大厅踢人：`POST /api/rooms/{id}/kick {token, mid}`；离开：`POST /api/rooms/{id}/leave {token}`；房主在大厅离开 = 关房（牌局中「结束牌局」只回房间大厅，不调 `/leave`、不关房）；收到 `kicked / roomClosed / joinRejected` 清理本地并回首页 / 大厅。**没有房主转让接口** | §4.7、§4.8、§6.6 |
 | 服务引导 | 探测失败时按 §1.1 引导安装启动 `LanSignal.apk`（固定 Release 下载链接，新窗口打开，不加载到页面内） | §1.1 |
 | 安全边界 | 仅可信局域网：HTTP 明文、无账号、凭据是随机 token + 人工审批；`hostToken` 与 `memberToken` 只在各自客户端；`hostToken` 不出现在任何 DataChannel 消息 / 房间链接里 | §3、§8 |
 
@@ -1024,7 +1025,7 @@ flowchart LR
 
 1. **不提供房间链接 / 二维码**：信令服务的 `GET /` 固定返回内嵌的联机实验室页面（`assets/lab.html`），并不是 `uno.html`；把 `http://<ip>:8765/?room=K7QX&game=uno` 当邀请链接只会打开实验室。UNO 的邀请方式是**房间列表直接可见 + 4 位房间码 + 信令地址**（已在 §3.9 说明）。若未来把 `uno.html` 纳入信令 App 的托管资产，再按 P1 增加扫码即入（§8.1）。
 2. **只建 `ctl` 一条有序通道**：实验室的 `fast` 无序通道用于压测；UNO 的指令与快照必须有序可靠，全走 `ctl`，不建立 `fast`。
-3. **服务端不知道房间是否"对局中"**：`rooms` 目录只有房间名 / 房主 / 人数；因此成员在对局中申请加入时，房主自动拒绝，成员端只能看到「房主拒绝了申请」，前端补一句「房间可能正在对局」的提示，不假设服务端有 playing 字段。
+3. **房间对局状态由房主主动上报**：`rooms` 目录本只有房间名 / 房主 / 人数；本作在信令服务新增 `POST /api/rooms/{id}/status {token, playing}`（接入文档 §4.10），房主开始牌局置 `playing:true`、结束牌局 / 回大厅置 `false`；服务端在摘要中带 `playing`，对 `playing` 房间的 `/join` 返回 409 `playing:true`（该请求不会到达房主端）。旧版服务端无该路由（404）时客户端静默停用上报，退化为「房主收到 `joinRequest` 自动 `accept:false` + 成员端提示房间可能正在对局」。
 
 ### 4.6 房主权威、脱敏视图与信息隔离
 
@@ -1117,7 +1118,7 @@ lobby = {
 }
 ```
 
-- **房主本地行为**：添加 / 移除 AI、拖动换座（只能交换 `seat 1..N−1`；`seat 0` 固定为房主）、审批换座、设置目标分（仅 `ROUND_OVER` 后回大厅或大厅内可改）、开始牌局、结束房间，均直接改 `HostController.lobby` 并广播 `lobbySync`；不通过 DataChannel 发给自己。
+- **房主本地行为**：添加 / 移除 AI、拖动换座（只能交换 `seat 1..N−1`；`seat 0` 固定为房主）、审批换座、设置目标分（仅 `ROUND_OVER` 后回大厅或大厅内可改）、开始牌局、牌局中结束牌局回大厅（`rematchToLobby`，房间保留、成员同回大厅）、大厅内解散房间，均直接改 `HostController` 并广播 `lobbySync`；不通过 DataChannel 发给自己。
 - **成员 `lobby` 操作**：
   - `setProfile {name, avatar}`：房主清洗校验 → 去重生成展示名 → 更新名册 → 广播；若改名失败（空 / 过长）房主仍返回最新 `lobbySync` 并把原名回显。
   - `confirmSeat`：自己的 `confirmed = true`。
@@ -1179,10 +1180,11 @@ lobby = {
 | 成员主动离开对局（`/leave`） | 房主收 `memberLeft` | 立即 `control = 'left-ai'`（标准 AI 打完整场，分数仍记该座位，名册标注「已离开 · 托管」）；成员 `cid` 已从房间移除，不能回本场；赛后回大厅时释放该座位（座位环重排，移除该人） | Toast「小满 离开了牌局，由电脑托管到本场结束」；结算时该座位显示「托管」 |
 | 大厅中被房主踢出 | `/kick` → 成员收 `kicked` | 成员端清空状态回首页；房主移出座位、重排、广播 `lobbySync`；若正在换座审批则撤掉相关申请 | 被踢者 Toast「你已被房主移出房间」 |
 | 房主刷新 / 瞬时断网（≤45 s） | 成员侧 `ctl` 关闭 / SSE `hostOffline`；房主新 SSE `hello.session.role==='host'` | 成员本地冻结输入、保留最后一帧与 `rev`，显示遮罩「房主正在恢复牌局…（剩余宽限期）」；房主从 `uno_lan_host_v1` 校验并恢复 `HostController`（含 `rev / deadlines / rev 缓存`），错峰对在线成员重新 offer；成员 `ctl` 重开后收 `welcome` + `sync{snapshot:true}` 解冻；`hostOnline` 后 0.9 s 未连接则发 `reconnectReq` | 遮罩倒计时；恢复后 Toast「房主已恢复牌局」；若超过 45 s 收到 `roomClosed{host-timeout}` → 全员回首页 |
-| 房主主动「结束房间」 | 房主菜单二次确认 | 调 `/api/rooms/{id}/leave {token}` → 服务端 `roomClosed{host-left}` 给全员；清 `uno_lan_host_v1`；全员回首页 | 成员 Toast「房主结束了房间」；房主回首页 |
+| 房主牌局中退出（菜单「结束牌局回房间」/ 系统返回 / 返回确认） | 房主二次确认「结束并回房间」 | `rematchToLobby({toast})`：保留成员 / 座位 / AI，置 `lobby` 并广播 `lobbySync` 与 `toast`；随后 `syncLanRoomPlaying()` 上报 `playing:false`；房主 `endHostMatchToLobby()` 切回房间大厅，房间不关闭、恢复可申请 | 房主 Toast「已结束牌局，回到房间等待牌友加入」；成员收 `lobbySync` 回到房间大厅，Toast「房主结束了牌局，已回到房间，等待下一场」 |
+| 房主大厅「解散房间」/ 结算页「结束房间」 | 房主二次确认 | 调 `/api/rooms/{id}/leave {token}` → 服务端 `roomClosed{host-left}` 给全员；清 `uno_lan_host_v1`；全员回首页 | 成员 Toast「房主结束了房间」；房主回首页 |
 | 房主直接关闭标签页 / 浏览器 | SSE 断开 → 45 s 宽限 | 无法恢复（`sessionStorage` 的 `cid` 随标签页销毁）；45 s 后 `roomClosed{host-timeout}`；期间成员显示遮罩等待 | 成员提示「房主离线，45 s 内未返回房间将关闭」 |
 | 房间被服务端关闭 / 当前页宿主建新房 | `roomClosed{reason}` | 不论是否在对局中，均立即结束本地对局、清理状态回首页（信令服务仍是房间归属的权威；已建立的 P2P 随之关闭）；房主端清 `uno_lan_host_v1` | 按 `reason` 文案：`host-left / host-timeout / replaced` |
-| 对局中有新人申请加入 | `joinRequest` | 房主立即 `approve {accept:false}` 并 Toast「对局进行中，已婉拒 小红」；不打断当前牌局 | 申请人看到「房主拒绝了申请」，下方小字「房间可能正在对局」；可取消申请或换房 |
+| 对局中有新人申请加入 | 房间列表点击 / `joinRequest` / `/join` | 房主上报 `playing:true` 后，列表行标「游戏中」，客户端缓存命中直接拦截不发申请；绕过缓存直接 `/join` 由服务端返回 409 `{ok:false, playing:true}`。旧版信令服务无 status 上报时房主收到 `joinRequest` 立即 `approve {accept:false}` 并 Toast「对局进行中，已婉拒 小红」；不打断当前牌局 | 申请人 Toast「该房间正在游戏中，请稍后再申请加入」/ 409「该房间正在对局中，请稍后再加入」；旧服务端降级为「房主拒绝了申请」+ 小字「房间可能正在对局」 |
 | 大厅满 10 人 | `N === 10` | 「开始」或成员申请时不允许再加入；对超出申请回 `accept:false` | 房间列表人数 `10/10`；申请人看到拒绝 |
 | 协议版本不一致 | `hello.v !== 1` 或 `build` 不兼容 | 房主回 `reject VERSION_MISMATCH` → 关 `ctl` → `/kick` 该成员（若在大厅）；被移出者提示更新到与房主相同的 `uno.html` | Toast 文案含双方版本号 |
 | 消息洪泛 / 非法 JSON | `cmd` 解析失败 / 超限 | 回 `reject BAD_MESSAGE` / `ACTION_FLOOD`；连续 20 条非法消息则房主主动断开该 peer 按离线处理（大厅则不再重发 offer） | 一般不打扰其他人；发送者收到错误 Toast |
@@ -1355,7 +1357,7 @@ obs = {
 | 玻璃底板 | `rgba(9,17,30,0.74)` 叠加 12 lu 模糊感的双色渐变（Canvas 烘焙，非实时滤镜）；不用纯黑 `#000` 与纯白 `#fff` |
 | 主按钮（金） | 底 `#FFD27A → #F2B25C` 竖向渐变，墨字 `#1E2430`，内顶高光；按下缩放 0.96 + 底加深；禁用去饱和 50% + 文本 `#6B6252` |
 | 次按钮（玻璃） | 底 `rgba(12,22,38,0.78)` + 象牙白字 + 2 lu 描边；按下底变亮 + 缩放 0.97 |
-| 危险按钮 | 深底 + 珊瑚红 `#FF6B6B` 描边与文字（不整块大红，避免和红牌混淆）；仅用于「结束房间 / 离开 / 拒绝 / 抓漏？」等需谨慎动作；抓漏按钮仍用金边强调（它是正向动作） |
+| 危险按钮 | 深底 + 珊瑚红 `#FF6B6B` 描边与文字（不整块大红，避免和红牌混淆）；仅用于「解散房间 / 结束牌局 / 离开 / 拒绝 / 抓漏？」等需谨慎动作；抓漏按钮仍用金边强调（它是正向动作） |
 | 焦点环 | 键盘 / 镜像焦点：4 lu 暖白实线 + 2 lu 墨色间隔，只在键盘操作或焦点进入时显示 |
 | 阴影 | 统一烘焙柔影（8~24 lu 模糊、`rgba(0,0,0,.35)`），不用实时 `box-shadow` / 滤镜 |
 | 状态色 | 成功青绿 `#45C7A8`、警示琥珀 `#F5B041`、错误珊瑚 `#FF6B6B`、提示蓝灰 `#7FB0FF`；语义均配图标或文字 |
@@ -1551,7 +1553,7 @@ handRig.position.set(0, 0, -HAND_DEPTH); // 例：1.15 世界单位（按 FOV �
 - **返回保护（全页常驻，含首页）**：避免误触系统返回键把全屏、首页和牌局一起退掉。
   - **历史哨兵**：`syncBackGuard()` 在非 `leaving` 阶段始终保证当前历史项带 `{ unoGuard:1 }`（**含首页**）；系统返回先触发 `popstate` → `backOnPop` 立即补挂哨兵，再按当前场景弹确认，而不是直接退出页面。
   - **首页返回**：弹 `confirm`（`title:'退出游戏'`, `danger:true, safeCancel:true`, `okLabel:'退出游戏'`, `cancelLabel:'留在首页'`，安全项在右），取消留在首页且哨兵保持；确认走 `leavePage()` 置 `exitPending / leaving` 后 `history.back()` 真正放行，若浏览器无更早历史仍停在首页则 420 ms 后补挂哨兵继续守护。
-  - **对局中返回**：弹 `confirm`（`safeCancel:true`）——单人「离开牌局 / 继续游戏」（说明自动存档）；联机房主「结束并离开 / 继续游戏」、客人「离开房间 / 继续游戏」。确认后走原有 `leaveGame / endLanRoom / leaveGuestToSetup` 流程（单人对局先 `flushPersist` 自动存档），回首页后由 `syncBackGuard()` 继续挂哨兵。
+  - **对局中返回**：弹 `confirm`（`safeCancel:true`）——单人「离开牌局 / 继续游戏」（说明自动存档）；联机房主「结束并回房间 / 继续游戏」（`rematchToLobby` 回到房间大厅，保留成员 / 座位，不关房也不上首页）、客人「离开房间 / 继续游戏」。确认后单人走 `leaveGame`（先 `flushPersist` 自动存档）回首页、房主走 `endHostMatchToLobby` 回房间大厅、客人走 `leaveGuestToSetup`，之后由 `syncBackGuard()` 继续挂哨兵。
   - **设置 / 大厅**：单人设置、联机设置弹「返回首页 / 留在这里」；联机大厅房主「解散并离开 / 继续留在房间」、客人「离开房间 / 继续留在房间」。
   - **弹层优先**：已有弹层时按返回 = 关闭当前弹层（`modal:close`，`closeModal` 会执行弹层的 `onCancel` 回调）。
   - **全屏保护（首页同样守护）**：监听 `fullscreenchange`（含 `webkitfullscreenchange`）记录 `guard.fsOn`；全屏下退出全屏（许多手机浏览器系统返回只退全屏、不触发 `popstate`）在游戏 / 首页都弹 `confirm`（`fsGuard:true, safeCancel:true`）「已退出全屏 — 窗口继续 / 恢复全屏」；点「恢复全屏」经 `onCancel → enterFullscreen()` 在点击手势内重新请求全屏，点「窗口继续」收起弹层留在窗口模式。首页「全屏」按钮主动退出时 `toggleFullscreen()` 置 `guard.fsSkip` 并由 `guard.fsTimer` 900 ms 后清除，`onFullscreenChange` 放行不弹确认；重新进入全屏时立即清 `fsSkip` / 定时器，避免慢设备定时器延迟把下一次系统退出吞掉。
@@ -1644,17 +1646,17 @@ handRig.position.set(0, 0, -HAND_DEPTH); // 例：1.15 世界单位（按 FOV �
   - 名字：成员改名保存 → 房主与第三人看到去重后的显示名；空名回退「玩家」；对局中改名被拒。
   - 落座校准：3 真人 + 1 AI；成员 A 认领 AI 座位 → 立即互换、`confirmed` 正确；成员 B 认领成员 A 座位 → 房主弹审批 → 同意 → 发起者 confirmed、被换者 unconfirmed；房主拖 AI 与成员换位；未确认时点开始出现确认单；`getLayout().seatPoses` 断言每人屏幕上 `δ=1` 的座位在左侧。
   - 开局：准备预热 → `ready` → 首份 `sync` 三个页面进入同一 `matchId / rev`；检查成员页面 `window.__uno.getWireLog()` 最近 `sync.state`：仅含自己 `you.hand`，不含他人手牌 id、牌堆 id、`wasLegal` 等；对局中各端按脚本出牌 / 摸牌 / 喊 UNO / 抓漏 / 质疑，`rev` 同步，最终结算分数一致。
-  - 异常：成员 A 刷新 → 遮罩 / 重连 → 收到 `snapshot` 恢复原座位与手牌；成员 B 关闭页面 20 s → 托管 AI 出手 → 重开并重连 → 控制权归还；房主刷新 → 成员进入等待遮罩 → 房主恢复 `uno_lan_host_v1` 并重新 offer → 牌局 `rev / phase / scores` 不变；成员点离开 → 托管至终局；房主结束房间 → 全员回首页；新建房间顶替旧房 → 成员收到 `roomClosed{reason:'replaced'}`。
-  - 对局中申请加入 → 自动被拒提示；服务停止后信令客户端显示重试 / 诊断；`https://` 页连接 `http://` 的拦截文案（本地用非安全上下文模拟）。
+  - 异常：成员 A 刷新 → 遮罩 / 重连 → 收到 `snapshot` 恢复原座位与手牌；成员 B 关闭页面 20 s → 托管 AI 出手 → 重开并重连 → 控制权归还；房主刷新 → 成员进入等待遮罩 → 房主恢复 `uno_lan_host_v1` 并重新 offer → 牌局 `rev / phase / scores` 不变；成员点离开 → 托管至终局；房主结束牌局回房间 → 成员收到 `lobbySync` 一起回到房间大厅（保留座位，房间恢复可申请）；房主解散房间 → 全员回首页；新建房间顶替旧房 → 成员收到 `roomClosed{reason:'replaced'}`。
+  - 对局中申请加入 → 房间列表标「游戏中」且点击 / 直接申请均被拒（新服务端 409 `playing:true`，旧服务端自动婉拒）；服务停止后信令客户端显示重试 / 诊断；`https://` 页连接 `http://` 的拦截文案（本地用非安全上下文模拟）。
   - 性能：3 页联机整局各端无未捕获异常、无每帧纹理增长、内存稳定；成员页断开网络 20 s 内恢复不影响其他端。
 
-**F. 回归**：现有 `node --test tests/weiqi_rules.test.js tests/chinese_chess_rules.test.js tests/wuziqi_rules.test.js tests/spirit_stone_clash_rules.test.js tests/catan_rules.test.js tests/bubuweiying_rules.test.js` 与信令接口测试（`dev/lan_sig_api_test.js` 135 项）保持全绿；本作不改服务端与既有游戏。
+**F. 回归**：现有 `node --test tests/weiqi_rules.test.js tests/chinese_chess_rules.test.js tests/wuziqi_rules.test.js tests/spirit_stone_clash_rules.test.js tests/catan_rules.test.js tests/bubuweiying_rules.test.js` 与信令接口测试（`dev/lan_sig_api_test.js` 135 项）保持全绿；本作仅新增信令服务房间 `playing` 状态上报（旧服务端可降级兜底），不改既有游戏。
 
 ### 6.6 性能与体积预算
 
 | 项目 | 预算 | 说明 |
 |---|---|---|
-| 单文件体积 | **目标 ≤ 900 KB**；当前实测约 1018.6 KB（three.js r149 约 608 KB + 业务约 411 KB） | 超目标部分来自 2D 小灵头像 / 全套界面组件 / 重写后的 WebAudio 音效与共振峰语音合成 / 高画质后处理 shader（约 +110 KB）；**不内联 QR / 压缩库 / 位图 / 音频文件**，不得移除 three.js 或改用外链 |
+| 单文件体积 | **目标 ≤ 900 KB**；当前实测约 1022.3 KB（three.js r149 约 608 KB + 业务约 415 KB） | 超目标部分来自 2D 小灵头像 / 全套界面组件 / 重写后的 WebAudio 音效与共振峰语音合成 / 高画质后处理 shader（约 +110 KB）；**不内联 QR / 压缩库 / 位图 / 音频文件**，不得移除 three.js 或改用外链 |
 | 细分预算（业务代码 + 文案） | 卡牌常量与图标 22 KB；规则内核 26 KB；座位 6 KB；AI 20 KB；协议 + Host + LAN 客户端 42 KB；存储 + 音频 18 KB；3D 场景 / 烘焙 48 KB；UI 46 KB；页面流程 / 输入 / a11y 28 KB；CSS / 注释留量 12 KB | 合计约 268 KB，加 three.js 约 876 KB，留 24 KB 余量；实现末期用 `wc -c` 对账，超限先压注释与重复绘图代码，**不得**移除 three.js 或引入外链 |
 | 首屏可交互 | 中端手机 < 1.8 s；桌面 < 1.0 s | 首帧只烘大厅所需（牌面图集按需在首次进牌桌 / `prepare` 时烘，或首页空闲预热） |
 | 手牌 / 拖动手势帧率 | 中端 60 fps，低端 ≥ 40 fps；输入到视觉反馈 < 100 ms | 只更新变换 / 少量材质状态；不重烘纹理 |
@@ -1704,7 +1706,7 @@ handRig.position.set(0, 0, -HAND_DEPTH); // 例：1.15 世界单位（按 FOV �
 
 1. **测试全绿**：`tests/uno_rules.test.js`（30 组）、`tests/uno_seat.test.js`、`tests/uno_ai.test.js`、`tests/uno_host.test.js` 全部通过；现有 6 个规则单测与 `dev/lan_sig_api_test.js`（135 项）保持全绿。
 2. **冒烟通过**：`dev/uno_smoke.js`（Playwright）覆盖 §6.5 E 节全部检查项：四种视口无重叠、手牌命中、完整小局到 500 分整场、落座与方位、隐藏镜像无障碍、存档恢复与坏档清除、静止停帧。
-3. **联机 E2E 通过**：`dev/uno_lan_e2e.js` 起本地桌面 JVM 信令 + 3 个浏览器上下文，覆盖建房 / 申请 / 审批 / 落座校准 / 脱敏校验 / 出牌同步 / 刷新恢复 / 掉线托管 / 房主刷新 / 踢人 / 关房 / 对局中申请自动拒绝。
+3. **联机 E2E 通过**：`dev/uno_lan_e2e.js` 起本地桌面 JVM 信令 + 3 个浏览器上下文，覆盖建房 / 申请 / 审批 / 落座校准 / 脱敏校验 / 出牌同步 / 刷新恢复 / 掉线托管 / 房主刷新 / 踢人 / 关房 / 对局中申请自动拒绝；`dev/uno_fix_probe.js` 另验证房间列表「游戏中」标识与点击拦截、409 拒绝、房主牌局中结束牌局回房间大厅（成员同回、房间不关闭、新牌友可再申请），`dev/uno_fix_fallback_probe.js` 验证旧版信令服务下的自动婉拒兜底。
 4. **体积**：`games/uno.html` ≤ 900 KB（硬上限 950 KB）；除 APK 固定下载链接的文本外无任何外链。
 5. **性能**：静置 2 s 后 `__uno.getRenderStats()` 帧数不再增长；纹理数量不随帧增长；中端手机手牌拖动 ≥ 50 fps。
 

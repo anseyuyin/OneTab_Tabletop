@@ -55,6 +55,7 @@ public final class SignalServer {
         String hostToken;
         long createdAt;
         long hostOfflineAt;
+        boolean playing;              // 房主上报：对局进行中（大厅 / 准备开局为 false）
         int midSeq;
         final Map<String, Member> members = new LinkedHashMap<>();
         final List<Pending> pending = new ArrayList<>();
@@ -245,6 +246,7 @@ public final class SignalServer {
                     if ("kick".equals(action)) { handleKick(socket, req, id); return; }
                     if ("leave".equals(action)) { handleLeave(socket, req, id); return; }
                     if ("cancel".equals(action)) { handleCancel(socket, req, id); return; }
+                    if ("status".equals(action)) { handleStatus(socket, req, id); return; }
                 }
             }
             if ("GET".equals(req.method) && ("/".equals(p) || "/index.html".equals(p) || "/lab.html".equals(p) || "/lan_webrtc_lab.html".equals(p) || "/tools/lan_webrtc_lab.html".equals(p))) {
@@ -444,6 +446,7 @@ public final class SignalServer {
         o.put("online", online);
         o.put("pending", r.pending.size());
         o.put("hostOnline", r.hostOfflineAt == 0);
+        o.put("playing", r.playing);
         o.put("createdAt", r.createdAt);
         return o;
     }
@@ -525,7 +528,7 @@ public final class SignalServer {
     }
 
     private Map<String, Object> roomInfo(Room r) {
-        return MiniJson.obj("id", r.id, "name", r.name, "hostName", r.hostName, "game", r.game);
+        return MiniJson.obj("id", r.id, "name", r.name, "hostName", r.hostName, "game", r.game, "playing", r.playing);
     }
 
     private Map<String, Object> hostSessionLocked(Room r) {
@@ -558,6 +561,7 @@ public final class SignalServer {
         return MiniJson.obj(
                 "roomId", r.id,
                 "hostOnline", r.hostOfflineAt == 0,
+                "playing", r.playing,
                 "members", membersForHostLocked(r),
                 "pending", pendingListLocked(r)
         );
@@ -826,6 +830,9 @@ public final class SignalServer {
             } else if (r.hostCid.equals(cid)) {
                 status = 409;
                 resp = MiniJson.obj("ok", false, "error", "你已经是该房间的房主");
+            } else if (r.playing) {
+                status = 409;
+                resp = MiniJson.obj("ok", false, "playing", true, "error", "该房间正在对局中，请稍后再加入");
             } else {
                 Member existing = null;
                 for (Member m : r.members.values()) if (m.cid.equals(cid)) { existing = m; break; }
@@ -893,6 +900,9 @@ public final class SignalServer {
                 } else if (r.members.size() >= MAX_MEMBERS) {
                     status = 409;
                     resp = MiniJson.obj("ok", false, "error", "房间人数已满（上限 " + MAX_MEMBERS + "）");
+                } else if (r.playing) {
+                    status = 409;
+                    resp = MiniJson.obj("ok", false, "playing", true, "error", "该房间正在对局中，请稍后再加入");
                 } else {
                     r.pending.remove(p);
                     Member m = new Member();
@@ -914,6 +924,39 @@ public final class SignalServer {
                     resp = MiniJson.obj("ok", true, "member", MiniJson.obj("mid", m.mid, "cid", m.cid, "name", m.name));
                     log("允许 " + m.name + " 加入房间 " + r.id + "（" + m.mid + "）");
                 }
+            }
+        }
+        sendJson(socket, status, resp);
+    }
+
+    /**
+     * 房主上报房间是否处于对局中（playing=true/false）。
+     * 进入对局时清理尚未审批的加入申请并告知申请人；广播 rooms 让房间列表显示「对局中」并禁止申请加入。
+     */
+    private void handleStatus(Socket socket, Req req, String roomId) throws IOException {
+        Map<String, Object> body = readJsonBody(req);
+        Object pv = body.get("playing");
+        Map<String, Object> resp;
+        int status = 200;
+        synchronized (lock) {
+            Room r = rooms.get(roomId);
+            if (r == null) { status = 404; resp = MiniJson.obj("ok", false, "error", "房间已关闭"); }
+            else if (!hostAuth(r, body)) { status = 403; resp = MiniJson.obj("ok", false, "error", "房主凭据无效"); }
+            else if (!(pv instanceof Boolean)) { status = 400; resp = MiniJson.obj("ok", false, "error", "playing 必须是布尔值"); }
+            else {
+                boolean playing = ((Boolean) pv).booleanValue();
+                if (r.playing != playing) {
+                    r.playing = playing;
+                    if (playing && !r.pending.isEmpty()) {
+                        List<Pending> left = new ArrayList<>(r.pending);
+                        r.pending.clear();
+                        for (Pending p : left) emitLocked(p.cid, "joinRejected", MiniJson.obj("reqId", p.reqId, "reason", "房间已开始对局，请稍后再申请"));
+                        broadcastRoomStateToHostLocked(r);
+                    }
+                    broadcastRoomsLocked();
+                    log((playing ? "房间进入对局 " : "房间回到大厅 ") + r.id);
+                }
+                resp = MiniJson.obj("ok", true, "playing", r.playing);
             }
         }
         sendJson(socket, status, resp);

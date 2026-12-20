@@ -662,3 +662,22 @@ test('10. 整场结束 → rematchToLobby：保留在线成员与 AI，释放已
   assert.ok(h.last(g, 'prepare'));
   assert.equal(host.status, 'preparing');
 });
+
+test('11. 房主牌局中结束牌局 rematchToLobby({toast})：回到大厅并保留在线成员，广播提示', () => {
+  const h = mkHarness({ seed: 92, target: 500 }); const host = h.host;
+  const g = h.addGuest('p_g1', '小满', 'fox');
+  const g2 = h.addGuest('p_g2', '老周', 'bear');
+  host.beginPrepare();
+  h.guestMsg('p_g1', { v: 1, t: 'ready', matchId: h.last(g, 'prepare').matchId });
+  h.guestMsg('p_g2', { v: 1, t: 'ready', matchId: h.last(g2, 'prepare').matchId });
+  assert.equal(host.status, 'match');
+  assert.ok(host.localView());
+  assert.equal(host.rematchToLobby({ toast: '房主结束了牌局，已回到房间，等待下一场' }).ok, true);
+  assert.equal(host.status, 'lobby');
+  assert.equal(host.getState(), null);
+  assert.deepEqual(host.localLobby().seats.map(s => s.pid), ['p_host', 'p_g1', 'p_g2'], '在线成员与座位保留');
+  const lb = h.last(g, 'lobbySync'); const t = h.last(g, 'toast');
+  assert.ok(lb && lb.lobby.seats.length === 3, '成员收到 lobbySync 回大厅');
+  assert.ok(t && t.msg === '房主结束了牌局，已回到房间，等待下一场', '成员收到房主结束牌局提示');
+  assert.equal(host.beginPrepare().ok, true, '回到大厅后可重新开局');
+});
