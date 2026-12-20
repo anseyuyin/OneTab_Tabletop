@@ -727,7 +727,8 @@ test('单文件：所有 <script> 块语法通过、无外部资源引用', () =
   blocks.forEach((b, i) => { assert.doesNotThrow(() => new Function(b), 'script block ' + i + ' 语法应通过'); });
   // 不允许外部脚本 / 样式 / 图片 / 字体
   assert.ok(!/<script[^>]+\bsrc\s*=/i.test(GAME_HTML), '不得引用外部脚本');
-  assert.ok(!/<link[^>]+\bhref\s*=/i.test(GAME_HTML), '不得引用外部样式 / 字体');
+  // 内联 data: 图标（<link rel="icon" href="data:image/svg+xml,...">）不算外链
+  assert.ok(!/<link[^>]+\bhref\s*=\s*["'](?!#|data:)/i.test(GAME_HTML), '不得引用外部样式 / 字体');
   assert.ok(!/<img[^>]+\bsrc\s*=/i.test(GAME_HTML), '不得引用外部图片');
   assert.ok(!/url\(\s*['"]?https?:/i.test(GAME_HTML), 'CSS 不得引用远程 url()');
   // 去掉注释后，不应残留外部 http(s) 资源地址（Three.js 的内置命名空间字符串除外）
